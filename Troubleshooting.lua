@@ -238,9 +238,21 @@ function handlers.LOOT_OPENED()
 	end
 end
 
+-- Which tracking is on, by spell ID, for sparkles that follow the minimap's tracking.
+local function Tracking()
+	local active = {}
+	for index = 1, C_Minimap.GetNumTrackingTypes() do
+		local info = C_Minimap.GetTrackingInfo(index)
+		if info and info.active then active[#active + 1] = Text(info.spellID) .. " " .. Text(info.name) end
+	end
+	Log("TRACKING", table.concat(active, ", "))
+end
+handlers.MINIMAP_UPDATE_TRACKING = Tracking
+
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	Log("WORLD", "login=" .. Text(isLogin), "reload=" .. Text(isReload))
 	Snapshot("world")
+	Tracking()
 end
 
 -- The holds run on their own events, so pausing the watch never changes what is held.
