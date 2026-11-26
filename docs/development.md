@@ -17,6 +17,6 @@ ln -s "$PWD" "/Applications/World of Warcraft/_forever_/Interface/AddOns/Sparkle
 
 ## Working build
 
-`Troubleshooting.lua` exists only in a checkout build. It writes to the toolkit's log (`/boltgrip log`, `/boltgrip watch on|off`) and keeps `devObjects` in the saved data: per game object ID, its name, how often it was the Interact Key's target, the cursors it showed, its tooltip line types, whether it had a plate, a vignette, and how often it was looted. `/sparklescope objects` lists them in the log.
+`Troubleshooting.lua` exists only in a checkout build. It records by itself, with no commands of its own: it writes to the toolkit's log (`/boltgrip log`, `/boltgrip watch on|off`) and keeps `devObjects` in the saved data: per game object ID, its name, how often it was the Interact Key's target, the cursors it showed, its tooltip line types, whether it had a plate, a vignette, and how often it was looted.
 
-While the addon is enabled on keyboard it holds, as temporary CVars, object plates (`SoftTargetIconGameObject 1`), the Interact Key's arc (`SoftTargetInteractArc 2`), and the Interact Key's keyboard part off in a fight and in towns, to measure whether temporary values are accepted there and survive a reload. With the gamepad interface on it holds nothing, since the game holds the same temporaries itself (`Blizzard_Gamepad_Core.lua`, `SetupCVarsForInputMode`).
+While the addon is enabled on keyboard it holds what the module will hold: object plates (`SoftTargetIconGameObject 1`), as a temporary CVar. The log shows whether the client accepts it and whether it survives a reload. With the gamepad interface on it holds nothing, since the game holds the same temporaries itself (`Blizzard_Gamepad_Core.lua`, `SetupCVarsForInputMode`).

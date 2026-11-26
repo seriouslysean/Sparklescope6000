@@ -3,12 +3,9 @@
 local addonName, ns = ...
 
 --@debug@
-local HELD = { -- the temporary values the module would hold all session
+local HELD = { -- the temporary values the module would hold on keyboard (design: object plates only)
 	SoftTargetIconGameObject = "1",
-	SoftTargetInteractArc = "2",
 }
-local INTERACT = "SoftTargetInteract"
-local KBM = 2 -- Enum.SoftTargetEnableFlags.Kbm
 local GUID_KIND, GUID_ID = 1, 6 -- fields of a unit GUID
 local OBJECT_LIMIT = 3000 -- objects kept in the capture
 local WATCHED = {
@@ -66,22 +63,12 @@ local function Temp(name, value)
 		"combat=" .. Text(InCombatLockdown()), "resting=" .. Text(IsResting()))
 end
 
--- The keyboard part of the Interact Key is off in a fight and in towns, where a friendly spell with no
--- target could land on the picked NPC; the gamepad part stays, since a controller talks to NPCs with it.
-local interactOff, own, held
-local function UpdateInteract(inCombat)
-	local off = inCombat or IsResting()
-	if off == interactOff then return end
-	interactOff = off
-	ns.db.interactOff = off
-	Temp(INTERACT, off and tostring(bit.band(own, bit.bnot(KBM))) or nil)
-end
+local held
 
 local function Release()
 	if not held then return end
 	for name in pairs(HELD) do Temp(name, nil) end
-	Temp(INTERACT, nil)
-	held, interactOff, own = false, nil, nil
+	held = false
 end
 
 -- With the gamepad interface on, the game holds these same temporaries itself (Blizzard_Gamepad_Core.lua,
@@ -89,18 +76,15 @@ end
 -- nothing is held then; leaving gamepad mode removes them all, so they are set again.
 local function Apply()
 	if InputUtil.IsGamepadUIEnabled() then
-		held, interactOff, own = false, nil, nil
+		held = false
 		Log("GAMEPAD", "nothing held")
 		return
 	end
 	if ns.db.enabled == false then return Release() end
 	if not held then
 		held = true
-		own = tonumber(CVar(INTERACT)) or 0
 		for name, value in pairs(HELD) do Temp(name, value) end
 	end
-	interactOff = nil
-	UpdateInteract(InCombatLockdown())
 end
 
 local function GUIDFields(guid)
@@ -223,7 +207,7 @@ function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 		toSelf = tostring(target == me or target:sub(1, #me + 1) == me .. " ")
 	end
 	Log("CAST", "spell=" .. Text(spellID), "name=" .. Text(C_Spell.GetSpellName(spellID)), "target=" .. Text(target),
-		"toSelf=" .. toSelf, "hardTarget=" .. Text(UnitExists("target")), "interactOff=" .. Text(interactOff),
+		"toSelf=" .. toSelf, "hardTarget=" .. Text(UnitExists("target")),
 		"soft:", Describe("softinteract"))
 end
 
@@ -255,32 +239,12 @@ function handlers.LOOT_OPENED()
 end
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
-	Log("WORLD", "login=" .. Text(isLogin), "reload=" .. Text(isReload), "interactOffBefore=" .. Text(ns.db.interactOff))
+	Log("WORLD", "login=" .. Text(isLogin), "reload=" .. Text(isReload))
 	Snapshot("world")
 end
 
--- The capture, one line per object, in the log window.
-local function Objects()
-	local ids = {}
-	for id in pairs(ns.db.devObjects) do ids[#ids + 1] = id end
-	table.sort(ids, function(a, b) return (tonumber(a) or 0) < (tonumber(b) or 0) end)
-	for _, id in ipairs(ids) do
-		local entry = ns.db.devObjects[id]
-		local cursors, types = {}, {}
-		for cursor, count in pairs(entry.cursors) do cursors[#cursors + 1] = cursor .. "x" .. count end
-		for lineType in pairs(entry.tipTypes) do types[#types + 1] = lineType end
-		Log("OBJECT", id, entry.name, "seen=" .. entry.seen, "looted=" .. entry.looted, "plate=" .. Text(entry.plate),
-			"vignette=" .. Text(entry.vignette), "map=" .. Text(entry.map), "cursors=" .. table.concat(cursors, ","),
-			"tipTypes=" .. table.concat(types, ","))
-	end
-	toolkit:Print(("%s: %d objects, in the log."):format(device.title, #ids))
-end
-
--- The rule runs on its own events, so pausing the watch never leaves the Interact Key off.
+-- The holds run on their own events, so pausing the watch never changes what is held.
 local rule = {
-	PLAYER_REGEN_DISABLED = function() if held then UpdateInteract(true) end end,
-	PLAYER_REGEN_ENABLED = function() if held then UpdateInteract(false) end end,
-	PLAYER_UPDATE_RESTING = function() if held then UpdateInteract(InCombatLockdown()) end end,
 	PLAYER_ENTERING_WORLD = Apply,
 	-- After the game's own handler, which sets or removes its gamepad temporaries first.
 	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(Apply) end,
@@ -288,9 +252,6 @@ local rule = {
 
 local ruleFrame = CreateFrame("Frame")
 ruleFrame:SetScript("OnEvent", function(_, event) rule[event]() end)
-
-table.insert(ns.commands, { action = "objects", description = "List every object met and what marked it",
-	troubleshooting = true, run = function(text) toolkit:LoggedCommand(device, "objects", Objects)(text) end })
 
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
