@@ -252,10 +252,22 @@ local function Tracking()
 end
 handlers.MINIMAP_UPDATE_TRACKING = Tracking
 
+-- Gathering skill, to compare with what a node's tooltip asks for.
+local function Skills()
+	local parts = {}
+	for _, index in ipairs({ GetProfessions() }) do
+		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
+		parts[#parts + 1] = ("%s %s %s/%s"):format(Text(skillLine), Text(name), Text(rank), Text(maxRank))
+	end
+	Log("SKILLS", table.concat(parts, ", "))
+end
+handlers.SKILL_LINES_CHANGED = Skills
+
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	Log("WORLD", "login=" .. Text(isLogin), "reload=" .. Text(isReload))
 	Snapshot("world")
 	Tracking()
+	Skills()
 end
 
 -- The holds run on their own events, so pausing the watch never changes what is held.

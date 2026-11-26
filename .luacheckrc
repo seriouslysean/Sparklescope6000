@@ -7,7 +7,7 @@ max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
 	"C_AddOns", "C_CVar", "C_Map", "C_Minimap", "C_NamePlate", "C_Spell", "C_TooltipInfo", "C_VignetteInfo", "CreateFrame",
-	"debugprofilestop", "EventUtil", "GENERAL", "InCombatLockdown", "InputUtil", "IsResting", "issecretvalue", "LibStub",
+	"debugprofilestop", "EventUtil", "GENERAL", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "InputUtil", "IsResting", "issecretvalue", "LibStub",
 	"RunNextFrame", "SetUnitCursorTexture", "Settings", "strsplit", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
 }
