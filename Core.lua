@@ -11,5 +11,5 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	Sparklescope6000DB = Sparklescope6000DB or {}
 	ns.db = Sparklescope6000DB
 	ns.InitSettings()
-	if ns.StartWorkingLog then ns.StartWorkingLog() end -- checkout builds only
+	if ns.StartWorkingLog then ns.StartWorkingLog() end
 end)
