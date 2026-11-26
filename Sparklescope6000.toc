@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Sparklescope 6000
+## Notes: Sparkles on the herb, ore, chest, quest object or fishing bobber the Interact Key has picked.
+## Category: Jig Boltgrip's Toolkit
+## Author: Jig Boltgrip
+## Version: @project-version@
+## X-License: GPL-3.0
+## SavedVariables: Sparklescope6000DB
+
+Libs\LibStub\LibStub.lua
+Libs\AceLocale-3.0\AceLocale-3.0.lua
+Libs\JigBoltgripToolkit\JigBoltgripToolkit.lua
+
+Locales\enUS.lua
+Core.lua
+Settings.lua
+Troubleshooting.lua
