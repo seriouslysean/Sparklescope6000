@@ -11,5 +11,6 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	Sparklescope6000DB = Sparklescope6000DB or {}
 	ns.db = Sparklescope6000DB
 	ns.InitSettings()
+	-- Working builds only: the module's Troubleshooting.lua defines it inside its debug markers (docs/standards.md, "Working build").
 	if ns.StartWorkingLog then ns.StartWorkingLog() end
 end)
