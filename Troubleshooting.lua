@@ -119,12 +119,15 @@ local function Describe(unit)
 	}, " ")
 end
 
--- Whether the tooltip marks a chest by line type, in any language.
+-- Whether the tooltip marks a chest by line type, and a node's skill by its color, in any language.
 local function TooltipLines(unit)
 	local ok, data = pcall(C_TooltipInfo.GetUnit, unit)
 	if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return {} end
 	local lines = {}
-	for index, line in ipairs(data.lines) do lines[index] = { type = line.type, text = line.leftText } end
+	for index, line in ipairs(data.lines) do
+		local color = line.leftColor
+		lines[index] = { type = line.type, text = line.leftText, color = color and color.GenerateHexColor and color:GenerateHexColor() }
+	end
 	return lines
 end
 
@@ -156,7 +159,7 @@ local function NoteObject(unit)
 	for _, line in ipairs(lines) do entry.tipTypes[Text(line.type)] = true end
 	if entry.seen == 1 then
 		local parts = {}
-		for index, line in ipairs(lines) do parts[index] = Text(line.type) .. ":" .. Text(line.text) end
+		for index, line in ipairs(lines) do parts[index] = Text(line.type) .. ":" .. Text(line.color) .. ":" .. Text(line.text) end
 		Log("TIP", "id=" .. id, table.concat(parts, " | "))
 	end
 end
