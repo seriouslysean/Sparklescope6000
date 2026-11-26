@@ -261,5 +261,6 @@ function ns.StartWorkingLog()
 	Settings.SetOnValueChangedCallback(addonName .. "_enabled", Apply)
 	toolkit:StartLog(device, ns.db, handlers)
 	for ruleEvent in pairs(rule) do ruleFrame:RegisterEvent(ruleEvent) end
+	toolkit:WatchEvents(device, ruleFrame)
 end
 --@end-debug@
