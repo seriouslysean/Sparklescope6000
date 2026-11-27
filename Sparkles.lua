@@ -22,6 +22,10 @@ local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2 (wago.tools file
 -- The window is wider than the swarm drifts, so no firefly is cut off at its edge.
 local WIDTH, HEIGHT = 200, 200
 local DROP = -28 -- the effect's middle below the plate's bottom, toward the object
+-- Kinds whose object differs from a herb: the bobber floats right under its plate and stands about a
+-- quarter of a herb's height (GameObjectDisplayInfo boxes, docs/design.md, "Sizes"), so its swarm sits at
+-- the plate and is smaller.
+local LOOKS = { bobber = { drop = 0, scale = 0.45 } }
 -- A fixed field of view draws everything in proportion to the window: the camera far back draws the swarm
 -- tight, and the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 12
@@ -40,7 +44,7 @@ local STAND = 0 -- the effect's own animation (AnimationDataEnum)
 local ZOOM_SECONDS = 0.2
 local ZOOM_AT, NODE_AWAY, ZOOM_MIN, ZOOM_MAX = 15, 10, 0.4, 2.5
 
-local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale, shownEffect, shownPlate
+local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale, shownEffect, shownPlate, shownLook
 local actors = {}
 
 local function ObjectID(unit)
@@ -127,7 +131,7 @@ local function ZoomScale()
 end
 
 local function FollowZoom()
-	local scale = ZoomScale()
+	local scale = ZoomScale() * (shownLook and shownLook.scale or 1)
 	if scale ~= zoomScale then
 		zoomScale = scale
 		sparkle:SetScale(scale)
@@ -155,7 +159,7 @@ local function ZoomTick()
 	end
 end
 
-local function Show(plate)
+local function Show(plate, kind)
 	if not sparkle then
 		-- Made with no parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made
 		-- inside an open window would taint it; SetParent is not hooked.
@@ -186,11 +190,11 @@ local function Show(plate)
 	end
 	-- The soft target event fires twice for one change, and other plates come and go: same plate, no work.
 	if plate == shownPlate then return end
-	shownPlate = plate
+	shownPlate, shownLook = plate, LOOKS[kind]
 	sparkle:SetParent(plate)
 	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, DROP)
+	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, shownLook and shownLook.drop or DROP)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
@@ -206,7 +210,7 @@ local function Update()
 	if plate and plate:IsForbidden() then plate = nil end
 	if kind and plate then
 		if plate ~= shownPlate then ns.toolkit:Trace(ns.module, "sparkle %s", why) end
-		Show(plate)
+		Show(plate, kind)
 	else
 		if shownPlate then ns.toolkit:Trace(ns.module, "no sparkle: %s", kind and "no plate yet" or tostring(why)) end
 		Hide()
