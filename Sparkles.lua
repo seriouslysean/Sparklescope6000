@@ -29,8 +29,9 @@ local PARTICLE_SCALE = 1.6
 -- The effect has a fixed number of fireflies, so more come from more copies, each turned so the swarms
 -- drift apart rather than overlap.
 local SWARMS = 2
--- Each swarm after the first starts later in the effect's cycle and drifts a little slower, so the copies
--- never move in step.
+-- Both drift slower than the effect's own pace, which reads calmer; each swarm after the first starts later
+-- and drifts slower again, relative to the first, so the copies never move in step.
+local BASE_SPEED = 0.67
 local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.4
 local STAND = 0 -- the effect's own animation (AnimationDataEnum)
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
@@ -149,7 +150,7 @@ local function Show(plate)
 			actor:SetParticleOverrideScale(PARTICLE_SCALE)
 			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
 			actor.offset = (swarm - 1) * SWARM_OFFSET_SECONDS
-			actor.speed = 1 - (swarm - 1) * SWARM_SPEED_STEP
+			actor.speed = BASE_SPEED * (1 - (swarm - 1) * SWARM_SPEED_STEP)
 			actors[swarm] = actor
 		end
 	end
