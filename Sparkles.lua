@@ -26,6 +26,9 @@ local DROP = -28 -- the effect's middle below the plate's bottom, toward the obj
 -- tight, and the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 12
 local PARTICLE_SCALE = 1.6
+-- The effect has a fixed number of fireflies, so more come from more copies, each turned so the swarms
+-- drift apart rather than overlap.
+local SWARMS = 2
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
 -- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
@@ -135,10 +138,13 @@ local function Show(plate)
 		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
 		local x, y, z = sparkle:GetCameraForward()
 		sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
-		local actor = sparkle:CreateActor()
-		actor:SetUseCenterForOrigin(true, true, true)
-		actor:SetModelByFileID(EFFECT)
-		actor:SetParticleOverrideScale(PARTICLE_SCALE)
+		for swarm = 1, SWARMS do
+			local actor = sparkle:CreateActor()
+			actor:SetUseCenterForOrigin(true, true, true)
+			actor:SetModelByFileID(EFFECT)
+			actor:SetParticleOverrideScale(PARTICLE_SCALE)
+			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
+		end
 	end
 	sparkle:SetParent(plate)
 	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
