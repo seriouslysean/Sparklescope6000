@@ -11,7 +11,7 @@ The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANG
 | Herbs | `GatherHerbs` cursor, or `UnableGatherHerbs` | Herbalism known (skill line 182) |
 | Ore | `Mine` cursor, or `UnableMine` | Mining known (skill line 186) |
 | Fishing bobber | Game object ID 35591 | |
-| Chests | `Interact` cursor and an object ID learned from loot | |
+| Chests | `Interact` cursor, or `UnableInteract`, and an object ID learned from loot | |
 
 Chests show the same cursor as chairs and benches, the client's data has no list of them (they are server objects; the client's `GameObjects` table holds none), object tooltips return no lines, and no vignette marks them. So a chest is learned the first time loot opens from it: the object the Interact Key picked when `LOOT_OPENED` fired, if its cursor was the plain interact one. The first chest of each kind does not sparkle.
 
@@ -23,7 +23,7 @@ Blizzard's interact icon on the picked object follows the player's own `SoftTarg
 
 ## Drawing
 
-One frame of the module's own, parented to `UIParent`, anchored to the picked object's plate and hidden when that plate is removed (plates are pooled, `Blizzard_NamePlates.lua`, `OnNamePlateRemoved`). Blizzard's frames are never written to.
+An addon cannot attach an effect to a world object; it can only draw on screen. The game gives the picked object a nameplate, a screen frame it moves to stay over the object's top. The sparkle is a `ModelScene` of the module's own (a small 3D view with its own camera), parented to `UIParent`, anchored a little below that plate, showing one of Blizzard's effect files: the world's drifting fireflies (`world/critter/fireflies/fireflies01.m2`, file 190731), to be compared in game with `spells/nature_precast_chest.m2` (166604). It is hidden whenever a plate is removed and the picked object read again (plates are pooled, `Blizzard_NamePlates.lua`, `OnNamePlateRemoved`). Blizzard's frames are never written to. The offset below the plate is not yet measured.
 
 ## Known limits
 

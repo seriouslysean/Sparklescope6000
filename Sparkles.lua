@@ -16,12 +16,13 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
-local EFFECT = 165434 -- particles/lootfx.m2, the game's own loot effect (wago.tools file list)
+local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2, the world's own drifting fireflies (wago.tools file list)
 local SIZE = 96
+local OFFSET_Y = -48 -- below the plate, toward the object, until measured in game
 -- A camera looking at the effect from a little above, far enough back to frame its particles.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
 
-local sparkle, cursorTexture, plateHeld, shownUnit
+local sparkle, cursorTexture, plateHeld
 
 local function ObjectID(unit)
 	local guid = UnitGUID(unit)
@@ -39,9 +40,12 @@ local function Cursor(unit)
 	return not issecretvalue(texture) and texture or nil
 end
 
+-- GetProfessions leaves an empty slot nil, so every slot is read, not only up to the first gap.
+local PROFESSION_SLOTS = 5
 local function Knows(skillLine)
-	for _, index in ipairs({ GetProfessions() }) do
-		if select(7, GetProfessionInfo(index)) == skillLine then return true end
+	local slots = { GetProfessions() }
+	for slot = 1, PROFESSION_SLOTS do
+		if slots[slot] and select(7, GetProfessionInfo(slots[slot])) == skillLine then return true end
 	end
 	return false
 end
@@ -94,7 +98,6 @@ local function Hide()
 		sparkle:Hide()
 		sparkle:ClearAllPoints()
 	end
-	shownUnit = nil
 end
 
 local function Show(plate)
@@ -110,7 +113,7 @@ local function Show(plate)
 		actor:SetModelByFileID(EFFECT)
 	end
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "CENTER")
+	sparkle:SetPoint("CENTER", plate, "CENTER", 0, OFFSET_Y)
 	sparkle:Show()
 end
 
@@ -127,7 +130,6 @@ local function Update()
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(unit)
 	if kind and plate then
 		Show(plate)
-		shownUnit = unit
 		ns.Trace(("sparkle %s (%s)"):format(kind, why))
 	else
 		Hide()
@@ -146,7 +148,8 @@ local function Learn(_, isFromItem)
 	if not id or id == BOBBER_ID or ns.db.found.chests[id] then return end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
 	ns.FoundChest(id)
-	ns.Trace(("chest learned: %d %s"):format(id, tostring(UnitName("softinteract"))))
+	ns.Trace(("chest learned: %d"):format(id))
+	Update()
 end
 
 function ns.Refresh()
@@ -156,11 +159,12 @@ end
 
 local events = {
 	PLAYER_SOFT_INTERACT_CHANGED = Update,
-	NAME_PLATE_UNIT_ADDED = function(unit)
-		if UnitIsUnit(unit, "softinteract") then Update() end
-	end,
-	NAME_PLATE_UNIT_REMOVED = function(unit)
-		if shownUnit and UnitIsUnit(unit, shownUnit) then Hide() end
+	-- Plates are pooled and cleared by the game before this runs, so a removal hides the sparkle and
+	-- the picked object is read again rather than compared with the plate that went away.
+	NAME_PLATE_UNIT_ADDED = Update,
+	NAME_PLATE_UNIT_REMOVED = function()
+		Hide()
+		Update()
 	end,
 	LOOT_OPENED = Learn,
 	SKILL_LINES_CHANGED = Update,
