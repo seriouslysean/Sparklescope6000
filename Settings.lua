@@ -12,6 +12,7 @@ function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName, ns.device.class)
 	ns.module = module
+	module.short = "sc" -- the working build's version line
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
 			{ kind = "choice", key = "sourceLevel", label = L["Chest Sources"], default = toolkit.SOURCE_LEVEL.FRIENDS,
