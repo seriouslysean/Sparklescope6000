@@ -10,7 +10,7 @@ function ns.InitSettings()
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
 			{ kind = "choice", key = "sourceLevel", label = L["Chest Sources"], default = toolkit.SOURCE_LEVEL.FRIENDS,
-				values = toolkit:SourceChoices({ self = L["Tracks only the chests you see for yourself."], friends = true,
+				values = toolkit:SourceChoices({ self = L["Tracks only the chests you open yourself."], friends = true,
 					openings = false }),
 				onChange = function()
 					ns.share:Update()
