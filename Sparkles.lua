@@ -193,6 +193,11 @@ local function Learn(_, isFromItem)
 	Update()
 end
 
+-- The sparkle frame, for the working build's measurements.
+function ns.SparkleFrame()
+	return sparkle
+end
+
 function ns.Refresh()
 	UpdatePlates()
 	Update()
