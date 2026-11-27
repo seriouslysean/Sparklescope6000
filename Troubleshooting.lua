@@ -160,40 +160,8 @@ function ns.OutlineTest(picked)
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
 
--- Test: the game's loot glitter on quest objects (particles/lootfx.m2) as the game draws it, to compare
--- with the fireflies: one copy, its own speed and particle size, the camera at each distance.
-local GLITTER = 165434
-local LOOK_VALUES = {
-	{ value = 0, label = "Fireflies" },
-	{ value = 12, label = "Glitter, near" },
-	{ value = 18, label = "Glitter, middle" },
-	{ value = 24, label = "Glitter, far" },
-	{ value = 36, label = "Glitter, farthest" },
-}
--- Lower and softer than the fireflies, and a size class per kind (owner, 2026-11-27: "it needs to be lower
--- on the object - we may need to have a size class, chest, ore, herb, bobber"). The plate sits over the
--- object's top, so a taller object's middle is further down; heights from docs/design.md, "Sizes": ore
--- vein 6.6 yards, herb 3 to 4.5, chest 1.3, bobber 0.8.
--- Small steps from the near glitter the owner liked (drop -28, full strength): the game's own glitter on a
--- quest crate sits on the object's body, ours sat on its top edge.
-local GLITTER_LOOKS = {
-	herbs = { drop = -36, scale = 1 },
-	ore = { drop = -40, scale = 1.1 },
-	chest = { drop = -30, scale = 0.8 },
-	bobber = { drop = -4, scale = 0.45 },
-}
-
-function ns.LookTest()
-	local distance = ns.db.devLook or 0
-	if distance == 0 then return nil end
-	return { effect = GLITTER, distance = distance, key = "glitter" .. distance, alpha = 0.8, looks = GLITTER_LOOKS }
-end
-
 function ns.DebugSection()
 	return { heading = "Test Settings", place = "features", rows = {
-		{ kind = "choice", key = "devLook", label = "Look Test", default = 0, values = LOOK_VALUES,
-			onChange = function() ns.Refresh() end,
-			tooltip = "Swaps the fireflies for the game's own loot glitter, drawn as the game draws it." },
 		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
 			onChange = function() outlined = nil; ns.Refresh() end,
 			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },

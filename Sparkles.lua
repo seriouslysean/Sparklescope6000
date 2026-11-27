@@ -185,33 +185,19 @@ local function Show(plate, kind)
 			actors[swarm] = actor
 		end
 	end
-	-- A working build can try another effect as the game draws it: one copy, its own speed and particle
-	-- size, the camera at a given distance. A release always shows the fireflies.
-	local test = ns.LookTest and ns.LookTest()
-	local look = test and test.looks[kind] or LOOKS[kind]
-	local effect = test and test.effect or EFFECT
-	local key = test and test.key or effect
-	if key ~= shownEffect then
-		shownEffect = key
-		local distance = test and test.distance or CAMERA_DISTANCE
-		local x, y, z = sparkle:GetCameraForward()
-		sparkle:SetCameraPosition(-x * distance, -y * distance, -z * distance)
-		for swarm, actor in ipairs(actors) do
-			if test and swarm > 1 then
-				actor:ClearModel()
-			else
-				actor:SetParticleOverrideScale(test and 1 or PARTICLE_SCALE)
-				actor:SetModelByFileID(effect)
-				actor:SetAnimation(STAND, nil, test and 1 or actor.speed, test and 0 or actor.offset)
-			end
+	local effect = EFFECT
+	if effect ~= shownEffect then
+		shownEffect = effect
+		for _, actor in ipairs(actors) do
+			actor:SetModelByFileID(effect)
+			actor:SetAnimation(STAND, nil, actor.speed, actor.offset)
 		end
-		ns.toolkit:Trace(ns.module, "effect %s set", tostring(key))
+		ns.toolkit:Trace(ns.module, "effect %d set", effect)
 	end
 	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
 	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
-	sparkle:SetAlpha(test and test.alpha or 1)
-	if plate == shownPlate and look == shownLook then return end
-	shownPlate, shownLook = plate, look
+	if plate == shownPlate and LOOKS[kind] == shownLook then return end
+	shownPlate, shownLook = plate, LOOKS[kind]
 	-- If the game ever refuses the parent (a plate protected in a fight), the sparkle still follows the
 	-- plate by its anchor alone, without the plate's scale.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
