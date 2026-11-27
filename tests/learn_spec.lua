@@ -2,6 +2,8 @@
 -- scripts/check (busted). Bugs guarded:
 -- 1. The sparkle errored before it first showed: it called actor:SetScript, which model scene actors lack
 --    in this client.
+-- 3. A quest crate (Flintfire's Shipment), whose loot is only quest items, was learned as a chest, so
+--    quest objects sparkled.
 -- 2. Loot from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so
 --    chairs sparkled (fixed by reading isFromItem and the loot's own source).
 local it, describe, assert = it, describe, assert
@@ -26,6 +28,10 @@ local function Load(state)
 	client.unset[ADDON .. "DB"], client.unset.ChatThrottleLib = true, true
 	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
 	GetLootSourceInfo = function() return state.source end
+	GetNumLootItems = function() return #(state.loot or { false }) end
+	GetLootSlotInfo = function(slot)
+		return nil, nil, 1, nil, 1, false, (state.loot or { false })[slot]
+	end
 	SetUnitCursorTexture = function(texture)
 		rawset(texture, "GetTexture", function() return state.cursor end)
 		return true
@@ -60,10 +66,14 @@ describe("chest learning", function()
 		{ name = "loot from a bag item teaches nothing", fromItem = true, source = CHEST_GUID, learned = false },
 		{ name = "loot whose source is not the pick teaches nothing", fromItem = false, source = BAG_ITEM_GUID,
 			learned = false },
+		{ name = "loot of only quest items teaches nothing", fromItem = false, source = CHEST_GUID,
+			loot = { true, true }, learned = false },
+		{ name = "a quest item beside other loot still teaches the chest", fromItem = false, source = CHEST_GUID,
+			loot = { true, false }, learned = true },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source })
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source, loot = case.loot })
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.learned, ns.db.found.chests[2852] ~= nil)

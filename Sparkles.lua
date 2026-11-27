@@ -226,12 +226,34 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
+-- A quest object's loot (a quest crate) is only quest items, so such loot is not a chest's (isQuestItem,
+-- Blizzard_UIPanels_Game/Mainline/LootFrame.lua); coins count as other loot.
+local function QuestLootOnly()
+	local slots = GetNumLootItems()
+	if not ns.toolkit.Readable(slots) or slots == 0 then return false end
+	for slot = 1, slots do
+		local isQuestItem = select(7, GetLootSlotInfo(slot))
+		if not (ns.toolkit.Readable(isQuestItem) and isQuestItem) then return false end
+	end
+	return true
+end
+
 -- Chests are learned by opening one: the object the loot came from, when it is the Interact Key's pick
 -- with the plain interact cursor (not a herb, ore or quest object). Loot from a bag item never counts.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local id = ObjectID("softinteract")
-	if not id or id == BOBBER_ID or ns.db.found.chests[id] then return end
+	if not id or id == BOBBER_ID then return end
+	-- A quest object learned before this check is forgotten when it is opened again.
+	if QuestLootOnly() then
+		if ns.db.found.chests[id] then
+			ns.db.found.chests[id] = nil
+			ns.toolkit:Trace(ns.module, "chest forgotten: %d holds only quest items", id)
+			Update()
+		end
+		return
+	end
+	if ns.db.found.chests[id] then return end
 	local source = GetLootSourceInfo(1)
 	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then
 		return ns.toolkit:Trace(ns.module, "chest not learned: %d, loot source %s", id, ns.toolkit.Describe(source))
