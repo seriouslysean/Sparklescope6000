@@ -180,9 +180,47 @@ function handlers.SCREENSHOT_SUCCEEDED()
 		"screen=" .. table.concat({ GetPhysicalScreenSize() }, "x"))
 end
 
+-- Test: what an addon can read about where the picked object is on screen and how the camera sits,
+-- twice a second while a sparkle shows, to look for anything that follows the camera's tilt or the
+-- object's distance (owner, 2026-11-27: "Can we log a bunch and test while I walk around?"). Each
+-- reading is guarded: a restricted frame logs as an error.
+local function Read(f, ...)
+	local results = { pcall(f, ...) }
+	if not results[1] then return "<error>" end
+	local parts = {}
+	for index = 2, math.max(#results, 2) do
+		local value = results[index]
+		parts[#parts + 1] = type(value) == "number" and ("%.3f"):format(value) or Text(value)
+	end
+	return table.concat(parts, ",")
+end
+
+local walkTicker
+local function WalkLine()
+	local sparkleFrame = ns.SparkleFrame()
+	if not (sparkleFrame and sparkleFrame:IsShown()) then return end
+	local plate = C_NamePlate.GetNamePlateForUnit("softinteract")
+	local _, id = GUIDFields(UnitGUID("softinteract"))
+	Log("WALK", "id=" .. Text(id), "zoom=" .. Read(GetCameraZoom), "fov=" .. Text(CVar("cameraFov")),
+		"facing=" .. Read(GetPlayerFacing), "map=" .. Read(function()
+			local spot = C_Map.GetPlayerMapPosition(C_Map.GetBestMapForUnit("player"), "player")
+			return spot and spot.x, spot and spot.y
+		end),
+		"player=" .. Read(UnitPosition, "player"), "object=" .. Read(UnitPosition, "softinteract"),
+		"sparkleCenter=" .. Read(sparkleFrame.GetCenter, sparkleFrame),
+		"sparkleEffScale=" .. Read(sparkleFrame.GetEffectiveScale, sparkleFrame),
+		"plateCenter=" .. Read(plate and plate.GetCenter or error, plate),
+		"plateScale=" .. Read(plate and plate.GetEffectiveScale or error, plate),
+		"plateAlpha=" .. Read(plate and plate.GetEffectiveAlpha or error, plate),
+		"behind=" .. Read(C_NamePlateManager and C_NamePlateManager.IsNamePlateUnitBehindCamera or error, "softinteract"),
+		"inRange=" .. Read(UnitIsInInteractRange or error, "softinteract"),
+		"cursor=" .. Read(GetCursorPosition))
+end
+
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	ns.db.devObjects, ns.db.devObjectCount = nil, nil
 	toolkit:StartLog(ns.module, ns.db, handlers)
+	walkTicker = walkTicker or C_Timer.NewTicker(0.5, WalkLine)
 end
 --@end-debug@
