@@ -297,24 +297,15 @@ function ns.DebugSection()
 	} }
 end
 
--- At each screenshot, where the plate and the sparkle were in the image's own pixels, so the gap to the
--- object can be measured in the picture instead of judged (docs/development.md, "Positioning").
-local function Rect(frame)
-	if not frame or not frame:IsVisible() then return "-" end
-	local scale = frame:GetEffectiveScale()
-	local left, bottom, width, height = frame:GetRect()
-	if not left or issecretvalue(left) then return "?" end
-	local screenHeight = select(2, GetPhysicalScreenSize())
-	local pixel = screenHeight / (UIParent:GetHeight() * UIParent:GetEffectiveScale()) * scale
-	return ("x=%.0f y=%.0f w=%.0f h=%.0f"):format((left + width / 2) * pixel, screenHeight - (bottom + height / 2) * pixel,
-		width * pixel, height * pixel)
-end
-
+-- At each screenshot, what sizes the sparkle: the plate's scale (the game shrinks plates with distance)
+-- and the camera zoom. Nameplates are restricted, so their screen position cannot be read; the plate's
+-- and the object's places are read off the screenshot (docs/development.md, "Positioning").
 function handlers.SCREENSHOT_SUCCEEDED()
 	local plate = C_NamePlate.GetNamePlateForUnit("softinteract")
 	local _, id = GUIDFields(UnitGUID("softinteract"))
-	Log("SHOT", "id=" .. Text(id), "plate:", Rect(plate), "plateScale=" .. Text(plate and plate:GetEffectiveScale()),
-		"sparkle:", Rect(ns.SparkleFrame()), "zoom=" .. Text(GetCameraZoom()),
+	local sparkleFrame = ns.SparkleFrame()
+	Log("SHOT", "id=" .. Text(id), "plateScale=" .. Text(plate and plate:GetEffectiveScale()),
+		"sparkleScale=" .. Text(sparkleFrame and sparkleFrame:GetScale()), "zoom=" .. Text(GetCameraZoom()),
 		"screen=" .. table.concat({ GetPhysicalScreenSize() }, "x"))
 end
 

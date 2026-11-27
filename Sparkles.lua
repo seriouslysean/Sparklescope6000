@@ -222,13 +222,7 @@ local events = {
 	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(ns.Refresh) end,
 }
 
-local frame = CreateFrame("Frame")
-frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
-
 function ns.StartSparkles()
-	for event in pairs(events) do frame:RegisterEvent(event) end
-	--@debug@
-	ns.toolkit:WatchEvents(ns.module, frame)
-	--@end-debug@
+	ns.toolkit:EventFrame(ns.module, events)
 	if not InteractOn() then ns.Trace("Interact Key keyboard part is off: nothing to sparkle on keyboard") end
 end
