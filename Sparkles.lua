@@ -22,8 +22,9 @@ local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2 (wago.tools file
 -- The window is wider than the swarm drifts, so no firefly is cut off at its edge.
 local WIDTH, HEIGHT = 200, 200
 local DROP = -16 -- the effect's middle below the plate's bottom, toward the object
--- Far enough back that each firefly is small, near enough that the swarm is more than a few specks.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 4.5
+-- A fixed field of view draws everything in proportion to the window, so the camera moves back with the
+-- window's size: 8 here draws each firefly about three quarters of their size in a 96 px window at 3.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
 -- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
