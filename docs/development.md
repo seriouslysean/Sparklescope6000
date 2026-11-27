@@ -17,7 +17,7 @@ ln -s "$PWD" "/Applications/World of Warcraft/_forever_/Interface/AddOns/Sparkle
 
 ## Working build
 
-`Troubleshooting.lua` exists only in a checkout build. It records by itself, with no commands of its own: it writes to the toolkit's log (`/boltgrip log`, `/boltgrip watch on|off`) and keeps `devObjects` in the saved data: per game object ID, its name, how often it was the Interact Key's target, the cursors it showed, its tooltip line types, whether it had a plate, a vignette, and how often it was looted.
+`Troubleshooting.lua` exists only in a checkout build. It records by itself, with no commands of its own: it writes to the toolkit's log (`/boltgrip log`, `/boltgrip watch on|off`) 
 
 Sparkles.lua traces each decision (sparkle shown and why, no sparkle and why, plates on or released, chest learned) and times each update, in the same log.
 

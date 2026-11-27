@@ -3,7 +3,6 @@
 local _, ns = ...
 
 --@debug@
-local OBJECT_LIMIT = 3000 -- objects kept in the capture
 local WATCHED = {
 	"SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetInteractOnlyInRange",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
@@ -70,120 +69,13 @@ local function Describe(unit)
 	}, " ")
 end
 
--- Whether the tooltip marks a chest by line type, and a node's skill by its color, in any language.
-local function TooltipLines(unit)
-	local ok, data = pcall(C_TooltipInfo.GetUnit, unit)
-	if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return {} end
-	local lines = {}
-	for index, line in ipairs(data.lines) do
-		local color = line.leftColor
-		lines[index] = { type = line.type, text = line.leftText, color = color and color.GenerateHexColor and color:GenerateHexColor() }
-	end
-	return lines
-end
-
--- One entry per object ID, so a chest seen, looted or marked by the game reads back in one place.
-local function ObjectEntry(id)
-	local objects = ns.db.devObjects
-	local entry = objects[id]
-	if not entry then
-		ns.db.devObjectCount = (ns.db.devObjectCount or 0) + 1
-		if ns.db.devObjectCount > OBJECT_LIMIT then return nil end
-		entry = { cursors = {}, tipTypes = {}, seen = 0, looted = 0 }
-		objects[id] = entry
-	end
-	return entry
-end
-
--- Checks that might tell an openable object from a decorative one, all language-free (docs/design.md).
-local OPENING_SPELL = 22810 -- "Opening - No Text", cast on a Food Crate as it opened
-local function Openable(unit)
-	local guid = UnitGUID(unit)
-	local function Try(fn, ...)
-		local ok, a, b = pcall(fn, ...)
-		return ok and (Text(a) .. (b ~= nil and "/" .. Text(b) or "")) or "error"
-	end
-	local tip = "none"
-	local ok, data = pcall(C_TooltipInfo.GetWorldCursor)
-	if ok and type(data) == "table" and type(data.lines) == "table" then
-		local parts = {}
-		for index, line in ipairs(data.lines) do parts[index] = Text(line.type) .. ":" .. Text(line.leftText) end
-		tip = table.concat(parts, " | ")
-	end
-	return table.concat({ "inRange22810=" .. Try(C_Spell.IsSpellInRange, OPENING_SPELL, unit),
-		"worldLoot=" .. Try(C_WorldLootObject.IsWorldLootObject, unit), "canLoot=" .. Try(CanLootUnit, guid),
-		"cursorTip=" .. tip }, " ")
-end
-
-local function NoteObject(unit)
-	local kind, id = GUIDFields(UnitGUID(unit))
-	if kind ~= "GameObject" then return end
-	local entry = ObjectEntry(id)
-	if not entry then return end
-	entry.name = Text(UnitName(unit))
-	entry.seen = entry.seen + 1
-	local cursor = Cursor(unit)
-	entry.cursors[cursor] = (entry.cursors[cursor] or 0) + 1
-	entry.plate = entry.plate or (Plate(unit))
-	entry.map = C_Map.GetBestMapForUnit("player")
-	local lines = TooltipLines(unit)
-	for _, line in ipairs(lines) do entry.tipTypes[Text(line.type)] = true end
-	if entry.seen == 1 then
-		Log("OPENABLE", "id=" .. id, Openable(unit))
-		local parts = {}
-		for index, line in ipairs(lines) do parts[index] = Text(line.type) .. ":" .. Text(line.color) .. ":" .. Text(line.text) end
-		Log("TIP", "id=" .. id, table.concat(parts, " | "))
-	end
-end
-
 local handlers = {}
-
--- What could size a sparkle reaching from the plate down to the object: distance, zoom, plate scale.
-local function Reach(unit)
-	local function Try(fn, ...)
-		local ok, a, b, c = pcall(fn, ...)
-		if not ok then return "error" end
-		return table.concat({ Text(a), Text(b), Text(c) }, "/")
-	end
-	local plate = C_NamePlate.GetNamePlateForUnit(unit)
-	return table.concat({ "position=" .. Try(UnitPosition, unit), "distanceSq=" .. Try(UnitDistanceSquared, unit),
-		"zoom=" .. Try(GetCameraZoom), "plateScale=" .. (plate and Try(plate.GetEffectiveScale, plate) or "-"),
-		"plateAlpha=" .. (plate and Try(plate.GetAlpha, plate) or "-"), "atBase=" .. Text(CVar("nameplateOtherAtBase")) }, " ")
-end
 
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
 	Log("SOFT", Describe("softinteract"))
-	if Is(UnitIsGameObject("softinteract")) then Log("REACH", Reach("softinteract")) end
-	NoteObject("softinteract")
 	toolkit:Time(ns.module, "soft target read", started)
 end
-
--- The game's own treasure markers, if Forever has any.
-local function Vignettes()
-	local ok, guids = pcall(C_VignetteInfo.GetVignettes)
-	if not ok or type(guids) ~= "table" then return end
-	for _, guid in ipairs(guids) do
-		local info = C_VignetteInfo.GetVignetteInfo(guid)
-		if info then
-			local kind, id = GUIDFields(info.objectGUID)
-			Log("VIGNETTE", "name=" .. Text(info.name), "atlas=" .. Text(info.atlasName), "object=" .. kind .. ":" .. id,
-				"type=" .. Text(info.type), "id=" .. Text(info.vignetteID))
-			if kind == "GameObject" then
-				local entry = ObjectEntry(id)
-				if entry then entry.vignette = Text(info.atlasName) end
-			end
-		end
-	end
-end
--- Whether objects announce themselves as they come into range, and with what.
-function handlers.OBJECT_ENTERED_AOI(guid)
-	local kind, id = GUIDFields(guid)
-	if kind == "GameObject" then Log("AOI+", "id=" .. id) end
-end
-
-handlers.VIGNETTES_UPDATED = Vignettes
-handlers.VIGNETTE_MINIMAP_UPDATED = Vignettes
 
 function handlers.NAME_PLATE_UNIT_ADDED(unit)
 	Log("PLATE+", unit, "isSoft=" .. Text(UnitIsUnit(unit, "softinteract")), Describe(unit))
@@ -225,23 +117,7 @@ end
 -- What Self Found would learn: the object that was the Interact Key's target when loot opened.
 function handlers.LOOT_OPENED(autoLoot, isFromItem)
 	Log("LOOT", "fromItem=" .. Text(isFromItem), "source=" .. Text(GetLootSourceInfo(1)), "soft:", Describe("softinteract"))
-	local kind, id = GUIDFields(UnitGUID("softinteract"))
-	if kind == "GameObject" then
-		local entry = ObjectEntry(id)
-		if entry then entry.looted = entry.looted + 1 end
-	end
 end
-
--- Which tracking is on, by spell ID, for sparkles that follow the minimap's tracking.
-local function Tracking()
-	local active = {}
-	for index = 1, C_Minimap.GetNumTrackingTypes() do
-		local info = C_Minimap.GetTrackingInfo(index)
-		if info and info.active then active[#active + 1] = Text(info.spellID) .. " " .. Text(info.name) end
-	end
-	Log("TRACKING", table.concat(active, ", "))
-end
-handlers.MINIMAP_UPDATE_TRACKING = Tracking
 
 -- Gathering skill, to compare with what a node's tooltip asks for.
 local function Skills()
@@ -257,7 +133,6 @@ handlers.SKILL_LINES_CHANGED = Skills
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	Log("WORLD", "login=" .. Text(isLogin), "reload=" .. Text(isReload))
 	Snapshot("world")
-	Tracking()
 	Skills()
 end
 
@@ -330,7 +205,7 @@ end
 
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
-	ns.db.devObjects = ns.db.devObjects or {}
+	ns.db.devObjects, ns.db.devObjectCount = nil, nil
 	toolkit:StartLog(ns.module, ns.db, handlers)
 end
 --@end-debug@

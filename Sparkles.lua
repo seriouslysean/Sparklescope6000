@@ -149,7 +149,7 @@ local function Hide()
 	shownPlate = nil
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
-	sparkle:SetParent(nil)
+	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
 	ns.toolkit:Trace(ns.module, "unparented, combat %s", tostring(InCombatLockdown()))
 	if zoomTicker then
 		zoomTicker:Cancel()
@@ -202,11 +202,15 @@ local function Show(plate, kind)
 		end
 		ns.toolkit:Trace(ns.module, "effect %d set", effect)
 	end
-	-- The soft target event fires twice for one change, and other plates come and go: same plate, no work.
-	if plate == shownPlate then return end
+	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
+	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
+	if plate == shownPlate and LOOKS[kind] == shownLook then return end
 	shownPlate, shownLook = plate, LOOKS[kind]
-	sparkle:SetParent(plate)
-	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
+	-- If the game ever refuses the parent (a plate protected in a fight), the sparkle still follows the
+	-- plate by its anchor alone, without the plate's scale.
+	local parented = pcall(sparkle.SetParent, sparkle, plate)
+	if not parented then sparkle:SetParent(UIParent) end
+	ns.toolkit:Trace(ns.module, "parented to plate %s, combat %s", tostring(parented), tostring(InCombatLockdown()))
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, shownLook and shownLook.drop or DROP)
 	zoomScale = nil

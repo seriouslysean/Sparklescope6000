@@ -11,7 +11,7 @@
 | `sourceLevel`, `shareFinds` | Whether others' chests count, and whether this player's are sent |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `platesTold` | The one-time object plates line has been said |
-| `devLog`, `devLogRun`, `watch`, `devObjects`, `devObjectCount`, `devEffect`, `devOutlineMode` | Working build only |
+| `devLog`, `devLogRun`, `watch`, `devEffect`, `devOutlineMode` | Working build only |
 
 ## Sharing
 
