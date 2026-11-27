@@ -35,7 +35,8 @@ local SWARMS = 2
 local ZOOM_SECONDS = 0.2
 local ZOOM_AT, NODE_AWAY, ZOOM_MIN, ZOOM_MAX = 15, 10, 0.4, 2.5
 
-local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale
+local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale, shownEffect
+local actors = {}
 
 local function ObjectID(unit)
 	local kind, id = ns.toolkit.GUID(UnitGUID(unit))
@@ -141,10 +142,16 @@ local function Show(plate)
 		for swarm = 1, SWARMS do
 			local actor = sparkle:CreateActor()
 			actor:SetUseCenterForOrigin(true, true, true)
-			actor:SetModelByFileID(EFFECT)
 			actor:SetParticleOverrideScale(PARTICLE_SCALE)
 			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
+			actors[swarm] = actor
 		end
+	end
+	-- A working build can try other effect files; a release always shows EFFECT.
+	local effect = ns.EffectTest and ns.EffectTest() or EFFECT
+	if effect ~= shownEffect then
+		shownEffect = effect
+		for _, actor in ipairs(actors) do actor:SetModelByFileID(effect) end
 	end
 	sparkle:SetParent(plate)
 	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
