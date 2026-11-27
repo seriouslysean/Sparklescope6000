@@ -28,7 +28,7 @@ function ns.InitSettings()
 				tooltip = L["Shows sparkles on herbs while you know %s, and on ore while you know %s."]:format(HERBALISM, MINING),
 				note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
-				tooltip = L["Shows sparkles on chests and crates of a kind you have opened before."], note = INTERACT_NOTE },
+				tooltip = L["Shows sparkles on chests and crates."], note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
 				tooltip = L["Shows sparkles on your fishing bobber."], note = INTERACT_NOTE },
 		} },
