@@ -16,13 +16,13 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
--- Glints twinkling down a column from the plate: the game gives only the plate, at the object's top, so
--- glints spread below it meet the object at any distance without knowing where its base is.
-local GLINT_TEXTURE = 219371 -- world/skillactivated/containers/sparkle.blp, the game's own container sparkle
-local GLINTS = 4
-local GLINT_SIZE = 14
-local COLUMN_WIDTH, COLUMN_HEIGHT = 32, 180
-local TWINKLE_SECONDS = 1.2
+-- One of Blizzard's effects, used as it is: the game's loot effect, drawn at the picked object's plate
+-- (the only point the game gives on the object) and sized by the plate's scale, which the game shrinks
+-- with distance (docs/design.md, "Drawing").
+local EFFECT = 165434 -- particles/lootfx.m2 (wago.tools file list)
+local SIZE = 96
+-- A camera looking at the effect from a little above, far enough back to frame its particles.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
 
 local sparkle, cursorTexture, plateHeld
 
@@ -102,48 +102,22 @@ local function Hide()
 	end
 end
 
--- One glint: it swells and fades in place, then shows again somewhere else down the column, so the
--- column reads as scattered twinkles like the game's loot sparkle rather than a stream. The game's
--- animation system runs it; only the move between twinkles is ours, once a loop.
-local function PlaceGlint(glint)
-	glint:ClearAllPoints()
-	glint:SetPoint("CENTER", sparkle, "TOP", (math.random() - 0.5) * COLUMN_WIDTH, -math.random() * COLUMN_HEIGHT)
-end
-
-local function AddGlint(index)
-	local glint = sparkle:CreateTexture(nil, "OVERLAY")
-	glint:SetTexture(GLINT_TEXTURE)
-	glint:SetBlendMode("ADD")
-	glint:SetSize(GLINT_SIZE, GLINT_SIZE)
-	glint:SetAlpha(0)
-	PlaceGlint(glint)
-	local twinkle = glint:CreateAnimationGroup()
-	twinkle:SetLooping("REPEAT")
-	twinkle:SetScript("OnLoop", function() PlaceGlint(glint) end)
-	local grow = twinkle:CreateAnimation("Scale")
-	grow:SetScaleFrom(0.4, 0.4)
-	grow:SetScaleTo(1, 1)
-	grow:SetDuration(TWINKLE_SECONDS / 2)
-	local appear = twinkle:CreateAnimation("Alpha")
-	appear:SetFromAlpha(0)
-	appear:SetToAlpha(1)
-	appear:SetDuration(TWINKLE_SECONDS / 2)
-	local vanish = twinkle:CreateAnimation("Alpha")
-	vanish:SetFromAlpha(1)
-	vanish:SetToAlpha(0)
-	vanish:SetStartDelay(TWINKLE_SECONDS / 2)
-	vanish:SetDuration(TWINKLE_SECONDS / 2)
-	C_Timer.After((index - 1) * TWINKLE_SECONDS / GLINTS, function() twinkle:Play() end)
-end
-
 local function Show(plate)
 	if not sparkle then
-		sparkle = CreateFrame("Frame", nil, UIParent)
-		sparkle:SetSize(COLUMN_WIDTH, COLUMN_HEIGHT)
-		for index = 1, GLINTS do AddGlint(index) end
+		sparkle = CreateFrame("ModelScene", nil, UIParent)
+		sparkle:SetSize(SIZE, SIZE)
+		sparkle:SetCameraFieldOfView(CAMERA_FOV)
+		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
+		local x, y, z = sparkle:GetCameraForward()
+		sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
+		local actor = sparkle:CreateActor()
+		actor:SetUseCenterForOrigin(true, true, true)
+		actor:SetModelByFileID(EFFECT)
 	end
+	local scale = plate:GetEffectiveScale()
+	if not issecretvalue(scale) and scale > 0 then sparkle:SetScale(scale / UIParent:GetEffectiveScale()) end
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("TOP", plate, "CENTER")
+	sparkle:SetPoint("CENTER", plate, "CENTER")
 	sparkle:Show()
 end
 
