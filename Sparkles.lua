@@ -16,15 +16,21 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
--- One of Blizzard's effects, used as it is: the game's loot effect, drawn at the picked object's plate
--- (the only point the game gives on the object) and sized by the plate's scale, which the game shrinks
--- with distance (docs/design.md, "Drawing").
+-- One of Blizzard's effects, used as it is: the game's loot effect, upside down so it falls onto the
+-- object. It is parented to the picked object's plate, so the engine carries its place and its size with
+-- distance every frame; the camera's zoom, which the plate does not follow, scales it on top.
 local EFFECT = 165434 -- particles/lootfx.m2 (wago.tools file list)
-local WIDTH, HEIGHT = 144, 320 -- tall, so the inverted effect's fall is not cut off
+local WIDTH, HEIGHT = 112, 224
+local DROP = -24 -- the effect's middle below the plate's bottom, toward the object
 -- A camera looking at the effect from a little above, far enough back to frame its particles.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 5.5
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 6.5
+-- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
+-- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
+-- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
+local ZOOM_SECONDS = 0.2
+local ZOOM_AT, NODE_AWAY, ZOOM_MIN, ZOOM_MAX = 15, 10, 0.4, 2.5
 
-local sparkle, cursorTexture, plateHeld
+local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale
 
 local function ObjectID(unit)
 	local guid = UnitGUID(unit)
@@ -95,16 +101,36 @@ local function UpdatePlates()
 	end
 end
 
+local function ZoomScale()
+	local zoom = GetCameraZoom()
+	if issecretvalue(zoom) or type(zoom) ~= "number" then return 1 end
+	return math.min(ZOOM_MAX, math.max(ZOOM_MIN, (ZOOM_AT + NODE_AWAY) / (math.max(0, zoom) + NODE_AWAY)))
+end
+
+local function FollowZoom()
+	local scale = ZoomScale()
+	if scale ~= zoomScale then
+		zoomScale = scale
+		sparkle:SetScale(scale)
+	end
+end
+
 local function Hide()
-	if sparkle then
-		sparkle:Hide()
-		sparkle:ClearAllPoints()
+	if not sparkle then return end
+	sparkle:Hide()
+	sparkle:ClearAllPoints()
+	sparkle:SetParent(nil)
+	if zoomTicker then
+		zoomTicker:Cancel()
+		zoomTicker = nil
 	end
 end
 
 local function Show(plate)
 	if not sparkle then
-		sparkle = CreateFrame("ModelScene", nil, UIParent)
+		-- Made with no parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made
+		-- inside an open window would taint it; SetParent is not hooked.
+		sparkle = CreateFrame("ModelScene")
 		sparkle:SetSize(WIDTH, HEIGHT)
 		sparkle:SetCameraFieldOfView(CAMERA_FOV)
 		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
@@ -116,11 +142,13 @@ local function Show(plate)
 		-- Upside down, so its rising particles flow from the plate down onto the object below it.
 		actor:SetRoll(math.pi)
 	end
-	local scale = plate:GetEffectiveScale()
-	if not issecretvalue(scale) and scale > 0 then sparkle:SetScale(scale / UIParent:GetEffectiveScale()) end
+	sparkle:SetParent(plate)
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("TOP", plate, "CENTER")
+	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, DROP)
+	zoomScale = nil
+	FollowZoom()
 	sparkle:Show()
+	zoomTicker = zoomTicker or C_Timer.NewTicker(ZOOM_SECONDS, FollowZoom)
 end
 
 -- The Interact Key must reach objects at all; with its keyboard part off there is nothing to read.
