@@ -24,3 +24,7 @@ Sparkles.lua traces each decision (sparkle shown and why, no sparkle and why, pl
 ## Positioning
 
 The working build logs a `SHOT` line at each screenshot: the picked object's ID, the plate's scale, the sparkle's own scale and the camera zoom. Nameplates are restricted frames (`GetRect` on one fails with "Can't measure restricted regions"), and the object has no readable position, so the plate's and the object's places are read off the screenshot and compared with those numbers; several screenshots at different distances and zooms give the sparkle's drop and size as a fit rather than a guess.
+
+## Effects
+
+The working build's Effect Test slider holds small, colored 3D effects like the fireflies, each confirmed present in the Forever build 1.60.1.71139: wago.tools returned the file as a model (it starts with the m2 header) for 190731, 532916, 1019313, 190963, 190964, 123939, 194001, 194002, 192746, 202225, 202229 and 195951, and an error for a file that does not exist. 896669 and 1019314 gave no answer and are left out.

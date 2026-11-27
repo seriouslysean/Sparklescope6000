@@ -285,14 +285,12 @@ function ns.OutlineTest(picked)
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
 
--- Test: other small, colored 3D effects like the fireflies, from Blizzard's file list (community listfile);
--- one the Forever client lacks draws nothing.
+-- Test: other small, colored 3D effects like the fireflies, each confirmed as a model file in the Forever
+-- build (docs/development.md, "Effects").
 local EFFECTS = {
 	{ value = 190731, label = "Fireflies" }, -- world/critter/fireflies/fireflies01.m2
 	{ value = 532916, label = "Four Winds fireflies" }, -- expansion04 valleyoffourwinds vfw_fireflys_01
-	{ value = 896669, label = "Shadowmoon fireflies" }, -- expansion05 shadowmoon 6sm_fireflys_01
-	{ value = 1019313, label = "Shadowmoon fireflies 2" }, -- 6sm_fireflies01
-	{ value = 1019314, label = "Shadowmoon fireflies 3" }, -- 6sm_fireflies02
+	{ value = 1019313, label = "Shadowmoon fireflies" }, -- 6sm_fireflies01
 	{ value = 190963, label = "Hive fireflies" }, -- anquiraj hive_fireflies_01
 	{ value = 190964, label = "Hive fireflies large" }, -- anquiraj hive_fireflies_large
 	{ value = 123939, label = "Green firefly" }, -- creature/firefly/fireflygreen
