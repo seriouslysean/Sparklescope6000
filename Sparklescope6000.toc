@@ -13,5 +13,7 @@ Libs\JigBoltgripToolkit\JigBoltgripToolkit.lua
 
 Locales\enUS.lua
 Core.lua
+Voice.lua
+Sparkles.lua
 Settings.lua
 Troubleshooting.lua

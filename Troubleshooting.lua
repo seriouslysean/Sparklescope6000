@@ -1,11 +1,8 @@
--- Development captures for the design (docs/development.md): what the client does around the Interact
--- Key's target, in the toolkit's working-build log and a capture of every object met. Stripped from releases.
-local addonName, ns = ...
+-- Development captures (docs/development.md): what the client does around the Interact Key's target, in
+-- the toolkit's working-build log and a capture of every object met. Stripped from releases.
+local _, ns = ...
 
 --@debug@
-local HELD = { -- the temporary values the module would hold on keyboard (design: object plates only)
-	SoftTargetIconGameObject = "1",
-}
 local GUID_KIND, GUID_ID = 1, 6 -- fields of a unit GUID
 local OBJECT_LIMIT = 3000 -- objects kept in the capture
 local WATCHED = {
@@ -20,7 +17,6 @@ for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
 
 local toolkit = ns.toolkit
 local device
-local cvarEvents = 0
 
 -- A value the client hides cannot be tested, so it counts as false.
 local function Is(value)
@@ -47,44 +43,6 @@ local function Snapshot(label)
 	local parts = {}
 	for _, name in ipairs(WATCHED) do parts[#parts + 1] = name .. "=" .. Text(CVar(name)) end
 	Log("CVARS", label, table.concat(parts, " "))
-end
-
--- nil removes the temporary value, so the player's own setting shows again.
-local function Temp(name, value)
-	local before, events = CVar(name), cvarEvents
-	local ok, problem
-	if value == nil then
-		ok, problem = pcall(C_CVar.RemoveTempCVar, name)
-	else
-		ok, problem = pcall(C_CVar.SetTempCVar, name, value)
-	end
-	Log("TEMP", name, "want=" .. Text(value), "before=" .. Text(before), "after=" .. Text(CVar(name)),
-		"ok=" .. Text(ok), "problem=" .. Text(problem), "cvarEvents=" .. (cvarEvents - events),
-		"combat=" .. Text(InCombatLockdown()), "resting=" .. Text(IsResting()))
-end
-
-local held
-
-local function Release()
-	if not held then return end
-	for name in pairs(HELD) do Temp(name, nil) end
-	held = false
-end
-
--- With the gamepad interface on, the game holds these same temporaries itself (Blizzard_Gamepad_Core.lua,
--- SetupCVarsForInputMode; TargetLogic.lua, UpdateSoftTargetInteract), and a temporary has one slot, so
--- nothing is held then; leaving gamepad mode removes them all, so they are set again.
-local function Apply()
-	if InputUtil.IsGamepadUIEnabled() then
-		held = false
-		Log("GAMEPAD", "nothing held")
-		return
-	end
-	if ns.db.enabled == false then return Release() end
-	if not held then
-		held = true
-		for name, value in pairs(HELD) do Temp(name, value) end
-	end
 end
 
 local function GUIDFields(guid)
@@ -216,7 +174,6 @@ function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 end
 
 function handlers.CVAR_UPDATE(name, value)
-	cvarEvents = cvarEvents + 1
 	if type(name) == "string" and watched[name:lower()] then Log("CVAR_UPDATE", name, value) end
 end
 
@@ -271,24 +228,16 @@ function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	Skills()
 end
 
--- The holds run on their own events, so pausing the watch never changes what is held.
-local rule = {
-	PLAYER_ENTERING_WORLD = Apply,
-	-- After the game's own handler, which sets or removes its gamepad temporaries first.
-	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(Apply) end,
-}
-
-local ruleFrame = CreateFrame("Frame")
-ruleFrame:SetScript("OnEvent", function(_, event) rule[event]() end)
+-- Timing for the module's per-event work; nil in a release.
+function ns.Perf(name, started)
+	if device then toolkit:Time(device, name, started) end
+end
 
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	device = ns.module
 	ns.db.devObjects = ns.db.devObjects or {}
 	toolkit:EnableWorkingBuild()
-	Settings.SetOnValueChangedCallback(addonName .. "_enabled", Apply)
 	toolkit:StartLog(device, ns.db, handlers)
-	for ruleEvent in pairs(rule) do ruleFrame:RegisterEvent(ruleEvent) end
-	toolkit:WatchEvents(device, ruleFrame)
 end
 --@end-debug@

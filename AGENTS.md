@@ -1,6 +1,6 @@
 # Sparklescope 6000
 
-A WoW Forever addon. Sparkles on the herb, ore, chest, quest object or fishing bobber the Interact Key has picked.
+A WoW Forever addon. Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked; quest items and corpses keep the game's own sparkle.
 
 Client: WoW Forever 1.60.1 (Interface 16001). Blizzard's UI source for this client: [Gethe/wow-ui-source, `forever` branch](https://github.com/Gethe/wow-ui-source/tree/forever).
 
@@ -11,3 +11,21 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 - `scripts/check` runs everything CI runs. Turn on the pre-push hook once per clone with `git config core.hooksPath .githooks`, and never skip it.
 - Mouse and keyboard and gamepad are both first-class: nothing releases until both are checked in game.
 - Comments say why, never history; decisions and measurements go in `docs/`.
+
+## Layout
+
+| File | What it does |
+|---|---|
+| `Core.lua` | Libraries, saved data and its schema number |
+| `Voice.lua` | Every chat line, and the working-build trace |
+| `Sparkles.lua` | The sparkle on the picked object, the object plates setting, chests learned from loot |
+| `Settings.lua` | Options page and commands |
+| `Troubleshooting.lua` | Working-build captures; checkout builds only |
+
+## Docs
+
+| Doc | Holds |
+|---|---|
+| [docs/design.md](docs/design.md) | What sparkles, how each kind is recognized, the game settings it touches, known limits |
+| [docs/data.md](docs/data.md) | The saved data |
+| [docs/development.md](docs/development.md) | Setup, checks, the Deck copy, the working build |

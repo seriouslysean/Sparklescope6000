@@ -1,0 +1,32 @@
+# Design
+
+One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key has picked, one checkbox per kind. Quest items and corpses keep the game's own sparkle. Decisions are on the work item in the owner's tracker.
+
+## How each kind is recognized
+
+The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within about 15 yards. Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
+
+| Kind | Recognized by | Also needs |
+|---|---|---|
+| Herbs | `GatherHerbs` cursor, or `UnableGatherHerbs` | Herbalism known (skill line 182) |
+| Ore | `Mine` cursor, or `UnableMine` | Mining known (skill line 186) |
+| Fishing bobber | Game object ID 35591 | |
+| Chests | `Interact` cursor and an object ID learned from loot | |
+
+Chests show the same cursor as chairs and benches, the client's data has no list of them (they are server objects; the client's `GameObjects` table holds none), object tooltips return no lines, and no vignette marks them. So a chest is learned the first time loot opens from it: the object the Interact Key picked when `LOOT_OPENED` fired, if its cursor was the plain interact one. The first chest of each kind does not sparkle.
+
+## Game settings
+
+On keyboard it holds object plates (`SoftTargetIconGameObject 1`) as a temporary value while any kind is on, so the picked object has a plate to draw on; set again if another addon clears it, released when every kind is off. With the gamepad interface on it holds nothing: the game holds the same value itself (`Blizzard_Gamepad_Core.lua`, `SetupCVarsForInputMode`). The first time it turns plates on for a player whose own value is off, one line says so. It never turns the Interact Key on: with its keyboard part off there is nothing to sparkle on keyboard, and the options page says so.
+
+Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
+
+## Drawing
+
+One frame of the module's own, parented to `UIParent`, anchored to the picked object's plate and hidden when that plate is removed (plates are pooled, `Blizzard_NamePlates.lua`, `OnNamePlateRemoved`). Blizzard's frames are never written to.
+
+## Known limits
+
+- One object at a time, about 15 yards: the game picks one target.
+- Needs the Interact Key on.
+- The first chest of each kind does not sparkle until it has been opened once.

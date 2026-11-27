@@ -13,9 +13,16 @@ function ns.InitSettings()
 	local module = toolkit:RegisterModule(addonName, ns.device.class)
 	ns.module = module
 	toolkit:BuildOptions(module, ns.db, {
-		{ heading = GENERAL, place = "features", rows = {
-			{ kind = "checkbox", key = "enabled", label = L["Enable Sparklescope 6000"], default = true,
-				tooltip = L["Turns Sparklescope 6000 on or off."] },
+		{ heading = L["Sparkles"], place = "features", rows = {
+			{ kind = "checkbox", key = "herbs", label = L["Herbs"], default = true, onChange = ns.Refresh,
+				tooltip = L["Sparkles on herbs while you know Herbalism."],
+				note = L["Sparkles show on what the Interact Key picks, so it needs Enable Interact Key on."] },
+			{ kind = "checkbox", key = "ore", label = L["Ore"], default = true, onChange = ns.Refresh,
+				tooltip = L["Sparkles on ore while you know Mining."] },
+			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
+				tooltip = L["Sparkles on chests and crates of a kind you have opened before."] },
+			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
+				tooltip = L["Sparkles on your fishing bobber."] },
 		} },
 	})
 	toolkit:RegisterCommands(module, "sparklescope", ns.commands)
