@@ -4,7 +4,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 
 ## How each kind is recognized
 
-The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within its interact range: 20 yards in gamepad mode (`Blizzard_Gamepad_Core.lua`), the player's own `SoftTargetInteractRange` otherwise, and other addons report the pick dropping past about 15 yards (not measured here). Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
+The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within its interact range: 20 yards in gamepad mode (`Blizzard_Gamepad/Core.lua`), the player's own `SoftTargetInteractRange` otherwise, and other addons report the pick dropping past about 15 yards (not measured here). Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
 
 | Kind | Recognized by | Also needs |
 |---|---|---|
@@ -17,7 +17,7 @@ Chests show the same cursor as chairs and benches, the client's data has no list
 
 ## Game settings
 
-On keyboard it holds object plates (`SoftTargetIconGameObject 1`) as a temporary value while any kind is on, so the picked object has a plate to draw on; set again if another addon clears it, released when every kind is off. With the gamepad interface on it holds nothing: the game holds the same value itself (`Blizzard_Gamepad_Core.lua`, `SetupCVarsForInputMode`). The first time it turns plates on for a player whose own value is off, one line says so. It never turns the Interact Key on: with its keyboard part off there is nothing to sparkle on keyboard, and the options page says so.
+On keyboard it holds object plates (`SoftTargetIconGameObject 1`) as a temporary value while any kind is on, so the picked object has a plate to draw on; set again if another addon clears it, released when every kind is off. With the gamepad interface on it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`). The first time it turns plates on for a player whose own value is off, one line says so. It never turns the Interact Key on: with its keyboard part off there is nothing to sparkle on keyboard, and the options page says so.
 
 Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 
@@ -32,6 +32,7 @@ An object's size is in the game's own data, one step removed: Forever's `GameObj
 ## Known limits
 
 - One object at a time, within the game's interact range (about 15 to 20 yards, not measured here): the game picks one target.
+- Where the game hides unit identity (`UnitGUID` and `PLAYER_SOFT_INTERACT_CHANGED` are marked `SecretWhenUnitIdentityRestricted`, `UnitDocumentation.lua`), the pick reads as no object and the sparkle hides. Whether that happens in ordinary play is for the working log.
 - The sparkle's size cannot follow distance: the picked object's plate stays at full scale and alpha, and no distance is readable for objects.
 - Needs the Interact Key on.
 - The first chest of each kind does not sparkle until it has been opened once.

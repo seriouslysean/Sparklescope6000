@@ -6,8 +6,9 @@ local _, ns = ...
 
 local BOBBER_ID = 35591 -- the fishing bobber's game object ID, the same for every cast
 local HERBALISM, MINING = 182, 186 -- skill line IDs (SkillLine table)
-local KBM = 2 -- Enum.SoftTargetEnableFlags.Kbm
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
+local KBM = 2 -- Enum.SoftTargetEnableFlags.Kbm; the kit's stand-in client has no Enum table yet
+local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), ("SoftTargetInteract"):lower()
 -- The cursors the game shows for each kind, near enough to use and too far ("Unable"); other cursors
 -- (mail, vendors, quests) are not ours.
 local CURSOR_KIND = {
@@ -61,14 +62,19 @@ local function Cursor(unit)
 	return ns.toolkit.Readable(texture) and texture or nil
 end
 
--- GetProfessions leaves an empty slot nil, so every slot is read, not only up to the first gap.
+-- GetProfessions leaves an empty slot nil, so every slot is read, not only up to the first gap. The
+-- answers are kept until the skills change (SKILL_LINES_CHANGED), since every update asks.
 local PROFESSION_SLOTS = 5
+local known
 local function Knows(skillLine)
-	local slots = { GetProfessions() }
-	for slot = 1, PROFESSION_SLOTS do
-		if slots[slot] and select(7, GetProfessionInfo(slots[slot])) == skillLine then return true end
+	if not known then
+		known = {}
+		local slots = { GetProfessions() }
+		for slot = 1, PROFESSION_SLOTS do
+			if slots[slot] then known[select(7, GetProfessionInfo(slots[slot]))] = true end
+		end
 	end
-	return false
+	return known[skillLine] or false
 end
 
 -- The profession each gathering kind needs; herbs and ore share one checkbox, since each shows only to
@@ -107,7 +113,7 @@ local function Wanted()
 end
 
 -- Object plates as a temporary value, asked for only on keyboard, since the game holds it itself with
--- the gamepad interface on (Blizzard_Gamepad_Core.lua, SetupCVarsForInputMode). Set again if another
+-- the gamepad interface on (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Set again if another
 -- addon clears it while still wanted; never forced off (docs/standards.md, "Game settings").
 local function UpdatePlates()
 	local want = Wanted() and not ns.toolkit.IsGamepadUI()
@@ -176,6 +182,13 @@ local function Show(plate, kind)
 			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
 			actor.offset = (swarm - 1) * SWARM_OFFSET_SECONDS
 			actor.speed = BASE_SPEED * (1 - (swarm - 1) * SWARM_SPEED_STEP)
+			-- The model loads after it is set, and an animation set before that may be dropped, so the speed
+			-- and offset are set again once it has loaded (as Blizzard's actors act in OnModelLoaded,
+			-- Blizzard_SharedXML/ModelSceneActorMixin.lua).
+			actor:SetScript("OnModelLoaded", function(self)
+				self:SetAnimation(STAND, nil, self.speed, self.offset)
+				ns.toolkit:Trace(ns.module, "swarm model loaded")
+			end)
 			actors[swarm] = actor
 		end
 	end
@@ -187,6 +200,7 @@ local function Show(plate, kind)
 			actor:SetModelByFileID(effect)
 			actor:SetAnimation(STAND, nil, actor.speed, actor.offset)
 		end
+		ns.toolkit:Trace(ns.module, "effect %d set", effect)
 	end
 	-- The soft target event fires twice for one change, and other plates come and go: same plate, no work.
 	if plate == shownPlate then return end
@@ -202,12 +216,10 @@ local function Show(plate, kind)
 end
 
 local function Update()
-	local started = debugprofilestop()
+	local started = ns.Perf and debugprofilestop()
 	local unit = "softinteract"
 	local kind, why = Kind(unit)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(unit)
-	-- A forbidden plate (enemies in instances) errors when touched.
-	if plate and plate:IsForbidden() then plate = nil end
 	if kind and plate then
 		if plate ~= shownPlate then ns.toolkit:Trace(ns.module, "sparkle %s", why) end
 		Show(plate, kind)
@@ -247,7 +259,10 @@ end
 
 local events = {
 	PLAYER_SOFT_INTERACT_CHANGED = Update,
-	NAME_PLATE_UNIT_ADDED = Update,
+	-- A new plate matters only while the pick has none yet; with a sparkle shown, the pick has not changed.
+	NAME_PLATE_UNIT_ADDED = function()
+		if not shownPlate then Update() end
+	end,
 	-- Only the removal of the plate the sparkle sits on matters; the game still answers which plate a
 	-- removed unit had while this runs (Blizzard_NamePlates.lua, OnNamePlateRemoved).
 	NAME_PLATE_UNIT_REMOVED = function(unit)
@@ -257,9 +272,15 @@ local events = {
 		end
 	end,
 	LOOT_OPENED = Learn,
-	SKILL_LINES_CHANGED = Update,
+	SKILL_LINES_CHANGED = function()
+		known = nil
+		ns.toolkit:Trace(ns.module, "skills changed: professions read again")
+		Update()
+	end,
+	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so case is ignored.
 	CVAR_UPDATE = function(name)
-		if name == PLATES then UpdatePlates() elseif name == "SoftTargetInteract" then ns.Refresh() end
+		name = type(name) == "string" and name:lower()
+		if name == PLATES_LOWER then UpdatePlates() elseif name == INTERACT_LOWER then ns.Refresh() end
 	end,
 	PLAYER_ENTERING_WORLD = ns.Refresh,
 	-- After the game's own handler, which sets or removes its gamepad temporaries first.
