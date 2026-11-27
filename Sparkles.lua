@@ -21,7 +21,7 @@ local CURSOR_KIND = {
 -- distance every frame; the camera's zoom, which the plate does not follow, scales it on top.
 local EFFECT = 165434 -- particles/lootfx.m2 (wago.tools file list)
 local WIDTH, HEIGHT = 112, 224
-local DROP = -24 -- the effect's middle below the plate's bottom, toward the object
+local DROP = -12 -- the effect's middle below the plate's bottom, toward the object
 -- A camera looking at the effect from a little above, far enough back to frame its particles.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 6.5
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
@@ -141,8 +141,9 @@ local function Show(plate)
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
 		actor:SetModelByFileID(EFFECT)
-		-- Upside down, so its rising particles flow from the plate down onto the object below it.
-		actor:SetRoll(math.pi)
+		-- Flipped top to bottom, so its rising particles flow from the plate down onto the object below it;
+		-- a pitch flip keeps left and right where they were, where a roll would mirror them.
+		actor:SetPitch(math.pi)
 	end
 	sparkle:SetParent(plate)
 	ns.Trace(("parented to plate, combat %s"):format(tostring(InCombatLockdown())))
