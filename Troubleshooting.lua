@@ -274,26 +274,6 @@ function ns.Perf(name, started)
 	if device then toolkit:Time(device, name, started) end
 end
 
--- Test: whether the game outlines the Interact Key's pick in the world when Outline is on only while a
--- kind of ours is picked. A temporary value, so unticking (or a restart) brings back the player's own.
-local OUTLINE, OUTLINE_ON = "Outline", "1"
-local outlined
-function ns.OutlineTest(wanted)
-	wanted = wanted and ns.db.devOutline or false
-	if wanted == outlined then return end
-	outlined = wanted
-	if wanted then C_CVar.SetTempCVar(OUTLINE, OUTLINE_ON) else C_CVar.RemoveTempCVar(OUTLINE) end
-	Log("OUTLINETEST", wanted and "on" or "off", "Outline=" .. Text(CVar(OUTLINE)), "graphics=" .. Text(CVar("graphicsOutlineMode")))
-end
-
-function ns.DebugSection()
-	return { heading = "Test Settings", place = "features", rows = {
-		{ kind = "checkbox", key = "devOutline", label = "Outline Picked Object", default = false,
-			onChange = function() ns.Refresh() end,
-			tooltip = "Turns the game's outline on only while a herb, ore vein or chest is picked." },
-	} }
-end
-
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	device = ns.module
