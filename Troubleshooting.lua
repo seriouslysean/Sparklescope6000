@@ -13,7 +13,7 @@ local WATCHED = {
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
 	"SoftTargetNameplateInteract", "SoftTargetNameplateSize", "SoftTargetWorldtextSize",
 	"SoftTargetFriend", "SoftTargetEnemy", "SoftTargetForce", "autoSelfCast", "autoInteract",
-	"Outline", "outlineModeShowLootEffectWhenDisabled", "nameplateGameObjectMaxDistance",
+	"Outline", "outlineModeShowLootEffectWhenDisabled", "graphicsOutlineMode", "OutlineEngineMode", "nameplateGameObjectMaxDistance",
 }
 local watched = {}
 for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
