@@ -16,6 +16,6 @@ L["Fishing Bobber"] = true
 L["Shows sparkles on herbs while you know %s, and on ore while you know %s."] = true
 L["Shows sparkles on chests and crates of a kind you have opened before."] = true
 L["Shows sparkles on your fishing bobber."] = true
-L["Sparkles show on what the Interact Key picks, so it needs %s on."] = true
+L["With keyboard and mouse, sparkles need %s on."] = true
 L["hums brightly"] = true
 L["Lens array online! Marking objects in reach!"] = true

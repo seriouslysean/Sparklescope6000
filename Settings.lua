@@ -7,7 +7,7 @@ ns.commands = {}
 function ns.InitSettings()
 	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes"). Blizzard's own names for
 	-- the setting and the professions, so they are translated with the game.
-	local INTERACT_NOTE = L["Sparkles show on what the Interact Key picks, so it needs %s on."]:format(ENABLE_INTERACT_TEXT)
+	local INTERACT_NOTE = L["With keyboard and mouse, sparkles need %s on."]:format(ENABLE_INTERACT_TEXT)
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
 	local sections = {
