@@ -182,13 +182,6 @@ local function Show(plate, kind)
 			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
 			actor.offset = (swarm - 1) * SWARM_OFFSET_SECONDS
 			actor.speed = BASE_SPEED * (1 - (swarm - 1) * SWARM_SPEED_STEP)
-			-- The model loads after it is set, and an animation set before that may be dropped, so the speed
-			-- and offset are set again once it has loaded (as Blizzard's actors act in OnModelLoaded,
-			-- Blizzard_SharedXML/ModelSceneActorMixin.lua).
-			actor:SetScript("OnModelLoaded", function(self)
-				self:SetAnimation(STAND, nil, self.speed, self.offset)
-				ns.toolkit:Trace(ns.module, "swarm model loaded")
-			end)
 			actors[swarm] = actor
 		end
 	end
