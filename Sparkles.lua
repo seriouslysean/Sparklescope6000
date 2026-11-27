@@ -223,7 +223,6 @@ local function Update()
 		if shownPlate then ns.toolkit:Trace(ns.module, "no sparkle: %s", kind and "no plate yet" or tostring(why)) end
 		Hide()
 	end
-	if ns.OutlineTest then ns.OutlineTest(Kind(unit, true) ~= nil) end -- working build only
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 

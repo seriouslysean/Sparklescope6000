@@ -141,33 +141,6 @@ function ns.Perf(name, started)
 	toolkit:Time(ns.module, name, started)
 end
 
--- Test: which Outline value, if any, outlines the Interact Key's pick in the world. It is held only while
--- a kind of ours is picked, as a temporary value, so Off (or a restart) brings back the player's own.
-local OUTLINE, ENGINE = "Outline", "OutlineEngineMode"
--- Outline 3 is "Quest Objectives, Mouseover, and Target" (InterfaceOverrides.lua); the engine's outline
--- buffer is a separate value, off (0) on the Deck, and may be what draws the Interact Key's pick at all.
-local OUTLINE_VALUES = { { value = 0, label = "Off" }, { value = 1, label = "1" }, { value = 2, label = "2" },
-	{ value = 3, label = "3" }, { value = 4, label = "3 + Engine 1" }, { value = 5, label = "3 + Engine 2" } }
--- Starts at none held, so the first update does not remove a value another addon holds.
-local outlined = 0
-function ns.OutlineTest(picked)
-	local value = picked and (ns.db.devOutlineMode or 0) or 0
-	if value == outlined then return end
-	outlined = value
-	if value > 0 then C_CVar.SetTempCVar(OUTLINE, tostring(math.min(value, 3))) else C_CVar.RemoveTempCVar(OUTLINE) end
-	if value > 3 then C_CVar.SetTempCVar(ENGINE, tostring(value - 3)) else C_CVar.RemoveTempCVar(ENGINE) end
-	Log("OUTLINETEST", "want=" .. value, "Outline=" .. Text(CVar(OUTLINE)), "graphics=" .. Text(CVar("graphicsOutlineMode")),
-		"engine=" .. Text(CVar("OutlineEngineMode")))
-end
-
-function ns.DebugSection()
-	return { heading = "Test Settings", place = "features", rows = {
-		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
-			onChange = function() outlined = nil; ns.Refresh() end,
-			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },
-	} }
-end
-
 -- At each screenshot, what sizes the sparkle: the plate's scale (the game shrinks plates with distance)
 -- and the camera zoom. Nameplates are restricted, so their screen position cannot be read; the plate's
 -- and the object's places are read off the screenshot (docs/development.md, "Positioning").
