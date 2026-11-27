@@ -16,11 +16,14 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
-local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2, the world's own drifting fireflies (wago.tools file list)
-local SIZE = 96
-local OFFSET_Y = -48 -- below the plate, toward the object, until measured in game
--- A camera looking at the effect from a little above, far enough back to frame its particles.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
+-- Motes falling from the plate past the object: the game gives only the plate, at the object's top, so
+-- a column reaching down meets the object at any distance without knowing where its base is.
+local MOTE_TEXTURE = 219371 -- world/skillactivated/containers/sparkle.blp, the game's own container sparkle
+local MOTES = 8
+local MOTE_SIZE = 18
+local COLUMN_WIDTH, COLUMN_HEIGHT = 36, 200
+local FALL_SECONDS = 1.6
+local FADE_IN, FADE_OUT = 0.2, 0.6 -- shares of the fall
 
 local sparkle, cursorTexture, plateHeld
 
@@ -100,20 +103,43 @@ local function Hide()
 	end
 end
 
+-- One mote: a fall from the column's top with a fade in and out, started a step after the one before
+-- so the column is never empty. The game's animation system moves it; no code runs per frame.
+local function AddMote(index)
+	local mote = sparkle:CreateTexture(nil, "OVERLAY")
+	mote:SetTexture(MOTE_TEXTURE)
+	mote:SetBlendMode("ADD")
+	mote:SetSize(MOTE_SIZE, MOTE_SIZE)
+	local x = ((index - 1) / (MOTES - 1) - 0.5) * COLUMN_WIDTH
+	mote:SetPoint("CENTER", sparkle, "TOP", x, 0)
+	mote:SetAlpha(0)
+	local fall = mote:CreateAnimationGroup()
+	fall:SetLooping("REPEAT")
+	local move = fall:CreateAnimation("Translation")
+	move:SetOffset(0, -COLUMN_HEIGHT)
+	move:SetDuration(FALL_SECONDS)
+	local appear = fall:CreateAnimation("Alpha")
+	appear:SetFromAlpha(0)
+	appear:SetToAlpha(1)
+	appear:SetDuration(FALL_SECONDS * FADE_IN)
+	local vanish = fall:CreateAnimation("Alpha")
+	vanish:SetFromAlpha(1)
+	vanish:SetToAlpha(0)
+	vanish:SetStartDelay(FALL_SECONDS * (1 - FADE_OUT))
+	vanish:SetDuration(FALL_SECONDS * FADE_OUT)
+	-- Motes in a shuffled order across the column, so the stream does not read as a sweep.
+	local order = (index * 3) % MOTES
+	C_Timer.After(order * FALL_SECONDS / MOTES, function() fall:Play() end)
+end
+
 local function Show(plate)
 	if not sparkle then
-		sparkle = CreateFrame("ModelScene", nil, UIParent)
-		sparkle:SetSize(SIZE, SIZE)
-		sparkle:SetCameraFieldOfView(CAMERA_FOV)
-		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
-		local x, y, z = sparkle:GetCameraForward()
-		sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
-		local actor = sparkle:CreateActor()
-		actor:SetUseCenterForOrigin(true, true, true)
-		actor:SetModelByFileID(EFFECT)
+		sparkle = CreateFrame("Frame", nil, UIParent)
+		sparkle:SetSize(COLUMN_WIDTH, COLUMN_HEIGHT)
+		for index = 1, MOTES do AddMote(index) end
 	end
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "CENTER", 0, OFFSET_Y)
+	sparkle:SetPoint("TOP", plate, "CENTER")
 	sparkle:Show()
 end
 

@@ -23,7 +23,7 @@ Blizzard's interact icon on the picked object follows the player's own `SoftTarg
 
 ## Drawing
 
-An addon cannot attach an effect to a world object; it can only draw on screen. The game gives the picked object a nameplate, a screen frame it moves to stay over the object's top. The sparkle is a `ModelScene` of the module's own (a small 3D view with its own camera), parented to `UIParent`, anchored a little below that plate, showing one of Blizzard's effect files: the world's drifting fireflies (`world/critter/fireflies/fireflies01.m2`, file 190731), to be compared in game with `spells/nature_precast_chest.m2` (166604). It is hidden whenever a plate is removed and the picked object read again (plates are pooled, `Blizzard_NamePlates.lua`, `OnNamePlateRemoved`). Blizzard's frames are never written to. The offset below the plate is not yet measured.
+An addon cannot attach an effect to a world object or read where its base is on screen: the game gives only the picked object's nameplate, a screen frame it keeps over the object's top (no API gives an object's base; `nameplateOtherAtBase` is a secure setting; `ClosestGameObjectPosition` is secret). So the sparkle is a column of the module's own, parented to `UIParent`, hanging from the plate's center: eight motes of the game's container sparkle (`world/skillactivated/containers/sparkle.blp`, file 219371) fall down it, fading in and out, and pass over the object at any distance. The game's animation system moves them (`AnimationGroup`); no code runs per frame and the camera zoom is not read. It is hidden whenever a plate is removed and the picked object read again (plates are pooled, `Blizzard_NamePlates.lua`, `OnNamePlateRemoved`). Blizzard's frames are never written to.
 
 ## Known limits
 
