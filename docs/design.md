@@ -13,7 +13,7 @@ The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANG
 | Fishing bobber | Game object ID 35591 | |
 | Chests | `Interact` cursor, or `UnableInteract`, and an object ID learned from loot | |
 
-Chests show the same cursor as chairs and benches, the client's data has no list of them (they are server objects; the client's `GameObjects` table holds none), object tooltips return no lines, and no vignette marks them. So a chest is learned the first time loot opens from it: the object the Interact Key picked when `LOOT_OPENED` fired, if its cursor was the plain interact one. The first chest of each kind does not sparkle.
+Chests show the same cursor as chairs and benches, the client's data has no list of them (they are server objects; the client's `GameObjects` table holds none; the Public list comes from an emulator's database), object tooltips return no lines, and no vignette marks them. So a chest is learned the first time loot opens from it: the object the Interact Key picked when `LOOT_OPENED` fired, if its cursor was the plain interact one. The first chest of each kind does not sparkle, unless Learn Chests From is at Public, which adds a list of known chests generated from public data (docs/data.md, "Chest list").
 
 ## Game settings
 
