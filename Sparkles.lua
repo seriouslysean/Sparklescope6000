@@ -31,7 +31,7 @@ local PARTICLE_SCALE = 1.6
 local SWARMS = 2
 -- Each swarm after the first starts later in the effect's cycle and drifts a little slower, so the copies
 -- never move in step.
-local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.2
+local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.4
 local STAND = 0 -- the effect's own animation (AnimationDataEnum)
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
