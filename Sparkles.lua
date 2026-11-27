@@ -109,6 +109,7 @@ local function ZoomScale()
 end
 
 local function FollowZoom()
+	if ns.SampleReach then ns.SampleReach(sparkle:GetParent()) end -- working build only
 	local scale = ZoomScale()
 	if scale ~= zoomScale then
 		zoomScale = scale
