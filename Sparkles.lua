@@ -16,10 +16,10 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
-local ATLAS = "shop-toast-sparkle" -- Blizzard's sparkle, from its shop toasts (AtlasInfo)
-local SIZE = 40
-local OFFSET_Y = -40 -- from the plate down to the object
-local PULSE_SECONDS, PULSE_LOW = 0.8, 0.35
+local EFFECT = 165434 -- particles/lootfx.m2, the game's own loot effect (wago.tools file list)
+local SIZE = 96
+-- A camera looking at the effect from a little above, far enough back to frame its particles.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
 
 local sparkle, cursorTexture, plateHeld, shownUnit
 
@@ -99,22 +99,18 @@ end
 
 local function Show(plate)
 	if not sparkle then
-		sparkle = CreateFrame("Frame", nil, UIParent)
+		sparkle = CreateFrame("ModelScene", nil, UIParent)
 		sparkle:SetSize(SIZE, SIZE)
-		local texture = sparkle:CreateTexture(nil, "OVERLAY")
-		texture:SetAtlas(ATLAS)
-		texture:SetAllPoints()
-		texture:SetBlendMode("ADD")
-		local pulse = sparkle:CreateAnimationGroup()
-		pulse:SetLooping("BOUNCE")
-		local fade = pulse:CreateAnimation("Alpha")
-		fade:SetFromAlpha(1)
-		fade:SetToAlpha(PULSE_LOW)
-		fade:SetDuration(PULSE_SECONDS)
-		pulse:Play()
+		sparkle:SetCameraFieldOfView(CAMERA_FOV)
+		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
+		local x, y, z = sparkle:GetCameraForward()
+		sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
+		local actor = sparkle:CreateActor()
+		actor:SetUseCenterForOrigin(true, true, true)
+		actor:SetModelByFileID(EFFECT)
 	end
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "CENTER", 0, OFFSET_Y)
+	sparkle:SetPoint("CENTER", plate, "CENTER")
 	sparkle:Show()
 end
 
