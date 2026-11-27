@@ -178,7 +178,7 @@ local LOOK_VALUES = {
 -- quest crate sits on the object's body, ours sat on its top edge.
 local GLITTER_LOOKS = {
 	herbs = { drop = -36, scale = 1 },
-	ore = { drop = -42, scale = 1 },
+	ore = { drop = -34, scale = 1 },
 	chest = { drop = -30, scale = 0.8 },
 	bobber = { drop = -4, scale = 0.45 },
 }
