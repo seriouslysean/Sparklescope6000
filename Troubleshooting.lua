@@ -292,20 +292,6 @@ function ns.DebugSection()
 	} }
 end
 
--- While a sparkle shows, the plate's scale and alpha each time they change, to see whether they settle
--- at values that follow the distance to the object (docs/development.md, "Positioning").
-local lastReach
-function ns.SampleReach(plate)
-	if not plate or plate == UIParent then return end
-	local scale, alpha = plate:GetEffectiveScale(), plate:GetAlpha()
-	if not toolkit.Readable(scale) or not toolkit.Readable(alpha) then return end
-	local sample = ("%.3f %.3f"):format(scale, alpha)
-	if sample == lastReach then return end
-	lastReach = sample
-	Log("PLATE", "scale=" .. ("%.3f"):format(scale), "alpha=" .. ("%.3f"):format(alpha), "zoom=" .. Text(GetCameraZoom()),
-		"cursor=" .. Cursor("softinteract"))
-end
-
 -- At each screenshot, what sizes the sparkle: the plate's scale (the game shrinks plates with distance)
 -- and the camera zoom. Nameplates are restricted, so their screen position cannot be read; the plate's
 -- and the object's places are read off the screenshot (docs/development.md, "Positioning").

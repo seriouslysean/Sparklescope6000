@@ -15,14 +15,14 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
--- One of Blizzard's effects, used as it is: the game's loot effect, upside down so it falls onto the
--- object. It is parented to the picked object's plate, so the engine carries its place and its size with
--- distance every frame; the camera's zoom, which the plate does not follow, scales it on top.
-local EFFECT = 165434 -- particles/lootfx.m2 (wago.tools file list)
-local WIDTH, HEIGHT = 112, 224
-local DROP = -12 -- the effect's middle below the plate's bottom, toward the object
--- A camera looking at the effect from a little above, far enough back to frame its particles.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 6.5
+-- One of Blizzard's effects, used as it is: the world's own drifting fireflies, small points of light that
+-- look right at any distance, which matters because nothing readable tells the distance to the object. It
+-- is parented to the picked object's plate, so the engine carries its place every frame.
+local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2 (wago.tools file list)
+local WIDTH, HEIGHT = 96, 96
+local DROP = -16 -- the effect's middle below the plate's bottom, toward the object
+-- A camera close enough that the swarm fills the frame rather than shrinking to a few specks.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 3
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
 -- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
@@ -103,7 +103,6 @@ local function ZoomScale()
 end
 
 local function FollowZoom()
-	if ns.SampleReach then ns.SampleReach(sparkle:GetParent()) end -- working build only
 	local scale = ZoomScale()
 	if scale ~= zoomScale then
 		zoomScale = scale
@@ -136,9 +135,6 @@ local function Show(plate)
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
 		actor:SetModelByFileID(EFFECT)
-		-- Flipped top to bottom, so its rising particles flow from the plate down onto the object below it;
-		-- a pitch flip keeps left and right where they were, where a roll would mirror them.
-		actor:SetPitch(math.pi)
 	end
 	sparkle:SetParent(plate)
 	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
