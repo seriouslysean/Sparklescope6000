@@ -188,6 +188,7 @@ local function Show(plate, kind)
 	-- A working build can try another effect as the game draws it: one copy, its own speed and particle
 	-- size, the camera at a given distance. A release always shows the fireflies.
 	local test = ns.LookTest and ns.LookTest()
+	local look = test and test.looks[kind] or LOOKS[kind]
 	local effect = test and test.effect or EFFECT
 	local key = test and test.key or effect
 	if key ~= shownEffect then
@@ -209,15 +210,15 @@ local function Show(plate, kind)
 	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
 	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
 	sparkle:SetAlpha(test and test.alpha or 1)
-	if plate == shownPlate and LOOKS[kind] == shownLook and not test then return end
-	shownPlate, shownLook = plate, LOOKS[kind]
+	if plate == shownPlate and look == shownLook then return end
+	shownPlate, shownLook = plate, look
 	-- If the game ever refuses the parent (a plate protected in a fight), the sparkle still follows the
 	-- plate by its anchor alone, without the plate's scale.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
 	ns.toolkit:Trace(ns.module, "parented to plate %s, combat %s", tostring(parented), tostring(InCombatLockdown()))
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, test and test.drop or shownLook and shownLook.drop or DROP)
+	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, shownLook and shownLook.drop or DROP)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()

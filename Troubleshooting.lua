@@ -170,12 +170,21 @@ local LOOK_VALUES = {
 	{ value = 24, label = "Glitter, far" },
 	{ value = 36, label = "Glitter, farthest" },
 }
+-- Lower and softer than the fireflies, and a size class per kind (owner, 2026-11-27: "it needs to be lower
+-- on the object - we may need to have a size class, chest, ore, herb, bobber"). The plate sits over the
+-- object's top, so a taller object's middle is further down; heights from docs/design.md, "Sizes": ore
+-- vein 6.6 yards, herb 3 to 4.5, chest 1.3, bobber 0.8.
+local GLITTER_LOOKS = {
+	herbs = { drop = -50, scale = 1 },
+	ore = { drop = -70, scale = 1.3 },
+	chest = { drop = -30, scale = 0.6 },
+	bobber = { drop = -6, scale = 0.45 },
+}
+
 function ns.LookTest()
 	local distance = ns.db.devLook or 0
 	if distance == 0 then return nil end
-	-- Lower and softer than the fireflies (owner, 2026-11-27: "it needs to be lower, and still a little less
-	-- intense").
-	return { effect = GLITTER, distance = distance, key = "glitter" .. distance, drop = -44, alpha = 0.6 }
+	return { effect = GLITTER, distance = distance, key = "glitter" .. distance, alpha = 0.6, looks = GLITTER_LOOKS }
 end
 
 function ns.DebugSection()
