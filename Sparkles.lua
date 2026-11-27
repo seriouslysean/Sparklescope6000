@@ -120,6 +120,7 @@ local function Hide()
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	sparkle:SetParent(nil)
+	ns.Trace(("unparented, combat %s"):format(tostring(InCombatLockdown())))
 	if zoomTicker then
 		zoomTicker:Cancel()
 		zoomTicker = nil
@@ -143,6 +144,7 @@ local function Show(plate)
 		actor:SetRoll(math.pi)
 	end
 	sparkle:SetParent(plate)
+	ns.Trace(("parented to plate, combat %s"):format(tostring(InCombatLockdown())))
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, DROP)
 	zoomScale = nil
@@ -162,6 +164,8 @@ local function Update()
 	local unit = "softinteract"
 	local kind, why = Kind(unit)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(unit)
+	-- A forbidden plate (enemies in instances) errors when touched.
+	if plate and plate:IsForbidden() then plate = nil end
 	if kind and plate then
 		Show(plate)
 		ns.Trace(("sparkle %s (%s)"):format(kind, why))
