@@ -19,10 +19,11 @@ local CURSOR_KIND = {
 -- look right at any distance, which matters because nothing readable tells the distance to the object. It
 -- is parented to the picked object's plate, so the engine carries its place every frame.
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2 (wago.tools file list)
-local WIDTH, HEIGHT = 96, 96
+-- The window is wider than the swarm drifts, so no firefly is cut off at its edge.
+local WIDTH, HEIGHT = 200, 200
 local DROP = -16 -- the effect's middle below the plate's bottom, toward the object
--- A camera close enough that the swarm fills the frame rather than shrinking to a few specks.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 3
+-- Far enough back that each firefly is small, near enough that the swarm is more than a few specks.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 4.5
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
 -- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
