@@ -48,10 +48,9 @@ function ns.FoundChest(id)
 	ns.share:Mark(entry, { id = id })
 end
 
--- Found; or, when the player takes others' finds, shared; or, at the Public level, on the shipped chest
--- list (Data/Chests.lua, generated from public data, so opt-in: kit standards, rule 11).
+-- On the shipped list, found, or, when the player takes others' finds, shared. The list is on for
+-- everyone, an exception to kit standards rule 11 (docs/design.md, "Chests").
 function ns.KnownChest(id)
-	if ns.db.found.chests[id] ~= nil then return true end
-	if Receiving() and ns.db.shared.chests[id] ~= nil then return true end
-	return (ns.db.sourceLevel or LEVEL.FRIENDS) >= LEVEL.PUBLIC and ns.chestList[id] ~= nil
+	if ns.chestList[id] ~= nil or ns.db.found.chests[id] ~= nil then return true end
+	return Receiving() and ns.db.shared.chests[id] ~= nil or false
 end
