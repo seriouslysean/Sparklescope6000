@@ -12,6 +12,7 @@ function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName, ns.device.class)
 	ns.module = module
+	module.build = ns.build
 	module.short = "sc" -- the working build's version line
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
