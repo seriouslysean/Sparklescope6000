@@ -103,6 +103,26 @@ local function ObjectEntry(id)
 	return entry
 end
 
+-- Checks that might tell an openable object from a decorative one, all language-free (docs/design.md).
+local OPENING_SPELL = 22810 -- "Opening - No Text", cast on a Food Crate as it opened
+local function Openable(unit)
+	local guid = UnitGUID(unit)
+	local function Try(fn, ...)
+		local ok, a, b = pcall(fn, ...)
+		return ok and (Text(a) .. (b ~= nil and "/" .. Text(b) or "")) or "error"
+	end
+	local tip = "none"
+	local ok, data = pcall(C_TooltipInfo.GetWorldCursor)
+	if ok and type(data) == "table" and type(data.lines) == "table" then
+		local parts = {}
+		for index, line in ipairs(data.lines) do parts[index] = Text(line.type) .. ":" .. Text(line.leftText) end
+		tip = table.concat(parts, " | ")
+	end
+	return table.concat({ "inRange22810=" .. Try(C_Spell.IsSpellInRange, OPENING_SPELL, unit),
+		"worldLoot=" .. Try(C_WorldLootObject.IsWorldLootObject, unit), "canLoot=" .. Try(CanLootUnit, guid),
+		"cursorTip=" .. tip }, " ")
+end
+
 local function NoteObject(unit)
 	local kind, id = GUIDFields(UnitGUID(unit))
 	if kind ~= "GameObject" then return end
@@ -117,6 +137,7 @@ local function NoteObject(unit)
 	local lines = TooltipLines(unit)
 	for _, line in ipairs(lines) do entry.tipTypes[Text(line.type)] = true end
 	if entry.seen == 1 then
+		Log("OPENABLE", "id=" .. id, Openable(unit))
 		local parts = {}
 		for index, line in ipairs(lines) do parts[index] = Text(line.type) .. ":" .. Text(line.color) .. ":" .. Text(line.text) end
 		Log("TIP", "id=" .. id, table.concat(parts, " | "))
@@ -149,6 +170,12 @@ local function Vignettes()
 		end
 	end
 end
+-- Whether objects announce themselves as they come into range, and with what.
+function handlers.OBJECT_ENTERED_AOI(guid)
+	local kind, id = GUIDFields(guid)
+	if kind == "GameObject" then Log("AOI+", "id=" .. id) end
+end
+
 handlers.VIGNETTES_UPDATED = Vignettes
 handlers.VIGNETTE_MINIMAP_UPDATED = Vignettes
 
@@ -190,8 +217,8 @@ function handlers.PLAYER_UPDATE_RESTING()
 end
 
 -- What Self Found would learn: the object that was the Interact Key's target when loot opened.
-function handlers.LOOT_OPENED()
-	Log("LOOT", "soft:", Describe("softinteract"))
+function handlers.LOOT_OPENED(autoLoot, isFromItem)
+	Log("LOOT", "fromItem=" .. Text(isFromItem), "source=" .. Text(GetLootSourceInfo(1)), "soft:", Describe("softinteract"))
 	local kind, id = GUIDFields(UnitGUID("softinteract"))
 	if kind == "GameObject" then
 		local entry = ObjectEntry(id)

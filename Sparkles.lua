@@ -140,9 +140,12 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
--- Chests are learned by opening one: the object the Interact Key picked when loot opened, if its cursor
--- was the plain interact one (not a herb, ore or quest object).
-local function Learn()
+-- Chests are learned by opening one: the object the loot came from, when it is the Interact Key's pick
+-- with the plain interact cursor (not a herb, ore or quest object). Loot from a bag item never counts.
+local function Learn(_, isFromItem)
+	if isFromItem then return end
+	local source = GetLootSourceInfo(1)
+	if issecretvalue(source) or source ~= UnitGUID("softinteract") then return end
 	local id = ObjectID("softinteract")
 	if not id or id == BOBBER_ID or ns.db.found.chests[id] then return end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
