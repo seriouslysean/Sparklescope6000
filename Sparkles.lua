@@ -173,6 +173,7 @@ local function Update()
 		Hide()
 		ns.Trace(("no sparkle: %s"):format(kind and "no plate yet" or tostring(why)))
 	end
+	if ns.OutlineTest then ns.OutlineTest(kind ~= nil) end -- working build only
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
