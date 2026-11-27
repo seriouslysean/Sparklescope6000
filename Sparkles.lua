@@ -58,20 +58,21 @@ local function Knows(skillLine)
 	return false
 end
 
--- The kind to sparkle for the picked object, with the reason, or nil.
-local function Kind(unit)
+-- The kind to sparkle for the picked object, with the reason, or nil. With anyKind, the kind whether or
+-- not its checkbox is on.
+local function Kind(unit, anyKind)
 	local id = ObjectID(unit)
 	if not id then return nil, "not an object" end
-	if id == BOBBER_ID then return ns.db.bobber ~= false and "bobber" or nil, "bobber" end
+	if id == BOBBER_ID then return (anyKind or ns.db.bobber ~= false) and "bobber" or nil, "bobber" end
 	local kind = CURSOR_KIND[Cursor(unit) or ""]
 	if kind == "herbs" then
-		if ns.db.herbs == false then return nil, "herbs off" end
+		if ns.db.herbs == false and not anyKind then return nil, "herbs off" end
 		return Knows(HERBALISM) and "herbs" or nil, "herbs need Herbalism"
 	elseif kind == "ore" then
-		if ns.db.ore == false then return nil, "ore off" end
+		if ns.db.ore == false and not anyKind then return nil, "ore off" end
 		return Knows(MINING) and "ore" or nil, "ore needs Mining"
 	elseif kind == "interact" and ns.KnownChest(id) then
-		return ns.db.chests ~= false and "chest" or nil, "chest " .. id
+		return (anyKind or ns.db.chests ~= false) and "chest" or nil, "chest " .. id
 	end
 	return nil, "not a kind of ours"
 end
@@ -173,7 +174,7 @@ local function Update()
 		Hide()
 		ns.Trace(("no sparkle: %s"):format(kind and "no plate yet" or tostring(why)))
 	end
-	if ns.OutlineTest then ns.OutlineTest(kind ~= nil) end -- working build only
+	if ns.OutlineTest then ns.OutlineTest(Kind(unit, true) ~= nil) end -- working build only
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
