@@ -71,9 +71,25 @@ end
 
 local handlers = {}
 
+-- Test: whether the picked object's own model can be read, which would tell chests by shape in any
+-- language. A hidden scene loads it by unit; the model file ID, or nothing, goes to the log.
+local probeScene, probeActor
+local function ModelProbe(unit)
+	if not probeScene then
+		probeScene = CreateFrame("ModelScene")
+		probeScene:SetSize(1, 1)
+		probeScene:SetAlpha(0)
+		probeActor = probeScene:CreateActor()
+	end
+	local okSet, problem = pcall(probeActor.SetModelByUnit, probeActor, unit)
+	local okRead, file = pcall(probeActor.GetModelFileID, probeActor)
+	Log("MODEL", "set=" .. Text(okSet), "problem=" .. Text(problem), "file=" .. Text(okRead and file))
+end
+
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
 	Log("SOFT", Describe("softinteract"))
+	if Is(UnitIsGameObject("softinteract")) then ModelProbe("softinteract") end
 	toolkit:Time(ns.module, "soft target read", started)
 end
 
