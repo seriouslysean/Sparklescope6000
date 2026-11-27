@@ -27,4 +27,4 @@ The working build logs a `SHOT` line at each screenshot: the picked object's ID,
 
 ## Effects
 
-The working build's Effect Test slider holds small, colored 3D effects like the fireflies, each confirmed present in the Forever build 1.60.1.71139: wago.tools returned the file as a model (it starts with the m2 header) for 190731, 165434 (`particles/lootfx.m2`, the game's own glitter on quest objects), 1381346, 587634, 166027, 532916, 1019313, 190963, 190964, 123939, 194001, 194002, 192746, 202225, 202229 and 195951, and an error for a file that does not exist. 896669 and 1019314 gave no answer and are left out.
+The sparkle is the world's fireflies (file 190731). Tried against it in the working build and set aside by the owner (2026-11-27: "I still think fireflies are the best"): eleven other small effects (other fireflies, pollen, spore lights, embers) and the game's own loot glitter on quest objects with its variants (`particles/lootfx.m2` 165434, 1381346, 587634, and `spells/enchantments/sparkle_a.m2` 166027), each confirmed present in Forever 1.60.1.71139 by its m2 header from wago.tools.

@@ -160,35 +160,8 @@ function ns.OutlineTest(picked)
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
 
--- Test: other small, colored 3D effects like the fireflies, each confirmed as a model file in the Forever
--- build (docs/development.md, "Effects").
-local EFFECTS = {
-	{ value = 190731, label = "Fireflies" }, -- world/critter/fireflies/fireflies01.m2
-	{ value = 165434, label = "Loot sparkle" }, -- particles/lootfx.m2, the game's own quest-object glitter
-	{ value = 1381346, label = "Loot sparkle 2" }, -- particles/lootfx02.m2
-	{ value = 587634, label = "Green loot sparkle" }, -- particles/lootfx_green.m2
-	{ value = 166027, label = "Enchant sparkle" }, -- spells/enchantments/sparkle_a.m2
-	{ value = 532916, label = "Four Winds fireflies" }, -- expansion04 valleyoffourwinds vfw_fireflys_01
-	{ value = 1019313, label = "Shadowmoon fireflies" }, -- 6sm_fireflies01
-	{ value = 190963, label = "Hive fireflies" }, -- anquiraj hive_fireflies_01
-	{ value = 190964, label = "Hive fireflies large" }, -- anquiraj hive_fireflies_large
-	{ value = 123939, label = "Green firefly" }, -- creature/firefly/fireflygreen
-	{ value = 194001, label = "Blue pollen" }, -- zangar zm_bluepollen
-	{ value = 194002, label = "Orange pollen" }, -- zangar zm_orangepollen
-	{ value = 192746, label = "Ghostlands pollen" }, -- ghostlands gl_bluepollen
-	{ value = 202225, label = "Spore lights" }, -- maraudon sporelight01
-	{ value = 202229, label = "Yellow spore lights" }, -- maraudon sporelightyellow01
-	{ value = 195951, label = "Ember fireflies" }, -- howlingfjord burntstonetreefireflies_vfx
-}
-function ns.EffectTest()
-	return ns.db.devEffect
-end
-
 function ns.DebugSection()
 	return { heading = "Test Settings", place = "features", rows = {
-		{ kind = "choice", key = "devEffect", label = "Effect Test", default = 190731, values = EFFECTS,
-			onChange = function() ns.Refresh() end,
-			tooltip = "Swaps the sparkle for another small effect from the game's files." },
 		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
 			onChange = function() outlined = nil; ns.Refresh() end,
 			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },

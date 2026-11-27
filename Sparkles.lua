@@ -185,8 +185,7 @@ local function Show(plate, kind)
 			actors[swarm] = actor
 		end
 	end
-	-- A working build can try other effect files; a release always shows EFFECT.
-	local effect = ns.EffectTest and ns.EffectTest() or EFFECT
+	local effect = EFFECT
 	if effect ~= shownEffect then
 		shownEffect = effect
 		for _, actor in ipairs(actors) do
