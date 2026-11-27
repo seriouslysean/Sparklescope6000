@@ -148,8 +148,24 @@ function handlers.SCREENSHOT_SUCCEEDED()
 end
 
 -- Started by Core once the saved data and the options are ready.
+-- The zoom after each mouse-wheel step, once the camera settles, so screen captures can be matched to it by
+-- their time: the zoom has no event, and the wheel calls these globals.
+local zoomPending
+local function LogZoom()
+	zoomPending = nil
+	toolkit:Trace(ns.module, "camera zoomed", "zoom", Text(GetCameraZoom()), "sparkle_scale",
+		Text(ns.SparkleFrame() and ns.SparkleFrame():GetScale()))
+end
+local function ZoomStep()
+	if zoomPending then return end
+	zoomPending = true
+	C_Timer.After(0.5, LogZoom)
+end
+
 function ns.StartWorkingLog()
 	ns.db.devObjects, ns.db.devObjectCount = nil, nil
 	toolkit:StartLog(ns.module, ns.db, handlers)
+	hooksecurefunc("CameraZoomIn", ZoomStep)
+	hooksecurefunc("CameraZoomOut", ZoomStep)
 end
 --@end-debug@
