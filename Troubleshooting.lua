@@ -276,15 +276,18 @@ end
 
 -- Test: which Outline value, if any, outlines the Interact Key's pick in the world. It is held only while
 -- a kind of ours is picked, as a temporary value, so Off (or a restart) brings back the player's own.
-local OUTLINE = "Outline"
+local OUTLINE, ENGINE = "Outline", "OutlineEngineMode"
+-- Outline 3 is "Quest Objectives, Mouseover, and Target" (InterfaceOverrides.lua); the engine's outline
+-- buffer is a separate value, off (0) on the Deck, and may be what draws the Interact Key's pick at all.
 local OUTLINE_VALUES = { { value = 0, label = "Off" }, { value = 1, label = "1" }, { value = 2, label = "2" },
-	{ value = 3, label = "3" } }
+	{ value = 3, label = "3" }, { value = 4, label = "3 + Engine 1" }, { value = 5, label = "3 + Engine 2" } }
 local outlined
 function ns.OutlineTest(picked)
 	local value = picked and (ns.db.devOutlineMode or 0) or 0
 	if value == outlined then return end
 	outlined = value
-	if value > 0 then C_CVar.SetTempCVar(OUTLINE, tostring(value)) else C_CVar.RemoveTempCVar(OUTLINE) end
+	if value > 0 then C_CVar.SetTempCVar(OUTLINE, tostring(math.min(value, 3))) else C_CVar.RemoveTempCVar(OUTLINE) end
+	if value > 3 then C_CVar.SetTempCVar(ENGINE, tostring(value - 3)) else C_CVar.RemoveTempCVar(ENGINE) end
 	Log("OUTLINETEST", "want=" .. value, "Outline=" .. Text(CVar(OUTLINE)), "graphics=" .. Text(CVar("graphicsOutlineMode")),
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
