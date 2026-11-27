@@ -16,14 +16,13 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
--- Motes falling from the plate past the object: the game gives only the plate, at the object's top, so
--- a column reaching down meets the object at any distance without knowing where its base is.
-local MOTE_TEXTURE = 219371 -- world/skillactivated/containers/sparkle.blp, the game's own container sparkle
-local MOTES = 8
-local MOTE_SIZE = 18
-local COLUMN_WIDTH, COLUMN_HEIGHT = 36, 200
-local FALL_SECONDS = 1.6
-local FADE_IN, FADE_OUT = 0.2, 0.6 -- shares of the fall
+-- Glints twinkling down a column from the plate: the game gives only the plate, at the object's top, so
+-- glints spread below it meet the object at any distance without knowing where its base is.
+local GLINT_TEXTURE = 219371 -- world/skillactivated/containers/sparkle.blp, the game's own container sparkle
+local GLINTS = 4
+local GLINT_SIZE = 14
+local COLUMN_WIDTH, COLUMN_HEIGHT = 32, 180
+local TWINKLE_SECONDS = 1.2
 
 local sparkle, cursorTexture, plateHeld
 
@@ -103,40 +102,45 @@ local function Hide()
 	end
 end
 
--- One mote: a fall from the column's top with a fade in and out, started a step after the one before
--- so the column is never empty. The game's animation system moves it; no code runs per frame.
-local function AddMote(index)
-	local mote = sparkle:CreateTexture(nil, "OVERLAY")
-	mote:SetTexture(MOTE_TEXTURE)
-	mote:SetBlendMode("ADD")
-	mote:SetSize(MOTE_SIZE, MOTE_SIZE)
-	local x = ((index - 1) / (MOTES - 1) - 0.5) * COLUMN_WIDTH
-	mote:SetPoint("CENTER", sparkle, "TOP", x, 0)
-	mote:SetAlpha(0)
-	local fall = mote:CreateAnimationGroup()
-	fall:SetLooping("REPEAT")
-	local move = fall:CreateAnimation("Translation")
-	move:SetOffset(0, -COLUMN_HEIGHT)
-	move:SetDuration(FALL_SECONDS)
-	local appear = fall:CreateAnimation("Alpha")
+-- One glint: it swells and fades in place, then shows again somewhere else down the column, so the
+-- column reads as scattered twinkles like the game's loot sparkle rather than a stream. The game's
+-- animation system runs it; only the move between twinkles is ours, once a loop.
+local function PlaceGlint(glint)
+	glint:ClearAllPoints()
+	glint:SetPoint("CENTER", sparkle, "TOP", (math.random() - 0.5) * COLUMN_WIDTH, -math.random() * COLUMN_HEIGHT)
+end
+
+local function AddGlint(index)
+	local glint = sparkle:CreateTexture(nil, "OVERLAY")
+	glint:SetTexture(GLINT_TEXTURE)
+	glint:SetBlendMode("ADD")
+	glint:SetSize(GLINT_SIZE, GLINT_SIZE)
+	glint:SetAlpha(0)
+	PlaceGlint(glint)
+	local twinkle = glint:CreateAnimationGroup()
+	twinkle:SetLooping("REPEAT")
+	twinkle:SetScript("OnLoop", function() PlaceGlint(glint) end)
+	local grow = twinkle:CreateAnimation("Scale")
+	grow:SetScaleFrom(0.4, 0.4)
+	grow:SetScaleTo(1, 1)
+	grow:SetDuration(TWINKLE_SECONDS / 2)
+	local appear = twinkle:CreateAnimation("Alpha")
 	appear:SetFromAlpha(0)
 	appear:SetToAlpha(1)
-	appear:SetDuration(FALL_SECONDS * FADE_IN)
-	local vanish = fall:CreateAnimation("Alpha")
+	appear:SetDuration(TWINKLE_SECONDS / 2)
+	local vanish = twinkle:CreateAnimation("Alpha")
 	vanish:SetFromAlpha(1)
 	vanish:SetToAlpha(0)
-	vanish:SetStartDelay(FALL_SECONDS * (1 - FADE_OUT))
-	vanish:SetDuration(FALL_SECONDS * FADE_OUT)
-	-- Motes in a shuffled order across the column, so the stream does not read as a sweep.
-	local order = (index * 3) % MOTES
-	C_Timer.After(order * FALL_SECONDS / MOTES, function() fall:Play() end)
+	vanish:SetStartDelay(TWINKLE_SECONDS / 2)
+	vanish:SetDuration(TWINKLE_SECONDS / 2)
+	C_Timer.After((index - 1) * TWINKLE_SECONDS / GLINTS, function() twinkle:Play() end)
 end
 
 local function Show(plate)
 	if not sparkle then
 		sparkle = CreateFrame("Frame", nil, UIParent)
 		sparkle:SetSize(COLUMN_WIDTH, COLUMN_HEIGHT)
-		for index = 1, MOTES do AddMote(index) end
+		for index = 1, GLINTS do AddGlint(index) end
 	end
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("TOP", plate, "CENTER")
