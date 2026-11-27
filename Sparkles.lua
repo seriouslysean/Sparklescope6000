@@ -20,7 +20,7 @@ local CURSOR_KIND = {
 -- (the only point the game gives on the object) and sized by the plate's scale, which the game shrinks
 -- with distance (docs/design.md, "Drawing").
 local EFFECT = 165434 -- particles/lootfx.m2 (wago.tools file list)
-local SIZE = 96
+local WIDTH, HEIGHT = 96, 240 -- tall, so the inverted effect's fall is not cut off
 -- A camera looking at the effect from a little above, far enough back to frame its particles.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
 
@@ -105,7 +105,7 @@ end
 local function Show(plate)
 	if not sparkle then
 		sparkle = CreateFrame("ModelScene", nil, UIParent)
-		sparkle:SetSize(SIZE, SIZE)
+		sparkle:SetSize(WIDTH, HEIGHT)
 		sparkle:SetCameraFieldOfView(CAMERA_FOV)
 		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
 		local x, y, z = sparkle:GetCameraForward()
@@ -113,11 +113,13 @@ local function Show(plate)
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
 		actor:SetModelByFileID(EFFECT)
+		-- Upside down, so its rising particles flow from the plate down onto the object below it.
+		actor:SetRoll(math.pi)
 	end
 	local scale = plate:GetEffectiveScale()
 	if not issecretvalue(scale) and scale > 0 then sparkle:SetScale(scale / UIParent:GetEffectiveScale()) end
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "CENTER")
+	sparkle:SetPoint("TOP", plate, "CENTER")
 	sparkle:Show()
 end
 
