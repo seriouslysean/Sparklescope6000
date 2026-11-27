@@ -1,6 +1,9 @@
--- Chest learning, against the addon's real files on the kit's stand-in client. The bug it guards: loot
--- from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so chairs
--- sparkled (fixed by reading isFromItem and the loot's own source). Run by scripts/check (busted).
+-- The sparkle and chest learning, against the addon's real files on the kit's stand-in client. Run by
+-- scripts/check (busted). Bugs guarded:
+-- 1. The sparkle errored before it first showed: it called actor:SetScript, which model scene actors lack
+--    in this client.
+-- 2. Loot from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so
+--    chairs sparkled (fixed by reading isFromItem and the loot's own source).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -8,6 +11,9 @@ local ADDON = "Sparklescope6000"
 local CHEST_GUID = "GameObject-0-1-0-0-2852-0000000001" -- Solid Chest, seen in game
 local BAG_ITEM_GUID = "Item-0-0-0-0-0-0000000002"
 local INTERACT = "Cursor Crosshair_Interact_64"
+local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
+local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
+local HERBALISM = 182
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
 	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Locales/enUS.lua", "Core.lua", "Voice.lua", "Data/Chests.lua", "Finds.lua",
@@ -23,6 +29,22 @@ local function Load(state)
 	SetUnitCursorTexture = function(texture)
 		rawset(texture, "GetTexture", function() return state.cursor end)
 		return true
+	end
+	GetCameraZoom = function() return 15 end -- the size follows a number, not a stand-in table
+	GetProfessions = function() return 1 end
+	GetProfessionInfo = function() return nil, nil, nil, nil, nil, nil, HERBALISM end
+	local plate = CreateFrame("Frame")
+	C_NamePlate = { GetNamePlateForUnit = function(unit) return unit == "softinteract" and state.picked and plate or nil end }
+	-- The sparkle is the only model scene; its Show is what the player sees.
+	local made = CreateFrame
+	CreateFrame = function(kind, ...)
+		local frame = made(kind, ...)
+		if kind == "ModelScene" then
+			client.sparkle = frame
+			function frame:Show() self.shown = true end
+			function frame:GetCameraForward() return 1, 0, 0 end
+		end
+		return frame
 	end
 	local ns = {}
 	for _, file in ipairs(FILES) do assert(loadfile(file))(ADDON, ns) end
@@ -47,4 +69,14 @@ describe("chest learning", function()
 			assert.are.equal(case.learned, ns.db.found.chests[2852] ~= nil)
 		end)
 	end
+end)
+
+describe("the sparkle", function()
+	it("shows on a picked herb for a herbalist", function()
+		local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
+		client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+		assert.are.same({}, client.errors)
+		assert.are.same({}, client.standInLimits)
+		assert.is_true(client.sparkle and client.sparkle.shown)
+	end)
 end)
