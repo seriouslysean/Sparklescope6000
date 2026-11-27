@@ -5,11 +5,13 @@ local L = ns.L
 ns.commands = {}
 
 function ns.InitSettings()
+	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes").
+	local INTERACT_NOTE = L["Sparkles show on what the Interact Key picks, so it needs Enable Interact Key on."]
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
-			{ kind = "choice", key = "sourceLevel", label = L["Chest Sources"], default = toolkit.SOURCE_LEVEL.FRIENDS,
+			{ kind = "choice", key = "sourceLevel", label = L["Learn Chests From"], default = toolkit.SOURCE_LEVEL.FRIENDS,
 				values = toolkit:SourceChoices({ self = L["Tracks only the chests you open yourself."], friends = true,
 					openings = false }),
 				onChange = function()
@@ -17,17 +19,17 @@ function ns.InitSettings()
 					ns.Refresh()
 				end },
 			{ kind = "checkbox", key = "shareFinds", label = L["Share My Finds"], default = true,
-				tooltip = L["Send the chests you open to party, guild and friends who use Sparklescope 6000."],
+				tooltip = L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."],
 				onChange = function() ns.share:Update() end },
 		} },
 		{ heading = L["Sparkles"], place = "features", rows = {
 			{ kind = "checkbox", key = "nodes", label = L["Herbs and Ore"], default = true, onChange = ns.Refresh,
-				tooltip = L["Sparkles on herbs while you know Herbalism, and on ore while you know Mining."],
-				note = L["Sparkles show on what the Interact Key picks, so it needs Enable Interact Key on."] },
+				tooltip = L["Shows sparkles on herbs while you know Herbalism, and on ore while you know Mining."],
+				note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
-				tooltip = L["Sparkles on chests and crates of a kind you have opened before."] },
+				tooltip = L["Shows sparkles on chests and crates of a kind you have opened before."], note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
-				tooltip = L["Sparkles on your fishing bobber."] },
+				tooltip = L["Shows sparkles on your fishing bobber."], note = INTERACT_NOTE },
 		} },
 	}
 	-- Working builds add their test settings here; a release has none.
