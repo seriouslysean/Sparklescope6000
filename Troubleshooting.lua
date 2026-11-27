@@ -273,7 +273,8 @@ local OUTLINE, ENGINE = "Outline", "OutlineEngineMode"
 -- buffer is a separate value, off (0) on the Deck, and may be what draws the Interact Key's pick at all.
 local OUTLINE_VALUES = { { value = 0, label = "Off" }, { value = 1, label = "1" }, { value = 2, label = "2" },
 	{ value = 3, label = "3" }, { value = 4, label = "3 + Engine 1" }, { value = 5, label = "3 + Engine 2" } }
-local outlined
+-- Starts at none held, so the first update does not remove a value another addon holds.
+local outlined = 0
 function ns.OutlineTest(picked)
 	local value = picked and (ns.db.devOutlineMode or 0) or 0
 	if value == outlined then return end
@@ -284,8 +285,33 @@ function ns.OutlineTest(picked)
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
 
+-- Test: other small, colored 3D effects like the fireflies, from Blizzard's file list (community listfile);
+-- one the Forever client lacks draws nothing.
+local EFFECTS = {
+	{ value = 190731, label = "Fireflies" }, -- world/critter/fireflies/fireflies01.m2
+	{ value = 532916, label = "Four Winds fireflies" }, -- expansion04 valleyoffourwinds vfw_fireflys_01
+	{ value = 896669, label = "Shadowmoon fireflies" }, -- expansion05 shadowmoon 6sm_fireflys_01
+	{ value = 1019313, label = "Shadowmoon fireflies 2" }, -- 6sm_fireflies01
+	{ value = 1019314, label = "Shadowmoon fireflies 3" }, -- 6sm_fireflies02
+	{ value = 190963, label = "Hive fireflies" }, -- anquiraj hive_fireflies_01
+	{ value = 190964, label = "Hive fireflies large" }, -- anquiraj hive_fireflies_large
+	{ value = 123939, label = "Green firefly" }, -- creature/firefly/fireflygreen
+	{ value = 194001, label = "Blue pollen" }, -- zangar zm_bluepollen
+	{ value = 194002, label = "Orange pollen" }, -- zangar zm_orangepollen
+	{ value = 192746, label = "Ghostlands pollen" }, -- ghostlands gl_bluepollen
+	{ value = 202225, label = "Spore lights" }, -- maraudon sporelight01
+	{ value = 202229, label = "Yellow spore lights" }, -- maraudon sporelightyellow01
+	{ value = 195951, label = "Ember fireflies" }, -- howlingfjord burntstonetreefireflies_vfx
+}
+function ns.EffectTest()
+	return ns.db.devEffect
+end
+
 function ns.DebugSection()
 	return { heading = "Test Settings", place = "features", rows = {
+		{ kind = "choice", key = "devEffect", label = "Effect Test", default = 190731, values = EFFECTS,
+			onChange = function() ns.Refresh() end,
+			tooltip = "Swaps the sparkle for another small effect from the game's files." },
 		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
 			onChange = function() outlined = nil; ns.Refresh() end,
 			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },

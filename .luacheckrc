@@ -12,4 +12,4 @@ read_globals = {
 	"RunNextFrame", "SetUnitCursorTexture", "Settings", "strsplit", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
 }
-files["tests"] = { std = "+busted" }
+files["tests"] = { std = "+busted", ignore = { "111", "112", "113", "121", "122", "142", "143", "211" } }

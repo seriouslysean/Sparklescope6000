@@ -1,0 +1,50 @@
+-- Chest learning, against the addon's real files on the kit's stand-in client. The bug it guards: loot
+-- from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so chairs
+-- sparkled (fixed by reading isFromItem and the loot's own source). Run by scripts/check (busted).
+local it, describe, assert = it, describe, assert
+setfenv(1, getfenv(0))
+
+local ADDON = "Sparklescope6000"
+local CHEST_GUID = "GameObject-0-1-0-0-2852-0000000001" -- Solid Chest, seen in game
+local BAG_ITEM_GUID = "Item-0-0-0-0-0-0000000002"
+local INTERACT = "Cursor Crosshair_Interact_64"
+local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
+	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
+	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Locales/enUS.lua", "Core.lua", "Voice.lua", "Finds.lua",
+	"Sparkles.lua", "Settings.lua" }
+
+-- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
+local function Load(state)
+	rawset(_G, ADDON .. "DB", nil) -- a fresh save per case, as for a new player
+	local client = dofile("Libs/JigBoltgripToolkit/tests/stubs.lua")
+	client.unset[ADDON .. "DB"], client.unset.ChatThrottleLib = true, true
+	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
+	GetLootSourceInfo = function() return state.source end
+	SetUnitCursorTexture = function(texture)
+		rawset(texture, "GetTexture", function() return state.cursor end)
+		return true
+	end
+	local ns = {}
+	for _, file in ipairs(FILES) do assert(loadfile(file))(ADDON, ns) end
+	for _, waiting in ipairs(client.loaded or {}) do
+		if waiting.name == ADDON then waiting.callback() end
+	end
+	return client, ns
+end
+
+describe("chest learning", function()
+	local cases = {
+		{ name = "loot from the picked chest teaches it", fromItem = false, source = CHEST_GUID, learned = true },
+		{ name = "loot from a bag item teaches nothing", fromItem = true, source = CHEST_GUID, learned = false },
+		{ name = "loot whose source is not the pick teaches nothing", fromItem = false, source = BAG_ITEM_GUID,
+			learned = false },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source })
+			client.Fire("LOOT_OPENED", false, case.fromItem)
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.learned, ns.db.found.chests[2852] ~= nil)
+		end)
+	end
+end)

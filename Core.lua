@@ -10,13 +10,18 @@ ns.module.short = "sc" -- the working build's version line
 
 -- Saved data: chests by game object ID, found and shared kept apart (docs/data.md). Each migration takes
 -- the saved data one schema step forward.
-local SCHEMA = 2
+local SCHEMA = 3
 local MIGRATIONS = {
 	-- Found chests become entries the share can number.
 	[2] = function(db)
 		for id, entry in pairs(db.found and db.found.chests or {}) do
 			if entry == true then db.found.chests[id] = { t = 0 } end
 		end
+	end,
+	-- Herbs and ore become one checkbox, on if either was.
+	[3] = function(db)
+		if db.herbs == false and db.ore == false then db.nodes = false end
+		db.herbs, db.ore = nil, nil
 	end,
 }
 local DEFAULTS = { found = { chests = {} }, shared = { chests = {} } }

@@ -9,7 +9,7 @@ ln -s "$PWD" "/Applications/World of Warcraft/_forever_/Interface/AddOns/Sparkle
 
 ## Checks
 
-`scripts/check` runs the toolkit's shared module check; the pre-push hook and CI run the same.
+`scripts/check` runs the toolkit's shared module check; the pre-push hook and CI run the same. `tests/learn_spec.lua` loads the addon's real files on the kit's stand-in client and guards one known bug: loot from a bag item, opened while the Interact Key had a chair picked, taught the chair as a chest.
 
 ## Testing on the Steam Deck
 

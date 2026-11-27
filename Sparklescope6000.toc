@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Sparklescope 6000
-## Notes: Sparkles on the herb, ore, chest, quest object or fishing bobber the Interact Key has picked.
+## Notes: Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked.
 ## Category: Jig Boltgrip's Toolkit
 ## Author: Jig Boltgrip
 ## Version: @project-version@

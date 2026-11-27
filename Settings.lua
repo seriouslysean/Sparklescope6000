@@ -21,11 +21,9 @@ function ns.InitSettings()
 				onChange = function() ns.share:Update() end },
 		} },
 		{ heading = L["Sparkles"], place = "features", rows = {
-			{ kind = "checkbox", key = "herbs", label = L["Herbs"], default = true, onChange = ns.Refresh,
-				tooltip = L["Sparkles on herbs while you know Herbalism."],
+			{ kind = "checkbox", key = "nodes", label = L["Herbs and Ore"], default = true, onChange = ns.Refresh,
+				tooltip = L["Sparkles on herbs while you know Herbalism, and on ore while you know Mining."],
 				note = L["Sparkles show on what the Interact Key picks, so it needs Enable Interact Key on."] },
-			{ kind = "checkbox", key = "ore", label = L["Ore"], default = true, onChange = ns.Refresh,
-				tooltip = L["Sparkles on ore while you know Mining."] },
 			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
 				tooltip = L["Sparkles on chests and crates of a kind you have opened before."] },
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,

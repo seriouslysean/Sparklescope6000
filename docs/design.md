@@ -1,10 +1,10 @@
 # Design
 
-One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key has picked, one checkbox per kind. Quest items and corpses keep the game's own sparkle. Decisions are on the work item in the owner's tracker.
+One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key has picked. Three checkboxes: Herbs and Ore (each shown only with its gathering profession, so one box serves herbalists and miners alike), Chests, Fishing Bobber. Quest items and corpses keep the game's own sparkle. Decisions are on the work item in the owner's tracker.
 
 ## How each kind is recognized
 
-The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within about 15 yards. Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
+The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within its interact range: 20 yards in gamepad mode (`Blizzard_Gamepad_Core.lua`), the player's own `SoftTargetInteractRange` otherwise, and other addons report the pick dropping past about 15 yards (not measured here). Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
 
 | Kind | Recognized by | Also needs |
 |---|---|---|
@@ -27,6 +27,7 @@ An addon cannot attach an effect to a world object or read where its base is on 
 
 ## Known limits
 
-- One object at a time, about 15 yards: the game picks one target.
+- One object at a time, within the game's interact range (about 15 to 20 yards, not measured here): the game picks one target.
+- The sparkle's size cannot follow distance: the picked object's plate stays at full scale and alpha, and no distance is readable for objects.
 - Needs the Interact Key on.
 - The first chest of each kind does not sparkle until it has been opened once.
