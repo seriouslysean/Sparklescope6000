@@ -5,6 +5,10 @@ local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L["Open the options"] = true
 L["Sparkles"] = true
+L["Chest Sources"] = true
+L["Tracks only the chests you see for yourself."] = true
+L["Share My Finds"] = true
+L["Send the chests you open to party, guild and friends who use Sparklescope 6000."] = true
 L["Herbs"] = true
 L["Ore"] = true
 L["Chests"] = true

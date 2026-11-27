@@ -13,6 +13,18 @@ function ns.InitSettings()
 	local module = toolkit:RegisterModule(addonName, ns.device.class)
 	ns.module = module
 	toolkit:BuildOptions(module, ns.db, {
+		{ heading = L["Chest Sources"], place = "sources", rows = {
+			{ kind = "choice", key = "sourceLevel", label = L["Chest Sources"], default = toolkit.SOURCE_LEVEL.FRIENDS,
+				values = toolkit:SourceChoices({ self = L["Tracks only the chests you see for yourself."], friends = true,
+					openings = false }),
+				onChange = function()
+					ns.share:Update()
+					ns.Refresh()
+				end },
+			{ kind = "checkbox", key = "shareFinds", label = L["Share My Finds"], default = true,
+				tooltip = L["Send the chests you open to party, guild and friends who use Sparklescope 6000."],
+				onChange = function() ns.share:Update() end },
+		} },
 		{ heading = L["Sparkles"], place = "features", rows = {
 			{ kind = "checkbox", key = "herbs", label = L["Herbs"], default = true, onChange = ns.Refresh,
 				tooltip = L["Sparkles on herbs while you know Herbalism."],

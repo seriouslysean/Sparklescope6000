@@ -58,7 +58,7 @@ local function Kind(unit)
 	elseif kind == "ore" then
 		if ns.db.ore == false then return nil, "ore off" end
 		return Knows(MINING) and "ore" or nil, "ore needs Mining"
-	elseif kind == "interact" and ns.db.found.chests[id] then
+	elseif kind == "interact" and ns.KnownChest(id) then
 		return ns.db.chests ~= false and "chest" or nil, "chest " .. id
 	end
 	return nil, "not a kind of ours"
@@ -149,7 +149,7 @@ local function Learn(_, isFromItem)
 	local id = ObjectID("softinteract")
 	if not id or id == BOBBER_ID or ns.db.found.chests[id] then return end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
-	ns.db.found.chests[id] = true
+	ns.FoundChest(id)
 	ns.Trace(("chest learned: %d %s"):format(id, tostring(UnitName("softinteract"))))
 end
 
