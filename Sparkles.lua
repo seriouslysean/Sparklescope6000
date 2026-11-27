@@ -20,9 +20,9 @@ local CURSOR_KIND = {
 -- (the only point the game gives on the object) and sized by the plate's scale, which the game shrinks
 -- with distance (docs/design.md, "Drawing").
 local EFFECT = 165434 -- particles/lootfx.m2 (wago.tools file list)
-local WIDTH, HEIGHT = 96, 240 -- tall, so the inverted effect's fall is not cut off
+local WIDTH, HEIGHT = 144, 320 -- tall, so the inverted effect's fall is not cut off
 -- A camera looking at the effect from a little above, far enough back to frame its particles.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 5.5
 
 local sparkle, cursorTexture, plateHeld
 
