@@ -29,6 +29,10 @@ local PARTICLE_SCALE = 1.6
 -- The effect has a fixed number of fireflies, so more come from more copies, each turned so the swarms
 -- drift apart rather than overlap.
 local SWARMS = 2
+-- Each swarm after the first starts later in the effect's cycle and drifts a little slower, so the copies
+-- never move in step.
+local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.2
+local STAND = 0 -- the effect's own animation (AnimationDataEnum)
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
 -- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
@@ -144,14 +148,18 @@ local function Show(plate)
 			actor:SetUseCenterForOrigin(true, true, true)
 			actor:SetParticleOverrideScale(PARTICLE_SCALE)
 			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
+			actor.offset = (swarm - 1) * SWARM_OFFSET_SECONDS
+			actor.speed = 1 - (swarm - 1) * SWARM_SPEED_STEP
 			actors[swarm] = actor
 		end
 	end
-	-- A working build can try other effect files; a release always shows EFFECT.
-	local effect = ns.EffectTest and ns.EffectTest() or EFFECT
+	local effect = EFFECT
 	if effect ~= shownEffect then
 		shownEffect = effect
-		for _, actor in ipairs(actors) do actor:SetModelByFileID(effect) end
+		for _, actor in ipairs(actors) do
+			actor:SetModelByFileID(effect)
+			actor:SetAnimation(STAND, nil, actor.speed, actor.offset)
+		end
 	end
 	sparkle:SetParent(plate)
 	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))

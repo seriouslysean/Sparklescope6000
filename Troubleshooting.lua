@@ -284,24 +284,8 @@ function ns.OutlineTest(picked)
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
 
--- Test: other Blizzard effects that look like fireflies in other colors; actors cannot be recolored.
-local EFFECTS = {
-	{ value = 190731, label = "Fireflies" }, -- world/critter/fireflies/fireflies01.m2
-	{ value = 201440, label = "Green wisps" }, -- bfd_wispsmallgreen
-	{ value = 201441, label = "Purple wisps" }, -- bfd_wispsmallpurple
-	{ value = 201439, label = "Pale wisps" }, -- bfd_wispsmall
-	{ value = 201436, label = "Wisp" }, -- bfd_wisp01
-	{ value = 892364, label = "Single firefly" }, -- spells/single_firefly
-}
-function ns.EffectTest()
-	return ns.db.devEffect
-end
-
 function ns.DebugSection()
 	return { heading = "Test Settings", place = "features", rows = {
-		{ kind = "choice", key = "devEffect", label = "Effect Test", default = 190731, values = EFFECTS,
-			onChange = function() ns.Refresh() end,
-			tooltip = "Swaps the sparkle for another of Blizzard's firefly-like effects." },
 		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
 			onChange = function() outlined = nil; ns.Refresh() end,
 			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },
