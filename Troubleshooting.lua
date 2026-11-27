@@ -21,21 +21,19 @@ local function Is(value)
 	return toolkit.Readable(value) and value and true or false
 end
 
-local function Log(...)
-	local parts = {}
-	for index = 1, select("#", ...) do parts[index] = Text((select(index, ...))) end
-	toolkit:Log(ns.module, table.concat(parts, " "))
-end
-
 local function CVar(name)
 	local ok, value = pcall(C_CVar.GetCVar, name)
 	return ok and value or "<error>"
 end
 
+-- Keys are the CVar names lowered: log keys are lowercase.
 local function Snapshot(label)
-	local parts = {}
-	for _, name in ipairs(WATCHED) do parts[#parts + 1] = name .. "=" .. Text(CVar(name)) end
-	Log("CVARS", label, table.concat(parts, " "))
+	local facts = { "at", label }
+	for _, name in ipairs(WATCHED) do
+		facts[#facts + 1] = name:lower()
+		facts[#facts + 1] = Text(CVar(name))
+	end
+	toolkit:Trace(ns.module, "cvars", unpack(facts))
 end
 
 local function GUIDFields(guid)
@@ -57,32 +55,31 @@ local function Plate(unit)
 	return plate ~= nil, icon and icon:IsShown()
 end
 
+-- The unit's facts as key, value pairs, last in a Trace call.
 local function Describe(unit)
-	if not Is(UnitExists(unit)) and not Is(UnitIsGameObject(unit)) then return "none" end
+	if not Is(UnitExists(unit)) and not Is(UnitIsGameObject(unit)) then return "unit", "none" end
 	local kind, id = GUIDFields(UnitGUID(unit))
 	local plate, icon = Plate(unit)
-	return table.concat({
-		"guid=" .. kind .. ":" .. Text(id), "name=" .. Text(UnitName(unit)),
-		"object=" .. Text(UnitIsGameObject(unit)), "dead=" .. Text(UnitIsDead(unit)),
-		"player=" .. Text(UnitIsPlayer(unit)), "attackable=" .. Text(UnitCanAttack("player", unit)),
-		"cursor=" .. Cursor(unit), "plate=" .. Text(plate), "plateIcon=" .. Text(icon),
-	}, " ")
+	return "guid", kind .. ":" .. Text(id), "name", Text(UnitName(unit)),
+		"object", Text(UnitIsGameObject(unit)), "dead", Text(UnitIsDead(unit)),
+		"player", Text(UnitIsPlayer(unit)), "attackable", Text(UnitCanAttack("player", unit)),
+		"cursor", Cursor(unit), "plate", Text(plate), "plate_icon", Text(icon)
 end
 
 local handlers = {}
 
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
-	Log("SOFT", Describe("softinteract"))
+	toolkit:Trace(ns.module, "soft target", Describe("softinteract"))
 	toolkit:Time(ns.module, "soft target read", started)
 end
 
 function handlers.NAME_PLATE_UNIT_ADDED(unit)
-	Log("PLATE+", unit, "isSoft=" .. Text(UnitIsUnit(unit, "softinteract")), Describe(unit))
+	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", Text(UnitIsUnit(unit, "softinteract")), Describe(unit))
 end
 
 function handlers.NAME_PLATE_UNIT_REMOVED(unit)
-	Log("PLATE-", unit)
+	toolkit:Trace(ns.module, "plate removed", "unit", unit)
 end
 
 -- Forever names carry a surname that the spell target includes, so the target is matched on its first word.
@@ -93,45 +90,42 @@ function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 		local me = UnitName("player")
 		toSelf = tostring(target == me or target:sub(1, #me + 1) == me .. " ")
 	end
-	Log("CAST", "spell=" .. Text(spellID), "name=" .. Text(C_Spell.GetSpellName(spellID)), "target=" .. Text(target),
-		"toSelf=" .. toSelf, "hardTarget=" .. Text(UnitExists("target")),
-		"soft:", Describe("softinteract"))
+	toolkit:Trace(ns.module, "cast sent", "spell", Text(spellID), "name", Text(C_Spell.GetSpellName(spellID)),
+		"target", Text(target), "to_self", toSelf, "hard_target", Text(UnitExists("target")), Describe("softinteract"))
 end
 
 function handlers.CVAR_UPDATE(name, value)
-	if type(name) == "string" and watched[name:lower()] then Log("CVAR_UPDATE", name, value) end
+	if type(name) == "string" and watched[name:lower()] then toolkit:Trace(ns.module, "cvar changed", "name", name, "value", Text(value)) end
 end
 
 function handlers.PLAYER_REGEN_DISABLED()
-	Log("COMBAT+", "soft:", Describe("softinteract"))
+	toolkit:Trace(ns.module, "combat started", Describe("softinteract"))
 end
 
 function handlers.PLAYER_REGEN_ENABLED()
-	Log("COMBAT-")
+	toolkit:Trace(ns.module, "combat ended")
 end
 
 function handlers.PLAYER_UPDATE_RESTING()
-	Log("RESTING", IsResting())
+	toolkit:Trace(ns.module, "resting", "now", IsResting())
 end
 
 -- What Self Found would learn: the object that was the Interact Key's target when loot opened.
 function handlers.LOOT_OPENED(autoLoot, isFromItem)
-	Log("LOOT", "fromItem=" .. Text(isFromItem), "source=" .. Text(GetLootSourceInfo(1)), "soft:", Describe("softinteract"))
+	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe("softinteract"))
 end
 
 -- Gathering skill, to compare with what a node's tooltip asks for.
 local function Skills()
-	local parts = {}
 	for _, index in ipairs({ GetProfessions() }) do
 		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
-		parts[#parts + 1] = ("%s %s %s/%s"):format(Text(skillLine), Text(name), Text(rank), Text(maxRank))
+		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", Text(maxRank))
 	end
-	Log("SKILLS", table.concat(parts, ", "))
 end
 handlers.SKILL_LINES_CHANGED = Skills
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
-	Log("WORLD", "login=" .. Text(isLogin), "reload=" .. Text(isReload))
+	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", Text(isReload))
 	Snapshot("world")
 	Skills()
 end
@@ -148,9 +142,9 @@ function handlers.SCREENSHOT_SUCCEEDED()
 	local plate = C_NamePlate.GetNamePlateForUnit("softinteract")
 	local _, id = GUIDFields(UnitGUID("softinteract"))
 	local sparkleFrame = ns.SparkleFrame()
-	Log("SHOT", "id=" .. Text(id), "plateScale=" .. Text(plate and plate:GetEffectiveScale()),
-		"sparkleScale=" .. Text(sparkleFrame and sparkleFrame:GetScale()), "zoom=" .. Text(GetCameraZoom()),
-		"screen=" .. table.concat({ GetPhysicalScreenSize() }, "x"))
+	toolkit:Trace(ns.module, "screenshot", "id", Text(id), "plate_scale", Text(plate and plate:GetEffectiveScale()),
+		"sparkle_scale", Text(sparkleFrame and sparkleFrame:GetScale()), "zoom", Text(GetCameraZoom()),
+		"screen", table.concat({ GetPhysicalScreenSize() }, "x"))
 end
 
 -- Started by Core once the saved data and the options are ready.

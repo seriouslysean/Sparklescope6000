@@ -85,21 +85,21 @@ local NEEDS = { herbs = HERBALISM, ore = MINING }
 -- not its checkbox is on.
 local function Kind(unit, anyKind)
 	local id = ObjectID(unit)
-	if not id then return nil, "not an object" end
+	if not id then return nil, "not_object" end
 	if id == BOBBER_ID then
-		if ns.db.bobber == false and not anyKind then return nil, "bobber off" end
-		return "bobber", "bobber"
+		if ns.db.bobber == false and not anyKind then return nil, "bobber_off" end
+		return "bobber"
 	end
 	local kind = CURSOR_KIND[Cursor(unit) or ""]
 	if NEEDS[kind] then
-		if ns.db.nodes == false and not anyKind then return nil, "herbs and ore off" end
-		if not Knows(NEEDS[kind]) then return nil, kind .. " without its profession" end
-		return kind, kind
+		if ns.db.nodes == false and not anyKind then return nil, "nodes_off" end
+		if not Knows(NEEDS[kind]) then return nil, "no_profession" end
+		return kind
 	elseif kind == "interact" and ns.KnownChest(id) then
-		if ns.db.chests == false and not anyKind then return nil, "chests off" end
-		return "chest", "chest " .. id
+		if ns.db.chests == false and not anyKind then return nil, "chests_off" end
+		return "chest"
 	end
-	return nil, "not a kind of ours"
+	return nil, "other"
 end
 
 -- The Interact Key must reach objects at all; with its keyboard part off there is nothing to read.
@@ -121,12 +121,12 @@ local function UpdatePlates()
 		local own = GetCVar(PLATES)
 		C_CVar.SetTempCVar(PLATES, "1")
 		plateHeld = true
-		ns.toolkit:Trace(ns.module, "plates on: own value %s", tostring(own))
+		ns.toolkit:Trace(ns.module, "plates on", "own", own)
 		if own == "0" then ns.toolkit:SayOnce(ns.module, ns.db, "platesTold", ns.voice.platesOn) end
 	elseif not want and plateHeld then
 		plateHeld = false
 		if not ns.toolkit.IsGamepadUI() then C_CVar.RemoveTempCVar(PLATES) end
-		ns.toolkit:Trace(ns.module, "plates released: nothing wanted")
+		ns.toolkit:Trace(ns.module, "plates released", "reason", "nothing_wanted")
 	end
 end
 
@@ -150,7 +150,7 @@ local function Hide()
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
-	ns.toolkit:Trace(ns.module, "unparented, combat %s", tostring(InCombatLockdown()))
+	ns.toolkit:Trace(ns.module, "sparkle unparented", "combat", InCombatLockdown())
 	if zoomTicker then
 		zoomTicker:Cancel()
 		zoomTicker = nil
@@ -192,7 +192,7 @@ local function Show(plate, kind)
 			actor:SetModelByFileID(effect)
 			actor:SetAnimation(STAND, nil, actor.speed, actor.offset)
 		end
-		ns.toolkit:Trace(ns.module, "effect %d set", effect)
+		ns.toolkit:Trace(ns.module, "effect set", "id", effect)
 	end
 	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
 	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
@@ -202,7 +202,7 @@ local function Show(plate, kind)
 	-- plate by its anchor alone, without the plate's scale.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
-	ns.toolkit:Trace(ns.module, "parented to plate %s, combat %s", tostring(parented), tostring(InCombatLockdown()))
+	ns.toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", InCombatLockdown())
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, shownLook and shownLook.drop or DROP)
 	zoomScale = nil
@@ -217,10 +217,10 @@ local function Update()
 	local kind, why = Kind(unit)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(unit)
 	if kind and plate then
-		if plate ~= shownPlate then ns.toolkit:Trace(ns.module, "sparkle %s", why) end
+		if plate ~= shownPlate then ns.toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", ObjectID(unit)) end
 		Show(plate, kind)
 	else
-		if shownPlate then ns.toolkit:Trace(ns.module, "no sparkle: %s", kind and "no plate yet" or tostring(why)) end
+		if shownPlate then ns.toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
 	end
 	if ns.Perf then ns.Perf("sparkle update", started) end
@@ -248,7 +248,7 @@ local function Learn(_, isFromItem)
 	if QuestLootOnly() then
 		if ns.db.found.chests[id] then
 			ns.db.found.chests[id] = nil
-			ns.toolkit:Trace(ns.module, "chest forgotten: %d holds only quest items", id)
+			ns.toolkit:Trace(ns.module, "chest forgotten", "id", id, "reason", "quest_items_only")
 			Update()
 		end
 		return
@@ -256,11 +256,11 @@ local function Learn(_, isFromItem)
 	if ns.db.found.chests[id] then return end
 	local source = GetLootSourceInfo(1)
 	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then
-		return ns.toolkit:Trace(ns.module, "chest not learned: %d, loot source %s", id, ns.toolkit.Describe(source))
+		return ns.toolkit:Trace(ns.module, "chest skipped", "id", id, "loot_source", ns.toolkit.Describe(source))
 	end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
 	ns.FoundChest(id)
-	ns.toolkit:Trace(ns.module, "chest learned: %d", id)
+	ns.toolkit:Trace(ns.module, "chest learned", "id", id)
 	Update()
 end
 
@@ -291,7 +291,7 @@ local events = {
 	LOOT_OPENED = Learn,
 	SKILL_LINES_CHANGED = function()
 		known = nil
-		ns.toolkit:Trace(ns.module, "skills changed: professions read again")
+		ns.toolkit:Trace(ns.module, "skills read")
 		Update()
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so case is ignored.
@@ -306,5 +306,5 @@ local events = {
 
 function ns.StartSparkles()
 	ns.toolkit:EventFrame(ns.module, events)
-	if not InteractOn() then ns.toolkit:Trace(ns.module, "Interact Key keyboard part is off: nothing to sparkle on keyboard") end
+	if not InteractOn() then ns.toolkit:Trace(ns.module, "interact key off", "device", "keyboard") end
 end

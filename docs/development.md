@@ -23,7 +23,7 @@ Sparkles.lua traces each decision (sparkle shown and why, no sparkle and why, pl
 
 ## Positioning
 
-The working build logs a `SHOT` line at each screenshot: the picked object's ID, the plate's scale, the sparkle's own scale and the camera zoom. Nameplates are restricted frames (`GetRect` on one fails with "Can't measure restricted regions"), and the object has no readable position, so the plate's and the object's places are read off the screenshot and compared with those numbers; several screenshots at different distances and zooms give the sparkle's drop and size as a fit rather than a guess.
+The working build logs a `screenshot` line at each screenshot: the picked object's ID, the plate's scale, the sparkle's own scale and the camera zoom. Nameplates are restricted frames (`GetRect` on one fails with "Can't measure restricted regions"), and the object has no readable position, so the plate's and the object's places are read off the screenshot and compared with those numbers; several screenshots at different distances and zooms give the sparkle's drop and size as a fit rather than a guess.
 
 ## Effects
 
