@@ -123,6 +123,14 @@ local function Signals(unit)
 		"class=" .. Try(UnitClassification, unit), "creature=" .. Try(UnitCreatureType, unit),
 		"level=" .. Try(UnitLevel, unit), "reaction=" .. Try(UnitReaction, "player", unit),
 		"modelReady=" .. Try(IsUnitModelReadyForUI, unit),
+		"selectionExt=" .. Try(UnitSelectionType, unit, true),
+		"linkTip=" .. Try(function()
+			local data = C_TooltipInfo.GetHyperlink("unit:" .. guid)
+			if not data then return nil end
+			local types = {}
+			for _, line in ipairs(data.lines or {}) do types[#types + 1] = tostring(line.type) end
+			return tostring(data.type) .. "/" .. table.concat(types, "+")
+		end),
 		"worldTip=" .. Try(function()
 			local data = C_TooltipInfo.GetWorldCursor()
 			if not data then return nil end
