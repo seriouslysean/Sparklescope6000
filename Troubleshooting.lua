@@ -174,17 +174,19 @@ local LOOK_VALUES = {
 -- on the object - we may need to have a size class, chest, ore, herb, bobber"). The plate sits over the
 -- object's top, so a taller object's middle is further down; heights from docs/design.md, "Sizes": ore
 -- vein 6.6 yards, herb 3 to 4.5, chest 1.3, bobber 0.8.
+-- Small steps from the near glitter the owner liked (drop -28, full strength): the game's own glitter on a
+-- quest crate sits on the object's body, ours sat on its top edge.
 local GLITTER_LOOKS = {
-	herbs = { drop = -50, scale = 1 },
-	ore = { drop = -70, scale = 1.3 },
-	chest = { drop = -30, scale = 0.6 },
-	bobber = { drop = -6, scale = 0.45 },
+	herbs = { drop = -36, scale = 1 },
+	ore = { drop = -42, scale = 1 },
+	chest = { drop = -30, scale = 0.8 },
+	bobber = { drop = -4, scale = 0.45 },
 }
 
 function ns.LookTest()
 	local distance = ns.db.devLook or 0
 	if distance == 0 then return nil end
-	return { effect = GLITTER, distance = distance, key = "glitter" .. distance, alpha = 0.6, looks = GLITTER_LOOKS }
+	return { effect = GLITTER, distance = distance, key = "glitter" .. distance, alpha = 0.8, looks = GLITTER_LOOKS }
 end
 
 function ns.DebugSection()
