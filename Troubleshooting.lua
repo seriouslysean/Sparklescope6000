@@ -164,6 +164,10 @@ end
 -- build (docs/development.md, "Effects").
 local EFFECTS = {
 	{ value = 190731, label = "Fireflies" }, -- world/critter/fireflies/fireflies01.m2
+	{ value = 165434, label = "Loot sparkle" }, -- particles/lootfx.m2, the game's own quest-object glitter
+	{ value = 1381346, label = "Loot sparkle 2" }, -- particles/lootfx02.m2
+	{ value = 587634, label = "Green loot sparkle" }, -- particles/lootfx_green.m2
+	{ value = 166027, label = "Enchant sparkle" }, -- spells/enchantments/sparkle_a.m2
 	{ value = 532916, label = "Four Winds fireflies" }, -- expansion04 valleyoffourwinds vfw_fireflys_01
 	{ value = 1019313, label = "Shadowmoon fireflies" }, -- 6sm_fireflies01
 	{ value = 190963, label = "Hive fireflies" }, -- anquiraj hive_fireflies_01
