@@ -71,82 +71,9 @@ end
 
 local handlers = {}
 
--- Test: every untested reading that might tell a chest from a chair before it is opened (Fable's and
--- Astra's lists, 2026-11-27), one SIGNALS line per pick, compared across chests, chairs, doors and quest
--- objects. Each call is guarded: a missing or refusing function logs as an error, not a stop.
-local function Try(f, ...)
-	if type(f) ~= "function" then return "<none>" end
-	local results = { pcall(f, ...) }
-	if not results[1] then return "<error>" end
-	local parts = {}
-	for index = 2, math.max(#results, 2) do parts[#parts + 1] = Text(results[index]) end
-	return table.concat(parts, ",")
-end
-
-local signalTexture
-local function Cursors(unit)
-	signalTexture = signalTexture or CreateFrame("Frame"):CreateTexture()
-	local parts = {}
-	for _, lowPriority in ipairs({ false, true }) do
-		for _, style in ipairs({ 0, 1 }) do
-			local ok, has = pcall(SetUnitCursorTexture, signalTexture, unit, style, lowPriority, false)
-			local texture = ok and Is(has) and signalTexture:GetTexture() or nil
-			parts[#parts + 1] = ("low%s/s%d=%s:%s"):format(lowPriority and 1 or 0, style, Text(ok and has),
-				Text(texture and texture:gsub("^Cursor Crosshair_", "") or nil))
-		end
-	end
-	return table.concat(parts, " ")
-end
-
--- The model by another widget path than the actor's (which returned nothing).
-local probeModel
-local function ModelProbe(unit)
-	probeModel = probeModel or CreateFrame("PlayerModel")
-	probeModel:SetSize(1, 1)
-	probeModel:SetAlpha(0)
-	local can = Try(probeModel.CanSetUnit, probeModel, unit)
-	pcall(probeModel.SetUnit, probeModel, unit)
-	C_Timer.After(1, function()
-		Log("MODEL", "can=" .. can, "file=" .. Try(probeModel.GetModelFileID, probeModel),
-			"display=" .. Try(probeModel.GetDisplayInfo, probeModel))
-	end)
-end
-
-local function Signals(unit)
-	local guid = UnitGUID(unit)
-	Log("SIGNALS", "cursor:", Cursors(unit),
-		"canLoot=" .. Try(CanLootUnit, guid),
-		"quest=" .. Try(C_QuestLog and C_QuestLog.UnitIsRelatedToActiveQuest, unit),
-		"inRange=" .. Try(UnitIsInInteractRange, unit), "interactable=" .. Try(UnitIsInteractable, unit),
-		"dist2=" .. Try(UnitDistanceSquared, unit), "highlight=" .. Try(UnitHasMouseoverHighlight, unit),
-		"widgets=" .. Try(UnitWidgetSet, unit), "selection=" .. Try(UnitSelectionType, unit),
-		"class=" .. Try(UnitClassification, unit), "creature=" .. Try(UnitCreatureType, unit),
-		"level=" .. Try(UnitLevel, unit), "reaction=" .. Try(UnitReaction, "player", unit),
-		"modelReady=" .. Try(IsUnitModelReadyForUI, unit),
-		"selectionExt=" .. Try(UnitSelectionType, unit, true),
-		"linkTip=" .. Try(function()
-			local data = C_TooltipInfo.GetHyperlink("unit:" .. guid)
-			if not data then return nil end
-			local types = {}
-			for _, line in ipairs(data.lines or {}) do types[#types + 1] = tostring(line.type) end
-			return tostring(data.type) .. "/" .. table.concat(types, "+")
-		end),
-		"worldTip=" .. Try(function()
-			local data = C_TooltipInfo.GetWorldCursor()
-			if not data then return nil end
-			local types = {}
-			for _, line in ipairs(data.lines or {}) do types[#types + 1] = tostring(line.type) end
-			return tostring(data.type) .. "/" .. table.concat(types, "+")
-		end))
-end
-
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
 	Log("SOFT", Describe("softinteract"))
-	if Is(UnitIsGameObject("softinteract")) then
-		Signals("softinteract")
-		ModelProbe("softinteract")
-	end
 	toolkit:Time(ns.module, "soft target read", started)
 end
 
@@ -156,26 +83,6 @@ end
 
 function handlers.NAME_PLATE_UNIT_REMOVED(unit)
 	Log("PLATE-", unit)
-end
-
--- After Interact: loot state, errors and interaction windows, each with the pick, to tell an opening
--- (cast, lock failure) from a chair or a mailbox.
-function handlers.UNIT_LOOT(guid, hasLoot)
-	Log("UNIT_LOOT", Text(guid), "hasLoot=" .. Text(hasLoot), "pick=" .. Text(UnitGUID("softinteract")))
-end
-
-function handlers.UI_ERROR_MESSAGE(errorType, message)
-	Log("ERROR", "type=" .. Text(errorType), Text(message), "pick=" .. Text(UnitGUID("softinteract")))
-end
-
-function handlers.PLAYER_INTERACTION_MANAGER_FRAME_SHOW(kind)
-	Log("WINDOW", "type=" .. Text(kind), "pick=" .. Text(UnitGUID("softinteract")))
-end
-
-function handlers.UNIT_SPELLCAST_START(unit, _, spellID)
-	if unit ~= "player" then return end
-	Log("CAST_START", "spell=" .. Text(spellID), "name=" .. Text(C_Spell.GetSpellName(spellID)),
-		"pick=" .. Text(UnitGUID("softinteract")))
 end
 
 -- Forever names carry a surname that the spell target includes, so the target is matched on its first word.
