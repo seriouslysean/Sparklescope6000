@@ -274,6 +274,29 @@ function ns.Perf(name, started)
 	if device then toolkit:Time(device, name, started) end
 end
 
+-- Test: which Outline value, if any, outlines the Interact Key's pick in the world. It is held only while
+-- a kind of ours is picked, as a temporary value, so Off (or a restart) brings back the player's own.
+local OUTLINE = "Outline"
+local OUTLINE_VALUES = { { value = 0, label = "Off" }, { value = 1, label = "1" }, { value = 2, label = "2" },
+	{ value = 3, label = "3" } }
+local outlined
+function ns.OutlineTest(picked)
+	local value = picked and (ns.db.devOutlineMode or 0) or 0
+	if value == outlined then return end
+	outlined = value
+	if value > 0 then C_CVar.SetTempCVar(OUTLINE, tostring(value)) else C_CVar.RemoveTempCVar(OUTLINE) end
+	Log("OUTLINETEST", "want=" .. value, "Outline=" .. Text(CVar(OUTLINE)), "graphics=" .. Text(CVar("graphicsOutlineMode")),
+		"engine=" .. Text(CVar("OutlineEngineMode")))
+end
+
+function ns.DebugSection()
+	return { heading = "Test Settings", place = "features", rows = {
+		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
+			onChange = function() outlined = nil; ns.Refresh() end,
+			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },
+	} }
+end
+
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	device = ns.module
