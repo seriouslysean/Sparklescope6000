@@ -146,9 +146,23 @@ end
 
 local handlers = {}
 
+-- What could size a sparkle reaching from the plate down to the object: distance, zoom, plate scale.
+local function Reach(unit)
+	local function Try(fn, ...)
+		local ok, a, b, c = pcall(fn, ...)
+		if not ok then return "error" end
+		return table.concat({ Text(a), Text(b), Text(c) }, "/")
+	end
+	local plate = C_NamePlate.GetNamePlateForUnit(unit)
+	return table.concat({ "position=" .. Try(UnitPosition, unit), "distanceSq=" .. Try(UnitDistanceSquared, unit),
+		"zoom=" .. Try(GetCameraZoom), "plateScale=" .. (plate and Try(plate.GetEffectiveScale, plate) or "-"),
+		"plateAlpha=" .. (plate and Try(plate.GetAlpha, plate) or "-"), "atBase=" .. Text(CVar("nameplateOtherAtBase")) }, " ")
+end
+
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
 	Log("SOFT", Describe("softinteract"))
+	if Is(UnitIsGameObject("softinteract")) then Log("REACH", Reach("softinteract")) end
 	NoteObject("softinteract")
 	toolkit:Time(device, "soft target read", started)
 end
