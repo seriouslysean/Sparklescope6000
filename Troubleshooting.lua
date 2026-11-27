@@ -80,10 +80,20 @@ local function ModelProbe(unit)
 		probeScene:SetSize(1, 1)
 		probeScene:SetAlpha(0)
 		probeActor = probeScene:CreateActor()
+		-- Models load after the call returns, so the file is read again once it has.
+		probeActor:SetScript("OnModelLoaded", function(actor)
+			local ok, file = pcall(actor.GetModelFileID, actor)
+			Log("MODEL", "loaded file=" .. Text(ok and file))
+		end)
 	end
+	pcall(probeActor.ClearModel, probeActor)
 	local okSet, problem = pcall(probeActor.SetModelByUnit, probeActor, unit)
 	local okRead, file = pcall(probeActor.GetModelFileID, probeActor)
 	Log("MODEL", "set=" .. Text(okSet), "problem=" .. Text(problem), "file=" .. Text(okRead and file))
+	C_Timer.After(1, function()
+		local okLater, later = pcall(probeActor.GetModelFileID, probeActor)
+		Log("MODEL", "after 1s file=" .. Text(okLater and later))
+	end)
 end
 
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
