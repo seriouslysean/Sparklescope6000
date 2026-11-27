@@ -173,7 +173,9 @@ local LOOK_VALUES = {
 function ns.LookTest()
 	local distance = ns.db.devLook or 0
 	if distance == 0 then return nil end
-	return { effect = GLITTER, distance = distance, key = "glitter" .. distance }
+	-- Lower and softer than the fireflies (owner, 2026-11-27: "it needs to be lower, and still a little less
+	-- intense").
+	return { effect = GLITTER, distance = distance, key = "glitter" .. distance, drop = -44, alpha = 0.6 }
 end
 
 function ns.DebugSection()

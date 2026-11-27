@@ -208,7 +208,8 @@ local function Show(plate, kind)
 	end
 	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
 	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
-	if plate == shownPlate and LOOKS[kind] == shownLook then return end
+	sparkle:SetAlpha(test and test.alpha or 1)
+	if plate == shownPlate and LOOKS[kind] == shownLook and not test then return end
 	shownPlate, shownLook = plate, LOOKS[kind]
 	-- If the game ever refuses the parent (a plate protected in a fight), the sparkle still follows the
 	-- plate by its anchor alone, without the plate's scale.
@@ -216,7 +217,7 @@ local function Show(plate, kind)
 	if not parented then sparkle:SetParent(UIParent) end
 	ns.toolkit:Trace(ns.module, "parented to plate %s, combat %s", tostring(parented), tostring(InCombatLockdown()))
 	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, shownLook and shownLook.drop or DROP)
+	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, test and test.drop or shownLook and shownLook.drop or DROP)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
