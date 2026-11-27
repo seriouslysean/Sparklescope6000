@@ -274,11 +274,30 @@ function ns.Perf(name, started)
 	if device then toolkit:Time(device, name, started) end
 end
 
+-- Test: whether the game's own loot sparkle covers the Interact Key's pick when outlines are off. Both are
+-- temporary values, so unticking (or a restart) brings back the player's own.
+local LOOT_TEST = { outlineModeShowLootEffectWhenDisabled = "1", graphicsOutlineMode = "0" }
+local function LootTest(on)
+	for name, value in pairs(LOOT_TEST) do
+		if on then C_CVar.SetTempCVar(name, value) else C_CVar.RemoveTempCVar(name) end
+	end
+	Log("LOOTTEST", on and "on" or "off")
+	Snapshot("loottest")
+end
+
+function ns.DebugSection()
+	return { heading = "Test Settings", place = "features", rows = {
+		{ kind = "checkbox", key = "devLootSparkles", label = "Game Loot Sparkles", default = false, onChange = LootTest,
+			tooltip = "Turns outlines off and the game's loot sparkles on, until unticked or a restart." },
+	} }
+end
+
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	device = ns.module
 	ns.db.devObjects = ns.db.devObjects or {}
 	toolkit:EnableWorkingBuild()
 	toolkit:StartLog(device, ns.db, handlers)
+	if ns.db.devLootSparkles then LootTest(true) end
 end
 --@end-debug@

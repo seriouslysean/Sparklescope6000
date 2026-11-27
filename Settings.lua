@@ -12,7 +12,7 @@ function ns.InitSettings()
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName, ns.device.class)
 	ns.module = module
-	toolkit:BuildOptions(module, ns.db, {
+	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
 			{ kind = "choice", key = "sourceLevel", label = L["Chest Sources"], default = toolkit.SOURCE_LEVEL.FRIENDS,
 				values = toolkit:SourceChoices({ self = L["Tracks only the chests you see for yourself."], friends = true,
@@ -36,7 +36,10 @@ function ns.InitSettings()
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
 				tooltip = L["Sparkles on your fishing bobber."] },
 		} },
-	})
+	}
+	-- Working builds add their test settings here; a release has none.
+	if ns.DebugSection then sections[#sections + 1] = ns.DebugSection() end
+	toolkit:BuildOptions(module, ns.db, sections)
 	toolkit:RegisterCommands(module, "sparklescope", ns.commands)
 	toolkit:FinishModule(module)
 end
