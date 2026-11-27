@@ -5,8 +5,9 @@ local L = ns.L
 ns.commands = {}
 
 function ns.InitSettings()
-	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes").
-	local INTERACT_NOTE = L["Sparkles show on what the Interact Key picks, so it needs Enable Interact Key on."]
+	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes"). Blizzard's own names for
+	-- the setting and the professions, so they are translated with the game.
+	local INTERACT_NOTE = L["Sparkles show on what the Interact Key picks, so it needs %s on."]:format(ENABLE_INTERACT_TEXT)
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
 	local sections = {
@@ -24,7 +25,7 @@ function ns.InitSettings()
 		} },
 		{ heading = L["Sparkles"], place = "features", rows = {
 			{ kind = "checkbox", key = "nodes", label = L["Herbs and Ore"], default = true, onChange = ns.Refresh,
-				tooltip = L["Shows sparkles on herbs while you know Herbalism, and on ore while you know Mining."],
+				tooltip = L["Shows sparkles on herbs while you know %s, and on ore while you know %s."]:format(HERBALISM, MINING),
 				note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
 				tooltip = L["Shows sparkles on chests and crates of a kind you have opened before."], note = INTERACT_NOTE },
