@@ -1,18 +1,12 @@
 local addonName, ns = ...
 local L = ns.L
 
--- One table drives the chat help and the Commands rows.
-ns.commands = {
-	{ action = "", description = L["Open the options"], run = function()
-		ns.toolkit:OpenOptions(ns.module) -- Settings.OpenToCategory taints the Gamepad UI (docs/standards.md, "Gamepad UI")
-	end },
-}
+-- One table drives the chat help and the Commands rows; the kit adds the "open the options" entry and help.
+ns.commands = {}
 
 function ns.InitSettings()
 	local toolkit = ns.toolkit
-	local module = toolkit:RegisterModule(addonName, ns.device.class)
-	ns.module = module
-	module.short = "sc" -- the working build's version line
+	local module = toolkit:RegisterModule(addonName)
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
 			{ kind = "choice", key = "sourceLevel", label = L["Chest Sources"], default = toolkit.SOURCE_LEVEL.FRIENDS,
@@ -41,6 +35,6 @@ function ns.InitSettings()
 	-- Working builds add their test settings here; a release has none.
 	if ns.DebugSection then sections[#sections + 1] = ns.DebugSection() end
 	toolkit:BuildOptions(module, ns.db, sections)
-	toolkit:RegisterCommands(module, "sparklescope", ns.commands)
+	toolkit:RegisterCommands(module, ns.commands)
 	toolkit:FinishModule(module)
 end

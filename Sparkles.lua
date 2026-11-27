@@ -6,7 +6,6 @@ local _, ns = ...
 
 local BOBBER_ID = 35591 -- the fishing bobber's game object ID, the same for every cast
 local HERBALISM, MINING = 182, 186 -- skill line IDs (SkillLine table)
-local GUID_ID = 6 -- the object ID's field in a GameObject GUID
 local KBM = 2 -- Enum.SoftTargetEnableFlags.Kbm
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 -- The cursors the game shows for each kind, near enough to use and too far ("Unable"); other cursors
@@ -33,19 +32,17 @@ local ZOOM_AT, NODE_AWAY, ZOOM_MIN, ZOOM_MAX = 15, 10, 0.4, 2.5
 local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale
 
 local function ObjectID(unit)
-	local guid = UnitGUID(unit)
-	if issecretvalue(guid) or type(guid) ~= "string" then return nil end
-	local fields = { strsplit("-", guid) }
-	return fields[1] == "GameObject" and tonumber(fields[GUID_ID]) or nil
+	local kind, id = ns.toolkit.GUID(UnitGUID(unit))
+	return kind == "GameObject" and id or nil
 end
 
 local function Cursor(unit)
 	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
 	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
-	if not ok or issecretvalue(hasCursor) or not hasCursor then return nil end
+	if not ok or not ns.toolkit.Readable(hasCursor) or not hasCursor then return nil end
 	local texture = cursorTexture:GetTexture()
-	return not issecretvalue(texture) and texture or nil
+	return ns.toolkit.Readable(texture) and texture or nil
 end
 
 -- GetProfessions leaves an empty slot nil, so every slot is read, not only up to the first gap.
@@ -85,26 +82,23 @@ end
 -- the gamepad interface on (Blizzard_Gamepad_Core.lua, SetupCVarsForInputMode). Set again if another
 -- addon clears it while still wanted; never forced off (docs/standards.md, "Game settings").
 local function UpdatePlates()
-	local want = Wanted() and not InputUtil.IsGamepadUIEnabled()
+	local want = Wanted() and not ns.toolkit.IsGamepadUI()
 	if want and GetCVar(PLATES) ~= "1" then
 		local own = GetCVar(PLATES)
 		C_CVar.SetTempCVar(PLATES, "1")
 		plateHeld = true
-		ns.Trace(("plates on: own value %s"):format(tostring(own)))
-		if not ns.db.platesTold and own == "0" then
-			ns.db.platesTold = true
-			ns.Say(ns.voice.platesOn)
-		end
+		ns.toolkit:Trace(ns.module, "plates on: own value %s", tostring(own))
+		if own == "0" then ns.toolkit:SayOnce(ns.module, ns.db, "platesTold", ns.voice.platesOn) end
 	elseif not want and plateHeld then
 		plateHeld = false
-		if not InputUtil.IsGamepadUIEnabled() then C_CVar.RemoveTempCVar(PLATES) end
-		ns.Trace("plates released: nothing wanted")
+		if not ns.toolkit.IsGamepadUI() then C_CVar.RemoveTempCVar(PLATES) end
+		ns.toolkit:Trace(ns.module, "plates released: nothing wanted")
 	end
 end
 
 local function ZoomScale()
 	local zoom = GetCameraZoom()
-	if issecretvalue(zoom) or type(zoom) ~= "number" then return 1 end
+	if not ns.toolkit.Readable(zoom) or type(zoom) ~= "number" then return 1 end
 	return math.min(ZOOM_MAX, math.max(ZOOM_MIN, (ZOOM_AT + NODE_AWAY) / (math.max(0, zoom) + NODE_AWAY)))
 end
 
@@ -122,7 +116,7 @@ local function Hide()
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	sparkle:SetParent(nil)
-	ns.Trace(("unparented, combat %s"):format(tostring(InCombatLockdown())))
+	ns.toolkit:Trace(ns.module, "unparented, combat %s", tostring(InCombatLockdown()))
 	if zoomTicker then
 		zoomTicker:Cancel()
 		zoomTicker = nil
@@ -147,7 +141,7 @@ local function Show(plate)
 		actor:SetPitch(math.pi)
 	end
 	sparkle:SetParent(plate)
-	ns.Trace(("parented to plate, combat %s"):format(tostring(InCombatLockdown())))
+	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, DROP)
 	zoomScale = nil
@@ -158,7 +152,7 @@ end
 
 -- The Interact Key must reach objects at all; with its keyboard part off there is nothing to read.
 local function InteractOn()
-	if InputUtil.IsGamepadUIEnabled() then return true end
+	if ns.toolkit.IsGamepadUI() then return true end
 	return bit.band(tonumber(GetCVar("SoftTargetInteract")) or 0, KBM) ~= 0
 end
 
@@ -171,10 +165,10 @@ local function Update()
 	if plate and plate:IsForbidden() then plate = nil end
 	if kind and plate then
 		Show(plate)
-		ns.Trace(("sparkle %s (%s)"):format(kind, why))
+		ns.toolkit:Trace(ns.module, "sparkle %s (%s)", kind, why)
 	else
 		Hide()
-		ns.Trace(("no sparkle: %s"):format(kind and "no plate yet" or tostring(why)))
+		ns.toolkit:Trace(ns.module, "no sparkle: %s", kind and "no plate yet" or tostring(why))
 	end
 	if ns.OutlineTest then ns.OutlineTest(Kind(unit, true) ~= nil) end -- working build only
 	if ns.Perf then ns.Perf("sparkle update", started) end
@@ -185,12 +179,12 @@ end
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local source = GetLootSourceInfo(1)
-	if issecretvalue(source) or source ~= UnitGUID("softinteract") then return end
+	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then return end
 	local id = ObjectID("softinteract")
 	if not id or id == BOBBER_ID or ns.db.found.chests[id] then return end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
 	ns.FoundChest(id)
-	ns.Trace(("chest learned: %d"):format(id))
+	ns.toolkit:Trace(ns.module, "chest learned: %d", id)
 	Update()
 end
 
@@ -225,5 +219,5 @@ local events = {
 
 function ns.StartSparkles()
 	ns.toolkit:EventFrame(ns.module, events)
-	if not InteractOn() then ns.Trace("Interact Key keyboard part is off: nothing to sparkle on keyboard") end
+	if not InteractOn() then ns.toolkit:Trace(ns.module, "Interact Key keyboard part is off: nothing to sparkle on keyboard") end
 end

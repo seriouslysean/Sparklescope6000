@@ -11,7 +11,7 @@ local function Receiving()
 	return (ns.db.sourceLevel or LEVEL.FRIENDS) >= LEVEL.FRIENDS
 end
 
-ns.share = ns.toolkit:NewShare(ns.device, {
+ns.share = ns.toolkit:NewShare(ns.module, {
 	prefix = "Sparkle", -- the addon's name fills the 16 characters a prefix may have
 	protocol = 1,
 	kinds = KINDS,

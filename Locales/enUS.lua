@@ -3,7 +3,6 @@
 local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
-L["Open the options"] = true
 L["Sparkles"] = true
 L["Chest Sources"] = true
 L["Tracks only the chests you see for yourself."] = true

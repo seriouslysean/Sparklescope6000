@@ -3,7 +3,6 @@
 local _, ns = ...
 
 --@debug@
-local GUID_KIND, GUID_ID = 1, 6 -- fields of a unit GUID
 local OBJECT_LIMIT = 3000 -- objects kept in the capture
 local WATCHED = {
 	"SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetInteractOnlyInRange",
@@ -16,22 +15,17 @@ local watched = {}
 for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
 
 local toolkit = ns.toolkit
-local device
+local Text = toolkit.Describe
 
 -- A value the client hides cannot be tested, so it counts as false.
 local function Is(value)
-	return not issecretvalue(value) and value and true or false
-end
-
-local function Text(value)
-	if issecretvalue(value) then return "<secret>" end
-	return tostring(value)
+	return toolkit.Readable(value) and value and true or false
 end
 
 local function Log(...)
 	local parts = {}
 	for index = 1, select("#", ...) do parts[index] = Text((select(index, ...))) end
-	toolkit:Log(device, table.concat(parts, " "))
+	toolkit:Log(ns.module, table.concat(parts, " "))
 end
 
 local function CVar(name)
@@ -46,10 +40,8 @@ local function Snapshot(label)
 end
 
 local function GUIDFields(guid)
-	if issecretvalue(guid) then return "<secret>", "?" end
-	if type(guid) ~= "string" then return "?", "?" end
-	local fields = { strsplit("-", guid) }
-	return fields[GUID_KIND], fields[GUID_ID] or "?"
+	local kind, id = toolkit.GUID(guid)
+	return kind or "?", id and tostring(id) or "?"
 end
 
 local cursorTexture
@@ -164,7 +156,7 @@ function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	Log("SOFT", Describe("softinteract"))
 	if Is(UnitIsGameObject("softinteract")) then Log("REACH", Reach("softinteract")) end
 	NoteObject("softinteract")
-	toolkit:Time(device, "soft target read", started)
+	toolkit:Time(ns.module, "soft target read", started)
 end
 
 -- The game's own treasure markers, if Forever has any.
@@ -205,7 +197,7 @@ end
 function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 	if unit ~= "player" then return end
 	local toSelf = "?"
-	if not issecretvalue(target) and type(target) == "string" then
+	if toolkit.Readable(target) and type(target) == "string" then
 		local me = UnitName("player")
 		toSelf = tostring(target == me or target:sub(1, #me + 1) == me .. " ")
 	end
@@ -271,7 +263,7 @@ end
 
 -- Timing for the module's per-event work; nil in a release.
 function ns.Perf(name, started)
-	if device then toolkit:Time(device, name, started) end
+	toolkit:Time(ns.module, name, started)
 end
 
 -- Test: which Outline value, if any, outlines the Interact Key's pick in the world. It is held only while
@@ -306,7 +298,7 @@ local lastReach
 function ns.SampleReach(plate)
 	if not plate or plate == UIParent then return end
 	local scale, alpha = plate:GetEffectiveScale(), plate:GetAlpha()
-	if issecretvalue(scale) or issecretvalue(alpha) then return end
+	if not toolkit.Readable(scale) or not toolkit.Readable(alpha) then return end
 	local sample = ("%.3f %.3f"):format(scale, alpha)
 	if sample == lastReach then return end
 	lastReach = sample
@@ -328,9 +320,7 @@ end
 
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
-	device = ns.module
 	ns.db.devObjects = ns.db.devObjects or {}
-	toolkit:EnableWorkingBuild()
-	toolkit:StartLog(device, ns.db, handlers)
+	toolkit:StartLog(ns.module, ns.db, handlers)
 end
 --@end-debug@
