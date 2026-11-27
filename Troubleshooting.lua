@@ -160,8 +160,27 @@ function ns.OutlineTest(picked)
 		"engine=" .. Text(CVar("OutlineEngineMode")))
 end
 
+-- Test: the game's loot glitter on quest objects (particles/lootfx.m2) as the game draws it, to compare
+-- with the fireflies: one copy, its own speed and particle size, the camera at each distance.
+local GLITTER = 165434
+local LOOK_VALUES = {
+	{ value = 0, label = "Fireflies" },
+	{ value = 12, label = "Glitter, near" },
+	{ value = 18, label = "Glitter, middle" },
+	{ value = 24, label = "Glitter, far" },
+	{ value = 36, label = "Glitter, farthest" },
+}
+function ns.LookTest()
+	local distance = ns.db.devLook or 0
+	if distance == 0 then return nil end
+	return { effect = GLITTER, distance = distance, key = "glitter" .. distance }
+end
+
 function ns.DebugSection()
 	return { heading = "Test Settings", place = "features", rows = {
+		{ kind = "choice", key = "devLook", label = "Look Test", default = 0, values = LOOK_VALUES,
+			onChange = function() ns.Refresh() end,
+			tooltip = "Swaps the fireflies for the game's own loot glitter, drawn as the game draws it." },
 		{ kind = "choice", key = "devOutlineMode", label = "Outline Mode Test", default = 0, values = OUTLINE_VALUES,
 			onChange = function() outlined = nil; ns.Refresh() end,
 			tooltip = "Sets the game's Outline Mode only while a herb, ore vein or chest is picked." },
