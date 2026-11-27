@@ -29,4 +29,4 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 | [docs/design.md](docs/design.md) | What sparkles, how each kind is recognized, the game settings it touches, known limits |
 | [docs/data.md](docs/data.md) | The saved data |
 | [docs/development.md](docs/development.md) | Setup, checks, the Deck copy, the working build |
-| [docs/decisions.md](docs/decisions.md) | Its own choices by kind: decision, why, rejected, what would reopen it |
+| [Toolkit decisions](https://github.com/seriouslysean/JigBoltgripToolkit/blob/main/docs/decisions.md) | Every decision, this module's under "(Sparklescope 6000)" sections: decision, why, rejected, what would reopen it |
