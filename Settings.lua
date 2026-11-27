@@ -14,7 +14,7 @@ function ns.InitSettings()
 		{ heading = L["Chest Sources"], place = "sources", rows = {
 			{ kind = "choice", key = "sourceLevel", label = L["Learn Chests From"], default = toolkit.SOURCE_LEVEL.FRIENDS,
 				values = toolkit:SourceChoices({ self = L["Tracks only the chests you open yourself."], friends = true,
-					openings = false }),
+					public = L["Also tracks every chest known to be in the world."], openings = false }),
 				onChange = function()
 					ns.share:Update()
 					ns.Refresh()

@@ -17,6 +17,7 @@ Libs\JigBoltgripToolkit\JigBoltgripToolkit.lua
 Locales\enUS.lua
 Core.lua
 Voice.lua
+Data\Chests.lua
 Finds.lua
 Sparkles.lua
 Settings.lua
