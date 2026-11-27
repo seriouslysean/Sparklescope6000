@@ -97,7 +97,8 @@ end
 local cursorTexture
 local function Cursor(unit)
 	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
-	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, true)
+	-- The type cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
+	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
 	return ok and Is(hasCursor) and Text(cursorTexture:GetTexture()) or "-"
 end
 
