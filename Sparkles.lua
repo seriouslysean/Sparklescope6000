@@ -21,10 +21,11 @@ local CURSOR_KIND = {
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2 (wago.tools file list)
 -- The window is wider than the swarm drifts, so no firefly is cut off at its edge.
 local WIDTH, HEIGHT = 200, 200
-local DROP = -16 -- the effect's middle below the plate's bottom, toward the object
--- A fixed field of view draws everything in proportion to the window, so the camera moves back with the
--- window's size: 8 here draws each firefly about three quarters of their size in a 96 px window at 3.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 8
+local DROP = -28 -- the effect's middle below the plate's bottom, toward the object
+-- A fixed field of view draws everything in proportion to the window: the camera far back draws the swarm
+-- tight, and the particle scale brings each firefly back to a size that reads.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 12
+local PARTICLE_SCALE = 1.6
 -- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
 -- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
 -- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
@@ -137,6 +138,7 @@ local function Show(plate)
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
 		actor:SetModelByFileID(EFFECT)
+		actor:SetParticleOverrideScale(PARTICLE_SCALE)
 	end
 	sparkle:SetParent(plate)
 	ns.toolkit:Trace(ns.module, "parented to plate, combat %s", tostring(InCombatLockdown()))
