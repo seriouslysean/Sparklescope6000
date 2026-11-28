@@ -31,7 +31,14 @@ An object's size is in the game's own data, one step removed: Forever's `GameObj
 
 ## Zoom
 
-The sparkle keeps the picked object's on-screen size as the camera zooms. Measured on the Mac, 2026-11-27, keyboard, Earthroot (object 1619) in Elwynn Forest: the herb's width in screen captures, each matched by time to the working build's logged zoom, was 40, 58, 90 and 147 pixels (in a 0.64 scale crop) at zooms 15, 10, 5 and 2. One over the width rises in a straight line with the zoom, crossing zero at about 3 yards before zoom 0, so the size goes as 1 / (zoom + 3). The size is anchored to the look approved on the Deck (scale 1.6 at zoom 5.55, the zoom every Deck session logged), so it is 1.6 x 8.55 / (zoom + 3), with no cap: at zoom 0 it is 4.6, as large as the herb itself grows. One fit, one herb, one character height; another distance to the object changes the 3 yards.
+The sparkle grows and shrinks with the camera zoom the way an object does. Measured on the Mac, 2026-11-27, keyboard, from screen captures each matched by time to the working build's logged zoom (object widths in pixels, in a 0.64 scale crop):
+
+| Object, distance | Zoom 15 | 10 | 5 | 2 or 1 | Fit |
+|---|---|---|---|---|---|
+| Earthroot (1619), standing close | 40 | 58 | 90 | 147 (zoom 2) | 1 / (zoom + 3) |
+| Copper Vein (1731), at the edge of the pick | 59 | 70 | 88 | 112 (zoom 1) | 1 / (zoom + 15) |
+
+One over the width rises in a straight line with the zoom in both runs, and the yards added are the object's distance ahead of the camera's pivot. That distance cannot be read, so the sparkle uses 6 yards, the value whose error is the same factor (about 1.7 from zoom 0 to 15) at both ends. Its size is anchored to the look approved on the Deck (scale 1.6 at zoom 5.55, the zoom every Deck session logged): 1.6 x 11.55 / (zoom + 6), no cap. Two objects and two characters; a different height of character moves the numbers a little.
 
 The zoom has no event. The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`, which are hooked, and the size is followed every frame until the camera has held still 0.3 seconds. Any other zoom change (a gamepad zoom that does not go through those calls) is picked up the next time a sparkle shows; not yet measured on the Deck.
 

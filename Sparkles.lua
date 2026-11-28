@@ -39,10 +39,10 @@ local SWARMS = 2
 local BASE_SPEED = 0.67
 local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.4
 local STAND = 0 -- the effect's own animation (AnimationDataEnum)
--- The sparkle keeps the object's on-screen size, which goes as 1 / (zoom + OBJECT_AHEAD): fitted to a herb's
--- width in screen captures at zooms 15 to 2 (docs/design.md, "Zoom"). The size at REFERENCE_ZOOM is the
--- look approved on the Deck.
-local OBJECT_AHEAD = 3
+-- An object's on-screen size goes as 1 / (zoom + its distance ahead), measured at 3 yards (close) and 15
+-- (the pick's far edge); the distance cannot be read, so OBJECT_AHEAD is the value that is off by the same
+-- factor at both ends (docs/design.md, "Zoom"). The size at REFERENCE_ZOOM is the look approved on the Deck.
+local OBJECT_AHEAD = 6
 local REFERENCE_ZOOM, REFERENCE_SCALE = 5.55, 1.6
 -- The zoom has no event; the mouse wheel calls CameraZoomIn and CameraZoomOut, and the camera eases to
 -- the new zoom over several frames, so the size is followed every frame until it holds still this long.
