@@ -7,7 +7,7 @@ local L = ns.L
 -- The noise has no end mark; each beat of the report ends in "!".
 ns.voice = {
 	-- The first time object plates are turned on for a player whose own setting is off, said once.
-	platesOn = { noise = L["hums brightly"], report = L["Lens array online! Marking objects in reach!"] },
+	platesOn = { noise = L["hums brightly"], report = L["Lens array online! Marking objects in reach, monitoring glitter resonance!"] },
 	-- The first sparkle ever shown, said once per install, as the device starting up.
 	firstSparkle = { noise = L["whirs to life"], report = L["Calibration complete! Sparkle emitters online!"] },
 	-- On keyboard with the Interact Key off nothing is picked, so nothing sparkles; said once, since the
