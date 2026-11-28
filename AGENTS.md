@@ -12,6 +12,10 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 - Mouse and keyboard and gamepad are both first-class: nothing releases until both are checked in game.
 - Comments say why, never history; measurements go in `docs/`, decisions in the toolkit's [docs/decisions](https://github.com/seriouslysean/JigBoltgripToolkit/tree/main/docs/decisions).
 
+## Rules
+
+- Write docs and comments imperatively in one voice: no third person, no attributions or quotes of who decided (toolkit decision 0081).
+
 ## Layout
 
 | File | What it does |
@@ -29,4 +33,4 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 | [docs/design.md](docs/design.md) | What sparkles, how each kind is recognized, the game settings it touches, known limits |
 | [docs/data.md](docs/data.md) | The saved data |
 | [docs/development.md](docs/development.md) | Setup, checks, the Deck copy, the working build |
-| [Toolkit decisions](https://github.com/seriouslysean/JigBoltgripToolkit/blob/main/docs/decisions/README.md) | Every decision, one file each, indexed by kind: date, reasons, the owner's words, rejected, versions, tests, what would reopen it |
+| [Toolkit decisions](https://github.com/seriouslysean/JigBoltgripToolkit/blob/main/docs/decisions/README.md) | Every decision, one file each, indexed by kind: date, reasons, rejected, versions, tests, what would reopen it |
