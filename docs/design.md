@@ -35,9 +35,9 @@ The scene's camera sits behind and above the swarm and looks at it, placed the w
 
 | Number | Value | Reason |
 |---|---|---|
-| Distance times tan(view / 2) | 9 x tan(0.39) = 3.70 | The framing: how large the swarm is in its window. It comes from our own Deck fixes: a wider window (200) so no firefly is cut off, with the camera moved back in step so each firefly is smaller (`81ee995`, `a9f704d`), then back again for a tighter swarm, with the particle scale keeping each firefly readable (`ec27147`). Any distance and view with this product frame the swarm the same |
-| View | 0.78 | Set with distance 9 to keep that framing (`02f46e5`). No measurement stands behind the value itself |
-| Pitch | 0.3 | The angle down onto the node. Set by us (`02f46e5`), with no measurement behind it; tune it by eye in the Mac mouse-wheel session |
+| Distance times tan(view / 2) | 9 x tan(0.39) = 3.70 | The framing: how large the swarm is in its window. It comes from our own Deck fixes: a wider window (200) so no firefly is cut off, with the camera moved back in step so each firefly is smaller (`3b113b0`, `a810f32`), then back again for a tighter swarm, with the particle scale keeping each firefly readable (`01a42a6`). Any distance and view with this product frame the swarm the same |
+| View | 0.78 | Set with distance 9 to keep that framing (`6a86061`). No measurement stands behind the value itself |
+| Pitch | 0.3 | The angle down onto the node. Set by us (`6a86061`), with no measurement behind it; tune it by eye in the Mac mouse-wheel session |
 
 ## Zoom
 
