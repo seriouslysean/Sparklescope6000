@@ -30,7 +30,7 @@ local LOOKS = { bobber = { drop = 0, scale = 0.45 } }
 -- A fixed field of view draws everything in proportion to the window: the camera far back draws the swarm
 -- tight, and the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 12
-local PARTICLE_SCALE = 1.6
+local PARTICLE_SCALE = 1.85
 -- The effect has a fixed number of fireflies, so more come from more copies, each turned so the swarms
 -- drift apart rather than overlap.
 local SWARMS = 2
