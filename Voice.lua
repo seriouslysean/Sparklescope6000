@@ -13,7 +13,7 @@ ns.voice = {
 	-- On keyboard with the Interact Key off nothing is picked, so nothing sparkles; said once, since the
 	-- setting stays the player's own (toolkit decision 0072).
 	interactOff = { noise = L["sputters"],
-		report = L["Lens array dark! Turn on %s to aim it!"]:format(ENABLE_INTERACT_TEXT) },
+		report = L["No target lock! Requires \"%s\"!"]:format(ENABLE_INTERACT_TEXT) },
 	-- A chest opened that was on no list yet: learned, and sparkled from now on. Behind Show Chat Alerts.
 	chestLearned = { noise = L["chirps"], report = L["Unknown container logged! Added to the lens array!"] },
 }
