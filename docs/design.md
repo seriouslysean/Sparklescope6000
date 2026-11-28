@@ -29,6 +29,16 @@ An addon cannot attach an effect to a world object or read where its base is on 
 
 An object's size is in the game's own data, one step removed: Forever's `GameObjectDisplayInfo` table (build 1.60.1.71139) gives each display's bounding box (`GeoBox`, yards), but the step from an object ID to its display ID is in the server's object template, which the client lacks; the open-source emulator database (cmangos classic-db, `gameobject_template.displayId`) has it. Measured: Fishing Bobber 0.6 x 0.8, 0.8 high; Peacebloom 2.4 x 2.3, 3.0 high; Mageroyal 5.3 x 4.9, 4.5 high; Copper Vein 3.5 x 4.6, 6.6 high; Solid Chest 1.3 x 1.7, 1.3 high. The screen size still cannot be known, since the distance cannot, but the proportions can. Today only the bobber has its own look (no drop, 0.45 of the size), set from these proportions; a shipped object-to-height table would be public data, opt-in only (kit standards, rule 11), and needs its own decision first.
 
+## Camera
+
+The scene's camera sits behind and above the swarm and looks at it, placed the way Blizzard's own orbit camera is: the position is the target minus the forward vector times the distance, and the orientation is set by yaw, pitch and roll (`Blizzard_SharedXML/Shared/ModelSceneCameras/OrbitCameraMixin.lua:564,574-577`). Three numbers, each with its own reason (`Sparkles.lua`):
+
+| Number | Value | Reason |
+|---|---|---|
+| Distance times tan(view / 2) | 9 x tan(0.39) = 3.70 | The framing: how large the swarm is in its window. It comes from our own Deck fixes: a wider window (200) so no firefly is cut off, with the camera moved back in step so each firefly is smaller (`81ee995`, `a9f704d`), then back again for a tighter swarm, with the particle scale keeping each firefly readable (`ec27147`). Any distance and view with this product frame the swarm the same |
+| View | 0.78 | Set with distance 9 to keep that framing (`02f46e5`). No measurement stands behind the value itself |
+| Pitch | 0.3 | The angle down onto the node. Set by us (`02f46e5`), with no measurement behind it; tune it by eye in the Mac mouse-wheel session |
+
 ## Zoom
 
 The sparkle grows and shrinks with the camera zoom the way an object does. Measured on the Mac, 2026-11-27, keyboard, from screen captures each matched by time to the working build's logged zoom (object widths in pixels, in a 0.64 scale crop):

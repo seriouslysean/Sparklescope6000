@@ -31,6 +31,7 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 
 | Doc | Holds |
 |---|---|
+| [docs/using.md](docs/using.md) | What a player does with it: the three kinds, sharing, commands |
 | [docs/design.md](docs/design.md) | What sparkles, how each kind is recognized, the game settings it touches, known limits |
 | [docs/data.md](docs/data.md) | The saved data |
 | [docs/development.md](docs/development.md) | Setup, checks, the Deck copy, the working build |

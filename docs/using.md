@@ -1,0 +1,19 @@
+# Using Sparklescope 6000
+
+Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked. Quest items and corpses keep the game's own sparkle.
+
+- **Herbs and Ore**: herbs sparkle while you know Herbalism, ore while you know Mining.
+- **Chests**: chests and crates. A chest of a kind not yet known sparkles after it has been opened once.
+- **Fishing Bobber**: your own bobber.
+
+With keyboard and mouse, sparkles need Enable Interact Key on. With a controller there is nothing to set.
+
+## Sharing
+
+**Learn Chests From** chooses which learned chests count: Self Found is only the chests you open yourself; Friends (the default) adds what your party, guild and friends open. **Share My Finds** (on by default) sends the chests you open to party, guild and friends who use Sparklescope 6000.
+
+A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. With Share My Finds off it is not sent.
+
+## Commands
+
+`/sparklescope` (or `/boltgrip sparklescope`) opens the options. `/sparklescope help` lists every command.
