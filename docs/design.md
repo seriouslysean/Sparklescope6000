@@ -4,7 +4,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 
 ## How each kind is recognized
 
-The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within its interact range: 20 yards in gamepad mode (`Blizzard_Gamepad/Core.lua`), the player's own `SoftTargetInteractRange` otherwise, and other addons report the pick dropping past about 15 yards (not measured here). Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
+The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`), within its interact range: 20 yards in gamepad mode (`Blizzard_Gamepad/Core.lua`), the player's own `SoftTargetInteractRange` otherwise; where inside that range the pick drops is not measured here. Its kind comes from the cursor the game would show for it (`SetUnitCursorTexture`, asked for the kind's cursor rather than the gamepad button with `preferGamepadIcon` false), measured in game on 2026-11-25 and 2026-11-26:
 
 | Kind | Recognized by | Also needs |
 |---|---|---|
