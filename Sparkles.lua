@@ -226,8 +226,10 @@ local function Update()
 	local kind, why = Kind(unit)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(unit)
 	if kind and plate then
-		if plate ~= shownPlate then ns.toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", ObjectID(unit)) end
+		local new = plate ~= shownPlate
+		if new then ns.toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", ObjectID(unit)) end
 		Show(plate, kind)
+		if new then ns.toolkit:SayOnce(ns.module, ns.db, "firstSparkleTold", ns.voice.firstSparkle) end
 	else
 		if shownPlate then ns.toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
