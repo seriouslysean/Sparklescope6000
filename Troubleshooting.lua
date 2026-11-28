@@ -1,3 +1,5 @@
+-- GPL-3.0 with additional terms under section 7: README.md, "License".
+
 -- Development captures (docs/development.md): what the client does around the Interact Key's target, in
 -- the toolkit's working-build log and a capture of every object met. Stripped from releases.
 local _, ns = ...

@@ -1,3 +1,5 @@
+-- GPL-3.0 with additional terms under section 7: README.md, "License".
+
 local _, ns = ...
 
 -- One sparkle on the object the Interact Key has picked, when its kind is switched on (docs/design.md).
