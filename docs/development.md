@@ -5,7 +5,10 @@
 ```sh
 git config core.hooksPath .githooks
 ln -s "$PWD" "/Applications/World of Warcraft/_forever_/Interface/AddOns/Sparklescope6000"
+git config core.fileMode false
 ```
+
+The last line is for a symlinked clone only: the launcher changes file modes through the link.
 
 ## Checks
 
