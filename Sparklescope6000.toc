@@ -5,6 +5,7 @@
 ## Author: Jig Boltgrip
 ## Version: @project-version@
 ## X-License: GPL-3.0
+## X-Website: https://github.com/seriouslysean/Sparklescope6000
 ## SavedVariables: Sparklescope6000DB
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 
