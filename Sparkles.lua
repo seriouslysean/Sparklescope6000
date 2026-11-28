@@ -178,7 +178,9 @@ local function Hide()
 	follower:Hide()
 end
 
-local function Show(plate, kind)
+-- Loading the effect stalls the frame it runs in (5.9 ms on the Deck, more from a cold disk), so it runs at
+-- world entry, behind the loading screen, not at the first sparkle.
+local function Build()
 	if not sparkle then
 		-- Made with no parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made
 		-- inside an open window would taint it; SetParent is not hooked.
@@ -209,6 +211,10 @@ local function Show(plate, kind)
 		ns.toolkit:Trace(ns.module, "effect set", "id", effect)
 		if ns.Perf then ns.Perf("effect load", started) end
 	end
+end
+
+local function Show(plate, kind)
+	Build()
 	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
 	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
 	if plate == shownPlate and LOOKS[kind] == shownLook then return end
@@ -316,7 +322,10 @@ local events = {
 		name = type(name) == "string" and name:lower()
 		if name == PLATES_LOWER then UpdatePlates() elseif name == INTERACT_LOWER then ns.Refresh() end
 	end,
-	PLAYER_ENTERING_WORLD = ns.Refresh,
+	PLAYER_ENTERING_WORLD = function()
+		Build()
+		ns.Refresh()
+	end,
 	-- After the game's own handler, which sets or removes its gamepad temporaries first.
 	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(ns.Refresh) end,
 }
