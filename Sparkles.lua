@@ -268,8 +268,10 @@ local function Learn(_, isFromItem)
 		return ns.toolkit:Trace(ns.module, "chest skipped", "id", id, "loot_source", ns.toolkit.Describe(source))
 	end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
+	local new = not ns.KnownChest(id)
 	ns.FoundChest(id)
-	ns.toolkit:Trace(ns.module, "chest learned", "id", id)
+	ns.toolkit:Trace(ns.module, "chest learned", "id", id, "new", new)
+	if new and ns.db.announceChests ~= false then ns.toolkit:Say(ns.module, ns.voice.chestLearned) end
 	Update()
 end
 

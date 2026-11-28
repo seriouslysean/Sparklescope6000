@@ -22,6 +22,8 @@ function ns.InitSettings()
 			{ kind = "checkbox", key = "shareFinds", label = L["Share My Finds"], default = true,
 				tooltip = L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."],
 				onChange = function() ns.share:Update() end },
+			{ kind = "checkbox", key = "announceChests", label = L["Show Chat Alerts"], default = true,
+				tooltip = L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] },
 		} },
 		{ heading = L["Sparkles"], place = "features", rows = {
 			{ kind = "checkbox", key = "nodes", label = L["Herbs and Ore"], default = true, onChange = ns.Refresh,

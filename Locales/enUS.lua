@@ -18,3 +18,7 @@ L["Shows sparkles on your fishing bobber."] = true
 L["With keyboard and mouse, sparkles need %s on."] = true
 L["hums brightly"] = true
 L["Lens array online! Marking objects in reach!"] = true
+L["chirps"] = true
+L["Unknown container logged! Added to the lens array!"] = true
+L["Show Chat Alerts"] = true
+L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] = true
