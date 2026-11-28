@@ -128,7 +128,7 @@ local function UpdatePlates()
 		C_CVar.SetTempCVar(PLATES, "1")
 		plateHeld = true
 		ns.toolkit:Trace(ns.module, "plates on", "own", own)
-		if own == "0" then ns.toolkit:SayOnce(ns.module, ns.db, "platesTold", ns.voice.platesOn) end
+		if own == "0" then ns.toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn) end
 	elseif not want and plateHeld then
 		plateHeld = false
 		if not ns.toolkit.IsGamepadUI() then C_CVar.RemoveTempCVar(PLATES) end
@@ -240,7 +240,7 @@ local function Update()
 		local new = plate ~= shownPlate
 		if new then ns.toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", ObjectID(unit)) end
 		Show(plate, kind)
-		if new then ns.toolkit:SayOnce(ns.module, ns.db, "firstSparkleTold", ns.voice.firstSparkle) end
+		if new then ns.toolkit:SayOnce(ns.module, ns.account, "firstSparkleTold", ns.voice.firstSparkle) end
 	else
 		if shownPlate then ns.toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
@@ -268,7 +268,7 @@ local function Learn(_, isFromItem)
 	if not id or id == BOBBER_ID then return end
 	-- A quest object learned before the quest-loot check is forgotten when it is opened again; a chest already
 	-- learned has nothing more to learn.
-	local found, questLoot = ns.db.found.chests[id], QuestLootOnly()
+	local found, questLoot = ns.account.found.chests[id], QuestLootOnly()
 	if (found ~= nil) ~= questLoot then return end
 	local source = GetLootSourceInfo(1)
 	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then
@@ -325,7 +325,7 @@ local events = {
 	PLAYER_ENTERING_WORLD = function()
 		Build()
 		ns.Refresh()
-		if not InteractOn() then ns.toolkit:SayOnce(ns.module, ns.db, "interactOffTold", ns.voice.interactOff) end
+		if not InteractOn() then ns.toolkit:SayOnce(ns.module, ns.account, "interactOffTold", ns.voice.interactOff) end
 	end,
 	-- After the game's own handler, which sets or removes its gamepad temporaries first.
 	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(ns.Refresh) end,

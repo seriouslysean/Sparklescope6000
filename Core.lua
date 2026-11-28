@@ -12,7 +12,9 @@ ns.module.short = "sc" -- the working build's version line
 
 -- Saved data: chests by game object ID, found and shared kept apart (docs/data.md). Each migration takes
 -- the saved data one schema step forward.
-local SCHEMA = 3
+local SCHEMA = 4
+-- The options page's settings; everything else in the saved data is the account's (docs/data.md).
+local OPTIONS = { "nodes", "chests", "bobber", "announceChests", "sourceLevel", "shareFinds" }
 local MIGRATIONS = {
 	-- Found chests become entries the share can number.
 	[2] = function(db)
@@ -25,12 +27,27 @@ local MIGRATIONS = {
 		if db.herbs == false and db.ore == false then db.nodes = false end
 		db.herbs, db.ore = nil, nil
 	end,
+	-- Options move to each character (toolkit decision 0090); the account's options become the start for every
+	-- character's first load.
+	[4] = function(db)
+		db.newCharacter = db.newCharacter or {}
+		for _, key in ipairs(OPTIONS) do
+			db.newCharacter[key], db[key] = db[key], nil
+		end
+	end,
 }
 local DEFAULTS = { found = { chests = {} }, shared = { chests = {} } }
 
 -- Saved data is read here only, once the game has loaded it: the kit runs the migrations and fills the defaults.
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
-	ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = SCHEMA, migrations = MIGRATIONS, defaults = DEFAULTS })
+	local firstLoad = _G[addonName .. "CharDB"] == nil
+	-- ns.account holds the chests, the share, the once-only lines and the working log; ns.db is this character's
+	-- options.
+	ns.account, ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = SCHEMA, migrations = MIGRATIONS,
+		defaults = DEFAULTS, character = addonName .. "CharDB", characterDefaults = {} })
+	if firstLoad then
+		for key, value in pairs(ns.account.newCharacter or {}) do ns.db[key] = value end
+	end
 	ns.InitFinds()
 	ns.InitSettings()
 	-- Working builds only: the module's Troubleshooting.lua defines it inside its debug markers (docs/standards.md, "Working build").

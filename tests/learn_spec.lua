@@ -6,6 +6,8 @@
 --    quest objects sparkled.
 -- 2. Loot from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so
 --    chairs sparkled (fixed by reading isFromItem and the loot's own source).
+-- 4. Options were saved for the account, so turning Chests off on one character turned it off on all of them
+--    (toolkit decision 0090).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -23,9 +25,12 @@ local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHa
 
 -- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
 local function Load(state)
-	rawset(_G, ADDON .. "DB", nil) -- a fresh save per case, as for a new player
+	-- A fresh save per case, as for a new player, unless the case brings the account's or the character's.
+	rawset(_G, ADDON .. "DB", state.account)
+	rawset(_G, ADDON .. "CharDB", state.character)
 	local client = dofile("Libs/JigBoltgripToolkit/tests/stubs.lua")
-	client.unset[ADDON .. "DB"], client.unset.ChatThrottleLib = true, true
+	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = state.account == nil, state.character == nil
+	client.unset.ChatThrottleLib = true
 	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
 	GetLootSourceInfo = function() return state.source end
 	GetNumLootItems = function() return #(state.loot or { false }) end
@@ -76,7 +81,7 @@ describe("chest learning", function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source, loot = case.loot })
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
-			assert.are.equal(case.learned, ns.db.found.chests[2852] ~= nil)
+			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
 		end)
 	end
 end)
@@ -94,11 +99,11 @@ describe("chest forgetting", function()
 		return ns
 	end
 	it("keeps a learned chest when quest loot comes from another source", function()
-		assert.is_truthy(Opened(BAG_ITEM_GUID).db.found.chests[2852])
+		assert.is_truthy(Opened(BAG_ITEM_GUID).account.found.chests[2852])
 	end)
 	it("forgets a chest whose own loot is only quest items, and stops sending it", function()
 		local ns = Opened(CHEST_GUID)
-		assert.is_nil(ns.db.found.chests[2852])
+		assert.is_nil(ns.account.found.chests[2852])
 		assert.are.same({}, (ns.share:Since(0, 64)))
 	end)
 end)
@@ -110,5 +115,28 @@ describe("the sparkle", function()
 		assert.are.same({}, client.errors)
 		assert.are.same({}, client.standInLimits)
 		assert.is_true(client.sparkle and client.sparkle.shown)
+	end)
+end)
+
+describe("saved options", function()
+	local function oldAccount()
+		return { schema = 3, chests = false, shareFinds = false, found = { chests = { [2852] = { t = 1 } } },
+			platesTold = true }
+	end
+
+	it("start a new character from the account's options and leave the data on the account", function()
+		local account = oldAccount()
+		local _, ns = Load({ account = account })
+		assert.is_false(ns.db.chests)
+		assert.is_false(ns.db.shareFinds)
+		assert.is_nil(account.chests)
+		assert.is_not_nil(ns.account.found.chests[2852])
+		assert.is_true(ns.account.platesTold)
+	end)
+
+	it("keep a character's own options apart from the account's", function()
+		local _, ns = Load({ account = oldAccount(), character = { schema = 4, chests = true } })
+		assert.is_true(ns.db.chests)
+		assert.is_nil(ns.db.shareFinds)
 	end)
 end)

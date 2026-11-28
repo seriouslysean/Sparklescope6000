@@ -25,8 +25,8 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 	merge = function(rows)
 		local changed = false
 		for _, row in ipairs(rows) do
-			if not ns.db.shared.chests[row.o] then
-				ns.db.shared.chests[row.o] = true
+			if not ns.account.shared.chests[row.o] then
+				ns.account.shared.chests[row.o] = true
 				changed = true
 			end
 		end
@@ -38,27 +38,27 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 })
 
 function ns.InitFinds()
-	ns.share:Load(ns.db, function(add)
-		for id, entry in pairs(ns.db.found.chests) do add(entry, { id = id }) end
+	ns.share:Load(ns.account, function(add)
+		for id, entry in pairs(ns.account.found.chests) do add(entry, { id = id }) end
 	end)
 end
 
 -- A chest learned from its loot: kept as found and offered to peers.
 function ns.FoundChest(id)
 	local entry = { t = GetServerTime() }
-	ns.db.found.chests[id] = entry
+	ns.account.found.chests[id] = entry
 	ns.share:Mark(entry, { id = id })
 end
 
 -- A quest object learned by mistake: dropped, and no longer sent to peers.
 function ns.ForgetChest(id)
-	ns.share:Forget(ns.db.found.chests[id])
-	ns.db.found.chests[id] = nil
+	ns.share:Forget(ns.account.found.chests[id])
+	ns.account.found.chests[id] = nil
 end
 
 -- On the shipped list, found, or, when the player takes others' finds, shared. The list is on for
 -- everyone, an exception to kit standards rule 11 (docs/design.md, "Chests").
 function ns.KnownChest(id)
-	if ns.chestList[id] ~= nil or ns.db.found.chests[id] ~= nil then return true end
-	return Receiving() and ns.db.shared.chests[id] ~= nil or false
+	if ns.chestList[id] ~= nil or ns.account.found.chests[id] ~= nil then return true end
+	return Receiving() and ns.account.shared.chests[id] ~= nil or false
 end

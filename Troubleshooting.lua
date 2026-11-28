@@ -165,8 +165,8 @@ local function ZoomStep()
 end
 
 function ns.StartWorkingLog()
-	ns.db.devObjects, ns.db.devObjectCount = nil, nil
-	toolkit:StartLog(ns.module, ns.db, handlers)
+	ns.account.devObjects, ns.account.devObjectCount = nil, nil
+	toolkit:StartLog(ns.module, ns.account, handlers)
 	hooksecurefunc("CameraZoomIn", ZoomStep)
 	hooksecurefunc("CameraZoomOut", ZoomStep)
 end
