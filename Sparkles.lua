@@ -39,13 +39,16 @@ local SWARMS = 2
 local BASE_SPEED = 0.67
 local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.4
 local STAND = 0 -- the effect's own animation (AnimationDataEnum)
--- The zoom has no event, so it is read while a sparkle shows, a few times a second, and the size changes
--- only when the zoom does. Sizes are for the camera ZOOM_AT yards back from an object NODE_AWAY yards
--- ahead (the game gives no distance to the object), within ZOOM_MIN to ZOOM_MAX.
-local ZOOM_SECONDS = 0.2
-local ZOOM_AT, NODE_AWAY, ZOOM_MIN, ZOOM_MAX = 15, 10, 0.4, 2.5
+-- The sparkle keeps the object's on-screen size, which goes as 1 / (zoom + OBJECT_AHEAD): fitted to a herb's
+-- width in screen captures at zooms 15 to 2 (docs/design.md, "Zoom"). The size at REFERENCE_ZOOM is the
+-- look approved on the Deck.
+local OBJECT_AHEAD = 3
+local REFERENCE_ZOOM, REFERENCE_SCALE = 5.55, 1.6
+-- The zoom has no event; the mouse wheel calls CameraZoomIn and CameraZoomOut, and the camera eases to
+-- the new zoom over several frames, so the size is followed every frame until it holds still this long.
+local SETTLE_SECONDS = 0.3
 
-local sparkle, cursorTexture, plateHeld, zoomTicker, zoomScale, shownEffect, shownPlate, shownLook
+local sparkle, cursorTexture, plateHeld, zoomScale, shownEffect, shownPlate, shownLook
 local actors = {}
 
 local function ObjectID(unit)
@@ -133,16 +136,34 @@ end
 local function ZoomScale()
 	local zoom = GetCameraZoom()
 	if not ns.toolkit.Readable(zoom) or type(zoom) ~= "number" then return 1 end
-	return math.min(ZOOM_MAX, math.max(ZOOM_MIN, (ZOOM_AT + NODE_AWAY) / (math.max(0, zoom) + NODE_AWAY)))
+	return REFERENCE_SCALE * (REFERENCE_ZOOM + OBJECT_AHEAD) / (math.max(0, zoom) + OBJECT_AHEAD)
 end
 
+-- Whether the size changed.
 local function FollowZoom()
 	local scale = ZoomScale() * (shownLook and shownLook.scale or 1)
-	if scale ~= zoomScale then
-		zoomScale = scale
-		sparkle:SetScale(scale)
-	end
+	if scale == zoomScale then return false end
+	zoomScale = scale
+	sparkle:SetScale(scale)
+	return true
 end
+
+local follower = CreateFrame("Frame")
+follower:Hide()
+local stillFor = 0
+follower:SetScript("OnUpdate", function(self, elapsed)
+	if not shownPlate then return self:Hide() end
+	stillFor = FollowZoom() and 0 or stillFor + elapsed
+	if stillFor >= SETTLE_SECONDS then self:Hide() end
+end)
+
+local function ZoomStepped()
+	if not shownPlate then return end
+	stillFor = 0
+	follower:Show()
+end
+hooksecurefunc("CameraZoomIn", ZoomStepped)
+hooksecurefunc("CameraZoomOut", ZoomStepped)
 
 local function Hide()
 	if not shownPlate then return end
@@ -151,18 +172,7 @@ local function Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
 	ns.toolkit:Trace(ns.module, "sparkle unparented", "combat", InCombatLockdown())
-	if zoomTicker then
-		zoomTicker:Cancel()
-		zoomTicker = nil
-	end
-end
-
--- A ticker error ends the ticker rather than repeating every tick.
-local function ZoomTick()
-	if not pcall(FollowZoom) and zoomTicker then
-		zoomTicker:Cancel()
-		zoomTicker = nil
-	end
+	follower:Hide()
 end
 
 local function Show(plate, kind)
@@ -208,7 +218,6 @@ local function Show(plate, kind)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
-	zoomTicker = zoomTicker or C_Timer.NewTicker(ZOOM_SECONDS, ZoomTick)
 end
 
 local function Update()
