@@ -27,9 +27,10 @@ local DROP = -28 -- the effect's middle below the plate's bottom, toward the obj
 -- quarter of a herb's height (GameObjectDisplayInfo boxes, docs/design.md, "Sizes"), so its swarm sits at
 -- the plate and is smaller.
 local LOOKS = { bobber = { drop = 0, scale = 0.45 } }
--- A fixed field of view draws everything in proportion to the window: the camera far back draws the swarm
--- tight, and the particle scale brings each firefly back to a size that reads.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.35, 0.6, 12
+-- The swarm's size in the window goes as 1 / (distance * tan(field of view / 2)), the same for any pair with
+-- that product; the camera this far back draws the swarm tight, and the particle scale brings each firefly
+-- back to a size that reads.
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 9
 local PARTICLE_SCALE = 1.85
 -- The effect has a fixed number of fireflies, so more come from more copies, each turned so the swarms
 -- drift apart rather than overlap.
