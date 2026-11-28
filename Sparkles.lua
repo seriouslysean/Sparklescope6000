@@ -325,6 +325,7 @@ local events = {
 	PLAYER_ENTERING_WORLD = function()
 		Build()
 		ns.Refresh()
+		if not InteractOn() then ns.toolkit:SayOnce(ns.module, ns.db, "interactOffTold", ns.voice.interactOff) end
 	end,
 	-- After the game's own handler, which sets or removes its gamepad temporaries first.
 	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(ns.Refresh) end,

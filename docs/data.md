@@ -12,6 +12,7 @@
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
+| `interactOffTold` | The one-time line that the Interact Key is off on keyboard has been said |
 | `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned |
 | `devLog`, `devLogRun`, `watch`, `devEffect`, `devOutlineMode` | Working build only |
 
