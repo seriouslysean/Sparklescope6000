@@ -200,12 +200,14 @@ local function Show(plate, kind)
 	end
 	local effect = EFFECT
 	if effect ~= shownEffect then
+		local started = ns.Perf and debugprofilestop()
 		shownEffect = effect
 		for _, actor in ipairs(actors) do
 			actor:SetModelByFileID(effect)
 			actor:SetAnimation(STAND, nil, actor.speed, actor.offset)
 		end
 		ns.toolkit:Trace(ns.module, "effect set", "id", effect)
+		if ns.Perf then ns.Perf("effect load", started) end
 	end
 	-- The soft target event fires twice for one change, and other plates come and go: same plate and look,
 	-- no work. The pick's plate can be reused for another kind, so the look is compared too.
