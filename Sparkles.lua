@@ -258,19 +258,18 @@ local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local id = ObjectID("softinteract")
 	if not id or id == BOBBER_ID then return end
-	-- A quest object learned before this check is forgotten when it is opened again.
-	if QuestLootOnly() then
-		if ns.db.found.chests[id] then
-			ns.db.found.chests[id] = nil
-			ns.toolkit:Trace(ns.module, "chest forgotten", "id", id, "reason", "quest_items_only")
-			Update()
-		end
-		return
-	end
-	if ns.db.found.chests[id] then return end
+	-- A quest object learned before the quest-loot check is forgotten when it is opened again; a chest already
+	-- learned has nothing more to learn.
+	local found, questLoot = ns.db.found.chests[id], QuestLootOnly()
+	if (found ~= nil) ~= questLoot then return end
 	local source = GetLootSourceInfo(1)
 	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then
 		return ns.toolkit:Trace(ns.module, "chest skipped", "id", id, "loot_source", ns.toolkit.Describe(source))
+	end
+	if found then
+		ns.ForgetChest(id)
+		ns.toolkit:Trace(ns.module, "chest forgotten", "id", id, "reason", "quest_items_only")
+		return Update()
 	end
 	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
 	local new = not ns.KnownChest(id)

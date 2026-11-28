@@ -50,6 +50,12 @@ function ns.FoundChest(id)
 	ns.share:Mark(entry, { id = id })
 end
 
+-- A quest object learned by mistake: dropped, and no longer sent to peers.
+function ns.ForgetChest(id)
+	ns.share:Forget(ns.db.found.chests[id])
+	ns.db.found.chests[id] = nil
+end
+
 -- On the shipped list, found, or, when the player takes others' finds, shared. The list is on for
 -- everyone, an exception to kit standards rule 11 (docs/design.md, "Chests").
 function ns.KnownChest(id)

@@ -81,6 +81,28 @@ describe("chest learning", function()
 	end
 end)
 
+-- 4. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
+--    forgotten for holding only quest items was still sent to peers until the next login.
+describe("chest forgetting", function()
+	local function Opened(source)
+		local state = { picked = CHEST_GUID, cursor = INTERACT, source = CHEST_GUID }
+		local client, ns = Load(state)
+		client.Fire("LOOT_OPENED", false, false)
+		state.source, state.loot = source, { true }
+		client.Fire("LOOT_OPENED", false, false)
+		assert.are.same({}, client.errors)
+		return ns
+	end
+	it("keeps a learned chest when quest loot comes from another source", function()
+		assert.is_truthy(Opened(BAG_ITEM_GUID).db.found.chests[2852])
+	end)
+	it("forgets a chest whose own loot is only quest items, and stops sending it", function()
+		local ns = Opened(CHEST_GUID)
+		assert.is_nil(ns.db.found.chests[2852])
+		assert.are.same({}, (ns.share:Since(0, 64)))
+	end)
+end)
+
 describe("the sparkle", function()
 	it("shows on a picked herb for a herbalist", function()
 		local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
