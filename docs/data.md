@@ -4,7 +4,7 @@
 
 | Key | Holds |
 |---|---|
-| `schema` | Saved data layout number (4); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character |
+| `schema` | Saved data layout number (5); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
 | `found.chests[objectID]` | Chests this account opened: `{ t = server time, rev = revision }`; never shipped |
 | `shared.chests[objectID]` | Chests party, guild and friends opened (`true`); kept apart from found and never sent on |
@@ -20,7 +20,7 @@
 | Key | Holds |
 |---|---|
 | `schema` | The same layout number, kept per character |
-| `sourceLevel`, `shareFinds` | Which learned chests count (Self Found, Friends) and whether this player's are sent |
+| `shareFinds` | Whether this player's learned chests are sent; friends' are always taken in |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned |
 | `character` | Tester build: this character's number on the account |
@@ -33,7 +33,7 @@ Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most
 
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
-| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Switching "Track Chests From" to Self Found hides every shared chest today |
+| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests off |
 
 ## Chest list
 

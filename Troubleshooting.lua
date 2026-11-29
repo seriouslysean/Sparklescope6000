@@ -29,7 +29,7 @@ ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftT
 function ns.module.state()
 	local db = ns.db
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
-		"bobber", db.bobber ~= false, "source_level", db.sourceLevel or "default", "share", db.shareFinds ~= false
+		"bobber", db.bobber ~= false, "share", db.shareFinds ~= false
 end
 -- The zone lines say where a learned chest was; no watch handler runs, since what is kept is traced by shipped code.
 ns.module.testerFacts = { place = true }
@@ -109,7 +109,7 @@ function handlers.PLAYER_UPDATE_RESTING()
 	toolkit:Trace(ns.module, "resting", "now", IsResting())
 end
 
--- What Self Found would learn: the object that was the Interact Key's target when loot opened.
+-- What would be learned: the object that was the Interact Key's target when loot opened.
 function handlers.LOOT_OPENED(autoLoot, isFromItem)
 	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe("softinteract"))
 end

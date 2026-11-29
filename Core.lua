@@ -12,9 +12,9 @@ ns.module.short = "sc" -- the working build's version line
 
 -- Saved data: chests by game object ID, found and shared kept apart (docs/data.md). Each migration takes
 -- the saved data one schema step forward.
-local SCHEMA = 4
+local SCHEMA = 5
 -- The options page's settings; everything else in the saved data is the account's (docs/data.md).
-local OPTIONS = { "nodes", "chests", "bobber", "announceChests", "sourceLevel", "shareFinds" }
+local OPTIONS = { "nodes", "chests", "bobber", "announceChests", "shareFinds" }
 local MIGRATIONS = {
 	-- Found chests become entries the share can number.
 	[2] = function(db)
@@ -35,6 +35,14 @@ local MIGRATIONS = {
 			db.newCharacter[key], db[key] = db[key], nil
 		end
 	end,
+	-- Every known chest sparkles, so the source level goes, here and from each character.
+	[5] = function(db)
+		db.sourceLevel = nil
+		if db.newCharacter then db.newCharacter.sourceLevel = nil end
+	end,
+}
+local CHARACTER_MIGRATIONS = {
+	[5] = function(db) db.sourceLevel = nil end,
 }
 local DEFAULTS = { found = { chests = {} }, shared = { chests = {} } }
 
@@ -44,7 +52,8 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- ns.account holds the chests, the share, the once-only lines and the working log; ns.db is this character's
 	-- options.
 	ns.account, ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = SCHEMA, migrations = MIGRATIONS,
-		defaults = DEFAULTS, character = addonName .. "CharDB", characterDefaults = {} })
+		defaults = DEFAULTS, character = addonName .. "CharDB", characterDefaults = {},
+		characterMigrations = CHARACTER_MIGRATIONS })
 	if firstLoad then
 		for key, value in pairs(ns.account.newCharacter or {}) do ns.db[key] = value end
 	end

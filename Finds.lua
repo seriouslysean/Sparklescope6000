@@ -27,7 +27,7 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 		end
 		return changed
 	end,
-	options = function() return ns.db end, -- the kit's rules: sent while Share My Finds is on, taken in at Friends and above
+	options = function() return ns.db end, -- the kit's rules: sent while Share My Finds is on, always taken in with no source level
 	changed = function() ns.Refresh() end,
 })
 
@@ -50,9 +50,8 @@ function ns.ForgetChest(id)
 	ns.account.found.chests[id] = nil
 end
 
--- On the shipped list, found, or, when the player takes others' finds, shared. The list is on for
+-- On the shipped list, found, or shared: there is no source level to choose. The list is on for
 -- everyone, an exception to kit standards rule 11 (docs/design.md, "Chests").
 function ns.KnownChest(id)
-	if ns.chestList[id] ~= nil or ns.account.found.chests[id] ~= nil then return true end
-	return ns.toolkit.TakesFriends(ns.db) and ns.account.shared.chests[id] ~= nil or false
+	return ns.chestList[id] ~= nil or ns.account.found.chests[id] ~= nil or ns.account.shared.chests[id] ~= nil
 end

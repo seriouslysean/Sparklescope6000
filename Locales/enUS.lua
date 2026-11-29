@@ -6,10 +6,8 @@ local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L["Sparkles"] = true
-L["Chest Sources"] = true
-L["Tracks only the chests you open yourself."] = true
+L["Chest Finds"] = true
 L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."] = true
-L["Track Chests From"] = true
 L["Herbs and Ore"] = true
 L["Chests"] = true
 L["Fishing Bobber"] = true
