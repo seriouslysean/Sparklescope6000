@@ -16,7 +16,10 @@ A shared chest is only the kind of chest, never where or when. What sharing does
 
 ## Reporting a problem
 
-Sparklescope 6000 keeps a log of what it does in its saved file: `WTF/Account/<your account>/SavedVariables/Sparklescope6000.lua` in the game's folder. Nothing is sent by itself. Log out so the game writes the file, then attach it to a report in [GitHub issues](https://github.com/seriouslysean/Sparklescope6000/issues). The log holds your character's class, race, level and professions, the options and settings sparkles depend on, the chests learned, the zones you were in, sharing, speed and errors. Characters are numbered, not named, though the game's own words in an error can hold another player's name.
+Sparklescope 6000 logs data while you play that can be sent with any bug reports to help fix any issues. It is in `WTF\Account\<account>\SavedVariables\Sparklescope6000.lua`, in the game's Forever folder, written when you log out or reload. Characters are numbered, not named, though the game's own words in an error can hold another player's name. It holds your character's class, race, level and professions, the options and settings sparkles depend on, the chests learned, the zones you were in, sharing, speed and errors.
+
+- A friend testing a beta: send the file to whoever gave you the addon, on Discord or by text.
+- Everyone else: attach it to an [issue](https://github.com/seriouslysean/Sparklescope6000/issues).
 
 ## Commands
 
