@@ -11,7 +11,7 @@ A chest is a gameobject_template row of type 3 (the game's chest type, used for 
 whose lock does not need Herbalism (lock type 2) or Mining (lock type 3), from the client's LockType table,
 and whose loot is not only quest drops: a quest object (a quest crate such as Darkshire's Storage Chest)
 keeps the game's own sparkle. A quest drop is a gameobject_loot_template row with a negative chance; a
-reference row or coins count as other loot, as they do in game.
+reference row or coins count as other loot, as they do in game. The objects in NO_LOOT are left out too.
 
   tools/chests.py <ClassicDB.sql.gz> <Lock.csv> [--accept]
 
@@ -27,6 +27,12 @@ from pathlib import Path
 CHEST_TYPE = 3
 HERBALISM_LOCK, MINING_LOCK = 2, 3  # LockType IDs
 LOCK_TYPE_KIND = 2  # Lock.Type_n: the index names a LockType
+# Objects neither cmangos nor vmangos (release db-917b123) gives ordinary loot or coins; the last five hold
+# only quest drops there (docs/data.md, "Chest list").
+NO_LOOT = {
+    123331, 123332, 123333, 148842, 176248, 176304, 176307, 176308, 176309, 176635, 177726, 178244, 178245,
+    178246, 178325, 178584, 179526, 179532, 179533, 179004, 179005, 179006, 179007, 179008,
+}
 OUT = Path(__file__).resolve().parent.parent / "Data" / "Chests.lua"
 # entry, type, display, name, then faction, flags, ExtraFlags, size, data0 to data23, CustomData1, mingold,
 # maxgold; for a chest data0 is its lock and data1 its loot.
@@ -66,6 +72,8 @@ def chests(sql_gz, skip_locks):
     for entry, kind, values in ROW.findall(table(text, "gameobject_template")):
         values = values.split(",")
         lock, loot, gold = int(values[4]), int(values[5]), int(values[29]) or int(values[30])
+        if int(entry) in NO_LOOT:
+            continue
         if int(kind) == CHEST_TYPE and lock not in skip_locks and (gold or loot not in quest_loot):
             found.add(int(entry))
     return found
