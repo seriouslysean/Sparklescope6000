@@ -37,8 +37,6 @@ function ns.InitSettings()
 				tooltip = L["Shows sparkles on your fishing bobber."], note = INTERACT_NOTE },
 		} },
 	}
-	-- Working builds add their test settings here; a release has none.
-	if ns.DebugSection then sections[#sections + 1] = ns.DebugSection() end
 	toolkit:BuildOptions(module, ns.db, sections)
 	toolkit:RegisterCommands(module, ns.commands)
 	toolkit:FinishModule(module)

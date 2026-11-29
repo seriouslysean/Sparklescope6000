@@ -20,7 +20,7 @@ The last line is for a symlinked clone only: the launcher changes file modes thr
 
 ## Working build
 
-`Troubleshooting.lua` exists only in a checkout build. It records by itself, with no commands of its own: it writes to the toolkit's log (`/boltgrip log`, `/boltgrip watch on|off`) 
+`Troubleshooting.lua` sits in debug blocks. A checkout runs all of it; a tagged build is a tester build (toolkit docs/standards.md, "Tester build"), which keeps the blocks but runs none of its watch handlers or camera hooks. In a checkout it records by itself, with no commands of its own: it writes to the toolkit's log (`/boltgrip log`, `/boltgrip watch on|off`) 
 
 Sparkles.lua traces each decision (sparkle shown and why, no sparkle and why, plates on or released, chest learned) and times each update, in the same log.
 

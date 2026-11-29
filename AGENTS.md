@@ -25,7 +25,7 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 | `Voice.lua` | Every chat line, and the working-build trace |
 | `Sparkles.lua` | The sparkle on the picked object, the object plates setting, chests learned from loot |
 | `Settings.lua` | Options page and commands |
-| `Troubleshooting.lua` | Working-build captures; checkout builds only |
+| `Troubleshooting.lua` | The log: a working build's captures, and what a tester build keeps |
 
 ## Docs
 

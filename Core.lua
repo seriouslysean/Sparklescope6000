@@ -50,7 +50,7 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	end
 	ns.InitFinds()
 	ns.InitSettings()
-	-- Working builds only: the module's Troubleshooting.lua defines it inside its debug markers (docs/standards.md, "Working build").
+	-- Defined inside Troubleshooting.lua's debug markers, which a tagged build keeps as a tester build (kit docs/standards.md).
 	if ns.StartWorkingLog then ns.StartWorkingLog() end
 	ns.StartSparkles()
 end)

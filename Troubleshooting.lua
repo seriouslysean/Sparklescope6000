@@ -1,7 +1,7 @@
 -- GPL-3.0 with additional terms under section 7: README.md, "License".
 
--- Development captures (docs/development.md): what the client does around the Interact Key's target, in
--- the toolkit's working-build log and a capture of every object met. Stripped from releases.
+-- The log (docs/development.md): what the client does around the Interact Key's target, in a working build. A
+-- tester build, which every beta and release is, keeps only the toolkit's lines and what testerKeep lists.
 local _, ns = ...
 
 --@debug@
@@ -132,7 +132,7 @@ function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	Skills()
 end
 
--- Timing for the module's per-event work; nil in a release.
+-- Timing for the module's per-event work, in working and tester builds.
 function ns.Perf(name, started)
 	toolkit:Time(ns.module, name, started)
 end
@@ -166,7 +166,10 @@ end
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	ns.account.devObjects, ns.account.devObjectCount = nil, nil
-	toolkit:StartLog(ns.module, ns.account, handlers)
+	-- A tester build drops these lines, and some name other players, so it neither watches nor hooks for them.
+	local tester = toolkit.IsTester(ns.module)
+	toolkit:StartLog(ns.module, ns.account, tester and {} or handlers)
+	if tester then return end
 	hooksecurefunc("CameraZoomIn", ZoomStep)
 	hooksecurefunc("CameraZoomOut", ZoomStep)
 end

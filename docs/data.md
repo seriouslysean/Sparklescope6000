@@ -12,8 +12,8 @@
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
 | `interactOffTold` | The one-time line that the Interact Key is off on keyboard has been said |
-| `devLog`, `devLogRun`, `devObjects`, `devObjectCount` | Working build only |
-| `characters` | Tester build only: how many characters have been numbered |
+| `devLog`, `devLogRun`, `watch` | The log: a working build's, or a tester build's, which every beta and release is |
+| `characters` | Tester build: how many characters have been numbered |
 
 `Sparklescope6000CharDB`, per character: the options (toolkit decision 0090).
 
@@ -23,12 +23,11 @@
 | `sourceLevel`, `shareFinds` | Which learned chests count (Self Found, Friends) and whether this player's are sent |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned |
-| `watch`, `devEffect`, `devOutlineMode` | Working build only |
-| `character` | Tester build only: this character's number on the account |
+| `character` | Tester build: this character's number on the account |
 
 ## Sharing
 
-Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most a prefix may have). A row is `{ k = "chest", o = objectID }`; a receiver keeps it only if `o` is a whole number. Nothing else is sent: no names, places or times.
+Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most a prefix may have). A row is `{ k = "chest", o = objectID }`; a receiver keeps it only if `o` is a whole number. Nothing else of a find is sent: no names, places or times. The exchange itself carries one collection ID for the whole account, so others can tell its characters are one player; with Share My Finds off it is not sent.
 
 ## Known gaps
 
