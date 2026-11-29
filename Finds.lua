@@ -7,12 +7,6 @@ local wire = ns.toolkit.wire
 -- party, guild and friends (toolkit docs/sharing.md). This file is the row shape (docs/data.md, "Sharing").
 
 local KINDS = { chest = true }
-local LEVEL = ns.toolkit.SOURCE_LEVEL
-
--- Whether friends' chests count; what the share takes in is the kit's own rule.
-local function ShowsShared()
-	return (ns.db.sourceLevel or LEVEL.FRIENDS) >= LEVEL.FRIENDS
-end
 
 ns.share = ns.toolkit:NewShare(ns.module, {
 	prefix = "Sparkle", -- the addon's name fills the 16 characters a prefix may have
@@ -60,5 +54,5 @@ end
 -- everyone, an exception to kit standards rule 11 (docs/design.md, "Chests").
 function ns.KnownChest(id)
 	if ns.chestList[id] ~= nil or ns.account.found.chests[id] ~= nil then return true end
-	return ShowsShared() and ns.account.shared.chests[id] ~= nil or false
+	return ns.toolkit.TakesFriends(ns.db) and ns.account.shared.chests[id] ~= nil or false
 end
