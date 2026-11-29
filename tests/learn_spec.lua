@@ -86,7 +86,7 @@ describe("chest learning", function()
 	end
 end)
 
--- 4. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
+-- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
 --    forgotten for holding only quest items was still sent to peers until the next login.
 describe("chest forgetting", function()
 	local function Opened(source)

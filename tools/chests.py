@@ -45,8 +45,11 @@ def gathering_locks(lock_csv):
 
 
 def table(text, name):
-    start = text.index(f"INSERT INTO `{name}`")
-    return text[start:text.index(";\n", start)]
+    # The dump splits a large table over several INSERT statements.
+    statements = re.findall(rf"^INSERT INTO `{name}` VALUES .*?;$", text, re.S | re.M)
+    if not statements:
+        sys.exit(f"no rows for {name}: wrong or cut-short input")
+    return "\n".join(statements)
 
 
 def quest_only_loot(text):

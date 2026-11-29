@@ -149,7 +149,6 @@ function handlers.SCREENSHOT_SUCCEEDED()
 		"screen", table.concat({ GetPhysicalScreenSize() }, "x"))
 end
 
--- Started by Core once the saved data and the options are ready.
 -- The zoom after each mouse-wheel step, once the camera settles, so screen captures can be matched to it by
 -- their time: the zoom has no event, and the wheel calls these globals.
 local zoomPending
@@ -164,6 +163,7 @@ local function ZoomStep()
 	C_Timer.After(0.5, LogZoom)
 end
 
+-- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	ns.account.devObjects, ns.account.devObjectCount = nil, nil
 	toolkit:StartLog(ns.module, ns.account, handlers)

@@ -114,8 +114,12 @@ local function InteractOn()
 	return bit.band(tonumber(GetCVar("SoftTargetInteract")) or 0, KBM) ~= 0
 end
 
+local function AnyKindOn()
+	return ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false
+end
+
 local function Wanted()
-	return InteractOn() and (ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false)
+	return InteractOn() and AnyKindOn()
 end
 
 -- Object plates as a temporary value, asked for only on keyboard, since the game holds it itself with
@@ -325,7 +329,10 @@ local events = {
 	PLAYER_ENTERING_WORLD = function()
 		Build()
 		ns.Refresh()
-		if not InteractOn() then ns.toolkit:SayOnce(ns.module, ns.account, "interactOffTold", ns.voice.interactOff) end
+		if not InteractOn() then
+			ns.toolkit:Trace(ns.module, "interact key off", "device", "keyboard")
+			if AnyKindOn() then ns.toolkit:SayOnce(ns.module, ns.account, "interactOffTold", ns.voice.interactOff) end
+		end
 	end,
 	-- After the game's own handler, which sets or removes its gamepad temporaries first.
 	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(ns.Refresh) end,
@@ -333,5 +340,4 @@ local events = {
 
 function ns.StartSparkles()
 	ns.toolkit:EventFrame(ns.module, events)
-	if not InteractOn() then ns.toolkit:Trace(ns.module, "interact key off", "device", "keyboard") end
 end
