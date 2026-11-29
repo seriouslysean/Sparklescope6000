@@ -10,7 +10,7 @@ With keyboard and mouse, sparkles need Enable Interact Key on. With a controller
 
 ## Sharing
 
-**Learn Chests From** chooses which learned chests count: Self Found is only the chests you open yourself; Friends (the default) adds what your party, guild and friends open. **Share My Finds** (on by default) sends the chests you open to party, guild and friends who use Sparklescope 6000.
+**Track Chests From** chooses which learned chests count: Self Found is only the chests you open yourself; Friends (the default) adds what your party, guild and friends open. **Share My Finds** (on by default) sends the chests you open to party, guild and friends who use Sparklescope 6000.
 
 A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. With Share My Finds off it is not sent.
 

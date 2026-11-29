@@ -14,7 +14,7 @@ function ns.InitSettings()
 	local module = toolkit:RegisterModule(addonName)
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
-			{ kind = "choice", key = "sourceLevel", label = L["Learn Chests From"], default = toolkit.SOURCE_LEVEL.FRIENDS,
+			{ kind = "choice", key = "sourceLevel", label = L["Track Chests From"], default = toolkit.SOURCE_LEVEL.FRIENDS,
 				values = toolkit:SourceChoices({ self = L["Tracks only the chests you open yourself."], friends = true,
 					openings = false }),
 				onChange = function()

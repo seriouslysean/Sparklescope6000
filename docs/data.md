@@ -32,7 +32,7 @@ Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most
 
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
-| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Switching "Learn Chests From" to Self Found hides every shared chest today |
+| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Switching "Track Chests From" to Self Found hides every shared chest today |
 
 ## Chest list
 
