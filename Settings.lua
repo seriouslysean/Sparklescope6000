@@ -12,18 +12,14 @@ function ns.InitSettings()
 	local INTERACT_NOTE = L["With keyboard and mouse, sparkles need %s on."]:format(ENABLE_INTERACT_TEXT)
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
+	-- The kit's two source rows (kit docs/standards.md, "Options").
+	local level, shareFinds = toolkit:SourceRows(module, ns.db, { label = L["Track Chests From"],
+		self = L["Tracks only the chests you open yourself."], friends = true, openings = false,
+		shareTooltip = L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."],
+		onChange = ns.Refresh })
 	local sections = {
 		{ heading = L["Chest Sources"], place = "sources", rows = {
-			{ kind = "choice", key = "sourceLevel", label = L["Track Chests From"], default = toolkit.SOURCE_LEVEL.FRIENDS,
-				values = toolkit:SourceChoices({ self = L["Tracks only the chests you open yourself."], friends = true,
-					openings = false }),
-				onChange = function()
-					ns.share:Update()
-					ns.Refresh()
-				end },
-			{ kind = "checkbox", key = "shareFinds", label = L["Share My Finds"], default = true,
-				tooltip = L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."],
-				onChange = function() ns.share:Update() end },
+			level, shareFinds,
 			{ kind = "checkbox", key = "announceChests", label = L["Show Chat Alerts"], default = true,
 				tooltip = L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] },
 		} },

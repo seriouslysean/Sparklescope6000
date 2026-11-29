@@ -23,20 +23,17 @@ local function Is(value)
 	return toolkit.Readable(value) and value and true or false
 end
 
-local function CVar(name)
-	local ok, value = pcall(C_CVar.GetCVar, name)
-	return ok and value or "<error>"
+-- What a report of a missing or wrong sparkle needs, in the kit's one state line; toolkit docs/standards.md, "Tester build".
+ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
+	"SoftTargetIconGameObject", "SoftTargetIconInteract" }
+function ns.module.state()
+	local db = ns.db
+	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
+		"bobber", db.bobber ~= false, "source_level", db.sourceLevel or "default", "share", db.shareFinds ~= false
 end
-
--- Keys are the CVar names lowered: log keys are lowercase.
-local function Snapshot(label)
-	local facts = { "at", label }
-	for _, name in ipairs(WATCHED) do
-		facts[#facts + 1] = name:lower()
-		facts[#facts + 1] = Text(CVar(name))
-	end
-	toolkit:Trace(ns.module, "cvars", unpack(facts))
-end
+-- The zone lines say where a learned chest was; no watch handler runs, since what is kept is traced by shipped code.
+ns.module.testerFacts = { place = true }
+ns.module.testerKeep = { ["chest learned"] = true, ["chest skipped"] = true, ["chest forgotten"] = true }
 
 local function GUIDFields(guid)
 	local kind, id = toolkit.GUID(guid)
@@ -128,7 +125,6 @@ handlers.SKILL_LINES_CHANGED = Skills
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", Text(isReload))
-	Snapshot("world")
 	Skills()
 end
 

@@ -9,7 +9,8 @@ local wire = ns.toolkit.wire
 local KINDS = { chest = true }
 local LEVEL = ns.toolkit.SOURCE_LEVEL
 
-local function Receiving()
+-- Whether friends' chests count; what the share takes in is the kit's own rule.
+local function ShowsShared()
 	return (ns.db.sourceLevel or LEVEL.FRIENDS) >= LEVEL.FRIENDS
 end
 
@@ -32,8 +33,7 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 		end
 		return changed
 	end,
-	sending = function() return ns.db.shareFinds ~= false end,
-	receiving = Receiving,
+	options = function() return ns.db end, -- the kit's rules: sent while Share My Finds is on, taken in at Friends and above
 	changed = function() ns.Refresh() end,
 })
 
@@ -60,5 +60,5 @@ end
 -- everyone, an exception to kit standards rule 11 (docs/design.md, "Chests").
 function ns.KnownChest(id)
 	if ns.chestList[id] ~= nil or ns.account.found.chests[id] ~= nil then return true end
-	return Receiving() and ns.account.shared.chests[id] ~= nil or false
+	return ShowsShared() and ns.account.shared.chests[id] ~= nil or false
 end
