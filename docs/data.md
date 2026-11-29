@@ -13,6 +13,7 @@
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
 | `interactOffTold` | The one-time line that the Interact Key is off on keyboard has been said |
 | `devLog`, `devLogRun`, `devObjects`, `devObjectCount` | Working build only |
+| `characters` | Tester build only: how many characters have been numbered |
 
 `Sparklescope6000CharDB`, per character: the options (toolkit decision 0090).
 
@@ -23,6 +24,7 @@
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned |
 | `watch`, `devEffect`, `devOutlineMode` | Working build only |
+| `character` | Tester build only: this character's number on the account |
 
 ## Sharing
 
