@@ -12,7 +12,7 @@
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
 | `interactOffTold` | The one-time line that the Interact Key is off on keyboard has been said |
-| `devLog`, `devLogRun`, `watch` | The log: a working build's, or a tester build's, which every beta and release is |
+| `devLog`, `devLogRun`, `watch` | The log: a working build's, or a tester build's, which every beta and release is. A tester build's holds the character's class, race, level and professions, the options and settings sparkles depend on, the chests learned, the zones, sharing, speed and errors. Characters are numbered, not named; the text of a game error can still hold another player's name |
 | `characters` | Tester build: how many characters have been numbered |
 
 `Sparklescope6000CharDB`, per character: the options (toolkit decision 0090).
