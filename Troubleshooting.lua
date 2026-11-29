@@ -166,10 +166,9 @@ end
 -- Started by Core once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	ns.account.devObjects, ns.account.devObjectCount = nil, nil
-	-- A tester build drops these lines, and some name other players, so it neither watches nor hooks for them.
-	local tester = toolkit.IsTester(ns.module)
-	toolkit:StartLog(ns.module, ns.account, tester and {} or handlers)
-	if tester then return end
+	toolkit:StartLog(ns.module, ns.account, handlers)
+	-- A tester build keeps no zoom line, so it has no camera hooks.
+	if toolkit.IsTester(ns.module) then return end
 	hooksecurefunc("CameraZoomIn", ZoomStep)
 	hooksecurefunc("CameraZoomOut", ZoomStep)
 end
