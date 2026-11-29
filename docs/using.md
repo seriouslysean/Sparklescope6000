@@ -14,7 +14,7 @@ Chests your party, guild and friends open sparkle for you too, if they share the
 
 A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. With Share My Finds off it is not sent.
 
-## Bugs, Suggestions
+## Bugs, Suggestions?
 
 Found a weird bug, or just want to contribute? A log is saved while you play that contains information on the sparkles that can help!
 
