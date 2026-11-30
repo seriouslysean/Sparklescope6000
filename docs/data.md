@@ -4,7 +4,8 @@
 
 | Key | Holds |
 |---|---|
-| `schema` | Saved data layout number (5); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level |
+| `schema` | Saved data layout number (6); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level, 6 moves Share My Finds to the account |
+| `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
 | `found.chests[objectID]` | Chests this account opened: `{ t = server time, rev = revision }`; never shipped |
 | `shared.chests[objectID]` | Chests party, guild and friends opened (`true`); kept apart from found and never sent on |
@@ -20,14 +21,13 @@
 | Key | Holds |
 |---|---|
 | `schema` | The same layout number, kept per character |
-| `shareFinds` | Whether this player's learned chests are sent; friends' are always taken in |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned |
 | `character` | Tester build: this character's number on the account |
 
 ## Sharing
 
-Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most a prefix may have). A row is `{ k = "chest", o = objectID }`; a receiver keeps it only if `o` is a whole number. Nothing else of a find is sent: no names, places or times. The exchange itself carries one collection ID for the whole account, so others can tell its characters are one player; a character with Share My Finds off does not send it. Finds are the account's and the option is the character's, so a character with it on sends every character's finds.
+Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most a prefix may have). A row is `{ k = "chest", o = objectID }`; a receiver keeps it only if `o` is a whole number. Nothing else of a find is sent: no names, places or times. The exchange itself carries one collection ID for the whole account, so others can tell its characters are one player; with Share My Finds off, one switch for the account (toolkit decision 0103), it is not sent.
 
 ## Known gaps
 

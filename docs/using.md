@@ -12,7 +12,7 @@ With keyboard and mouse, sparkles need Enable Interact Key on. With a controller
 
 Chests your party, guild and friends open sparkle for you too, if they share them. **Share My Finds** (on by default) sends the chests you open to party, guild and friends who use Sparklescope 6000.
 
-A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. A character with Share My Finds off sends neither the finds nor the ID. Options are kept for each character, and one with it on sends the chests all your characters found.
+A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. Share My Finds is one switch for all your characters; with it off, neither the finds nor the ID is sent.
 
 ## Bugs, Suggestions?
 

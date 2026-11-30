@@ -27,7 +27,7 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 		end
 		return changed
 	end,
-	options = function() return ns.db end, -- the kit's rules: sent while Share My Finds is on, always taken in with no source level
+	options = function() return ns.db end, -- the kit's rules: sent while the account's Share My Finds is on, always taken in with no source level
 	changed = function() ns.Refresh() end,
 })
 

@@ -12,9 +12,9 @@ ns.module.short = "sc" -- the working build's version line
 
 -- Saved data: chests by game object ID, found and shared kept apart (docs/data.md). Each migration takes
 -- the saved data one schema step forward.
-local SCHEMA = 5
+local SCHEMA = 6
 -- The options page's settings; everything else in the saved data is the account's (docs/data.md).
-local OPTIONS = { "nodes", "chests", "bobber", "announceChests", "shareFinds" }
+local OPTIONS = { "nodes", "chests", "bobber", "announceChests" }
 local MIGRATIONS = {
 	-- Found chests become entries the share can number.
 	[2] = function(db)
@@ -39,6 +39,13 @@ local MIGRATIONS = {
 	[5] = function(db)
 		db.sourceLevel = nil
 		if db.newCharacter then db.newCharacter.sourceLevel = nil end
+	end,
+	-- Share My Finds is the account's (toolkit decision 0103): left in the new character's start, an old "off" would
+	-- turn it off again at each new character's first login.
+	[6] = function(db)
+		if not db.newCharacter then return end
+		if db.newCharacter.shareFinds == false then db.shareFinds = false end
+		db.newCharacter.shareFinds = nil
 	end,
 }
 local CHARACTER_MIGRATIONS = {

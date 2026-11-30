@@ -8,6 +8,7 @@
 --    chairs sparkled (fixed by reading isFromItem and the loot's own source).
 -- 4. Options were saved for the account, so turning Chests off on one character turned it off on all of them
 --    (toolkit decision 0090).
+-- 6. Share My Finds off in the new character's start turned the account's off at each new character's login (0103).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -128,7 +129,7 @@ describe("saved options", function()
 		local account = oldAccount()
 		local _, ns = Load({ account = account })
 		assert.is_false(ns.db.chests)
-		assert.is_false(ns.db.shareFinds)
+		assert.is_false(account.shareFinds)
 		assert.is_nil(account.chests)
 		assert.is_not_nil(ns.account.found.chests[2852])
 		assert.is_true(ns.account.platesTold)
@@ -137,6 +138,14 @@ describe("saved options", function()
 	it("keep a character's own options apart from the account's", function()
 		local _, ns = Load({ account = oldAccount(), character = { schema = 4, chests = true } })
 		assert.is_true(ns.db.chests)
-		assert.is_nil(ns.db.shareFinds)
+	end)
+
+	it("do not turn Share My Finds off again at a new character's first login", function()
+		local account = { schema = 5, newCharacter = { chests = false, shareFinds = false } }
+		local _, ns = Load({ account = account })
+		assert.is_false(ns.toolkit:SharesFinds(ns.module))
+		account.shareFinds = true
+		_, ns = Load({ account = account })
+		assert.is_true(ns.toolkit:SharesFinds(ns.module))
 	end)
 end)

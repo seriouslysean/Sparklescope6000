@@ -29,7 +29,7 @@ ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftT
 function ns.module.state()
 	local db = ns.db
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
-		"bobber", db.bobber ~= false, "share", db.shareFinds ~= false
+		"bobber", db.bobber ~= false, "share", toolkit:SharesFinds(ns.module)
 end
 -- The zone lines say where a learned chest was; no watch handler runs, since what is kept is traced by shipped code.
 ns.module.testerFacts = { place = true }
