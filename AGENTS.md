@@ -21,7 +21,7 @@ A module of Jig Boltgrip's Toolkit. Every module follows the toolkit's shared [s
 
 | File | What it does |
 |---|---|
-| `Core.lua` | Libraries, saved data and its schema number |
+| `Core.lua` | The module's record, saved data and its schema number |
 | `Voice.lua` | Every chat line, and the working-build trace |
 | `Sparkles.lua` | The sparkle on the picked object, the object plates setting, chests learned from loot |
 | `Settings.lua` | Options page and commands |

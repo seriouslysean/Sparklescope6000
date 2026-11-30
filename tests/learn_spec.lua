@@ -21,8 +21,8 @@ local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
 local HERBALISM = 182
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
-	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Locales/enUS.lua", "Core.lua", "Voice.lua", "Data/Chests.lua", "Finds.lua",
-	"Sparkles.lua", "Settings.lua" }
+	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua",
+	"Locales/enUS.lua", "Core.lua", "Voice.lua", "Data/Chests.lua", "Finds.lua", "Sparkles.lua", "Settings.lua" }
 
 -- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
 local function Load(state)
