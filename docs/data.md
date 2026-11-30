@@ -27,7 +27,7 @@
 
 ## Sharing
 
-Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most a prefix may have). A row is `{ k = "chest", o = objectID }`; a receiver keeps it only if `o` is a whole number. Nothing else of a find is sent: no names, places or times. The exchange itself carries one collection ID for the whole account, so others can tell its characters are one player; with Share My Finds off it is not sent.
+Prefixes `Sparkle1` and `Sparkle1D` (the addon's name is 16 characters, the most a prefix may have). A row is `{ k = "chest", o = objectID }`; a receiver keeps it only if `o` is a whole number. Nothing else of a find is sent: no names, places or times. The exchange itself carries one collection ID for the whole account, so others can tell its characters are one player; a character with Share My Finds off does not send it. Finds are the account's and the option is the character's, so a character with it on sends every character's finds.
 
 ## Known gaps
 
