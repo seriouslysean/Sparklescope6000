@@ -6,10 +6,10 @@ Voiced lines show the Sparklescope at work. Each opens "Boltgrip's Sparklescope 
 
 Every line lives in `Voice.lua`.
 
-- "hums brightly. Lens array online! Marking objects in reach, monitoring glitter resonance!": object plates were turned on for a player whose own setting was off. Once per account.
-- "whirs to life. Calibration complete! Sparkle emitters online!": the first sparkle ever shown. Once per account.
+- "flickers. Lens array online! Marking objects in reach, monitoring glitter resonance!": object plates were turned on for a player whose own setting was off. Once per account.
+- "flickers. Calibration complete! Hyper-radiant sparkle emitters online!": the first sparkle ever shown. Once per account.
 - "sputters. Unable to augment object visual glitter factor! Please enable the "Enable Interact Key" setting!": world entry on keyboard with the Interact Key off and a sparkle kind on. Once per account, since the setting stays the player's own (kit decision 0072). The setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
-- "chirps. Unknown container logged! Added to the lens array!": a chest on no list, found or shared, was opened and learned. Behind Show Chat Alerts (kit decision 0079).
+- "flickers. Container of unknown origin detected! Glitter resonance harnessed in the lens array, sparkle emitters calibrated!": a chest on no list, found or shared, was opened and learned. Behind Show Chat Alerts (kit decision 0079).
 
 ## Rules
 
