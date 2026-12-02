@@ -1,0 +1,18 @@
+# Voice
+
+Voiced lines show the Sparklescope at work. Each opens "Boltgrip's Sparklescope 6000", then its noise, then its report (kit `docs/rules.md`, "Voice").
+
+## Lines
+
+Every line lives in `Voice.lua`.
+
+- "hums brightly. Lens array online! Marking objects in reach, monitoring glitter resonance!": object plates were turned on for a player whose own setting was off. Once per account.
+- "whirs to life. Calibration complete! Sparkle emitters online!": the first sparkle ever shown. Once per account.
+- "sputters. Unable to augment object visual glitter factor! Please enable the "Enable Interact Key" setting!": world entry on keyboard with the Interact Key off and a sparkle kind on. Once per account, since the setting stays the player's own (kit decision 0072). The setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
+- "chirps. Unknown container logged! Added to the lens array!": a chest on no list, found or shared, was opened and learned. Behind Show Chat Alerts (kit decision 0079).
+
+## Rules
+
+- Say a line only when the device has done something the player wants to know: three lines are said once, and the one that can repeat has its own checkbox.
+- Name settings and professions by Blizzard's global strings, so they are translated with the game.
+- Keep development lines plain and checkout-only.

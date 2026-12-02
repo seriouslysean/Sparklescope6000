@@ -16,11 +16,9 @@ A shared chest is only the kind of chest, never where or when. What sharing does
 
 ## Bugs, Suggestions?
 
-Found a weird bug, or just want to contribute? A log is saved while you play that contains information on the sparkles that can help!
+Open an issue on [GitHub](https://github.com/seriouslysean/Sparklescope6000/issues) and attach your log.
 
 `_forever_\WTF\Account\<account>\SavedVariables\Sparklescope6000.lua`
-
-Send it through GitHub by [opening an issue](https://github.com/seriouslysean/Sparklescope6000/issues), thanks!
 
 ## Commands
 

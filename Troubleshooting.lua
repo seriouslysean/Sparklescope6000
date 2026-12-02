@@ -1,6 +1,6 @@
 -- GPL-3.0 with additional terms under section 7: README.md, "License".
 
--- The log (docs/development.md): what the client does around the Interact Key's target, in a working build. A
+-- The log (docs/dev.md): what the client does around the Interact Key's target, in a working build. A
 -- tester build, which every beta and release is, keeps only the toolkit's lines and what testerKeep lists.
 local _, ns = ...
 
@@ -23,7 +23,7 @@ local function Is(value)
 	return toolkit.Readable(value) and value and true or false
 end
 
--- What a report of a missing or wrong sparkle needs, in the kit's one state line; toolkit docs/standards.md, "Tester build".
+-- What a report of a missing or wrong sparkle needs, in the kit's one state line; toolkit docs/rules.md, "Tester build".
 ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract" }
 function ns.module.state()
@@ -94,7 +94,7 @@ function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 end
 
 function handlers.CVAR_UPDATE(name, value)
-	if type(name) == "string" and watched[name:lower()] then toolkit:Trace(ns.module, "cvar changed", "name", name, "value", Text(value)) end
+	if type(name) == "string" and watched[name:lower()] then toolkit:Trace(ns.module, "cvar changed", "name", name, "value", (Text(value))) end
 end
 
 function handlers.PLAYER_REGEN_DISABLED()
@@ -106,7 +106,7 @@ function handlers.PLAYER_REGEN_ENABLED()
 end
 
 function handlers.PLAYER_UPDATE_RESTING()
-	toolkit:Trace(ns.module, "resting", "now", IsResting())
+	toolkit:Trace(ns.module, "resting", "now", (IsResting()))
 end
 
 -- What would be learned: the object that was the Interact Key's target when loot opened.
@@ -118,13 +118,13 @@ end
 local function Skills()
 	for _, index in ipairs({ GetProfessions() }) do
 		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
-		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", Text(maxRank))
+		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", (Text(maxRank)))
 	end
 end
 handlers.SKILL_LINES_CHANGED = Skills
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
-	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", Text(isReload))
+	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", (Text(isReload)))
 	Skills()
 end
 
@@ -135,14 +135,14 @@ end
 
 -- At each screenshot, what sizes the sparkle: the plate's scale (the game shrinks plates with distance)
 -- and the camera zoom. Nameplates are restricted, so their screen position cannot be read; the plate's
--- and the object's places are read off the screenshot (docs/development.md, "Positioning").
+-- and the object's places are read off the screenshot (docs/dev.md, "Positioning").
 function handlers.SCREENSHOT_SUCCEEDED()
 	local plate = C_NamePlate.GetNamePlateForUnit("softinteract")
 	local _, id = GUIDFields(UnitGUID("softinteract"))
 	local sparkleFrame = ns.SparkleFrame()
 	toolkit:Trace(ns.module, "screenshot", "id", Text(id), "plate_scale", Text(plate and plate:GetEffectiveScale()),
 		"sparkle_scale", Text(sparkleFrame and sparkleFrame:GetScale()), "zoom", Text(GetCameraZoom()),
-		"screen", table.concat({ GetPhysicalScreenSize() }, "x"))
+		"screen", (table.concat({ GetPhysicalScreenSize() }, "x")))
 end
 
 -- The zoom after each mouse-wheel step, once the camera settles, so screen captures can be matched to it by
@@ -151,7 +151,7 @@ local zoomPending
 local function LogZoom()
 	zoomPending = nil
 	toolkit:Trace(ns.module, "camera zoomed", "zoom", Text(GetCameraZoom()), "sparkle_scale",
-		Text(ns.SparkleFrame() and ns.SparkleFrame():GetScale()))
+		(Text(ns.SparkleFrame() and ns.SparkleFrame():GetScale())))
 end
 local function ZoomStep()
 	if zoomPending then return end

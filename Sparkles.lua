@@ -124,7 +124,7 @@ end
 
 -- Object plates as a temporary value, asked for only on keyboard, since the game holds it itself with
 -- the gamepad interface on (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Set again if another
--- addon clears it while still wanted; never forced off (docs/standards.md, "Game settings").
+-- addon clears it while still wanted; never forced off (kit docs/rules.md, "Game settings").
 local function UpdatePlates()
 	local want = Wanted() and not ns.toolkit.IsGamepadUI()
 	if want and GetCVar(PLATES) ~= "1" then
@@ -178,7 +178,7 @@ local function Hide()
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
-	ns.toolkit:Trace(ns.module, "sparkle unparented", "combat", InCombatLockdown())
+	ns.toolkit:Trace(ns.module, "sparkle unparented", "combat", (InCombatLockdown()))
 	follower:Hide()
 end
 
@@ -227,7 +227,7 @@ local function Show(plate, kind)
 	-- plate by its anchor alone, without the plate's scale.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
-	ns.toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", InCombatLockdown())
+	ns.toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", (InCombatLockdown()))
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, shownLook and shownLook.drop or DROP)
 	zoomScale = nil
@@ -242,7 +242,7 @@ local function Update()
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(unit)
 	if kind and plate then
 		local new = plate ~= shownPlate
-		if new then ns.toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", ObjectID(unit)) end
+		if new then ns.toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", (ObjectID(unit))) end
 		Show(plate, kind)
 		if new then ns.toolkit:SayOnce(ns.module, ns.account, "firstSparkleTold", ns.voice.firstSparkle) end
 	else
@@ -276,7 +276,7 @@ local function Learn(_, isFromItem)
 	if (found ~= nil) ~= questLoot then return end
 	local source = GetLootSourceInfo(1)
 	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then
-		return ns.toolkit:Trace(ns.module, "chest skipped", "id", id, "loot_source", ns.toolkit.Describe(source))
+		return ns.toolkit:Trace(ns.module, "chest skipped", "id", id, "loot_source", (ns.toolkit.Describe(source)))
 	end
 	if found then
 		ns.ForgetChest(id)
