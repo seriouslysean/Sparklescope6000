@@ -9,8 +9,10 @@ Inputs, downloaded by hand and not committed (docs/data.md, "Chest list"):
 
 A chest is a gameobject_template row of type 3 (the game's chest type, used for every lootable object)
 whose lock does not need Herbalism (lock type 2) or Mining (lock type 3), from the client's LockType table,
-and whose loot is not only quest drops: a quest object (a quest crate such as Darkshire's Storage Chest)
-keeps the game's own sparkle. A quest drop is a gameobject_loot_template row with a negative chance; a
+whose loot is not only quest drops, and that opens without a quest: a quest object (a quest crate such as
+Darkshire's Storage Chest) keeps the game's own sparkle. An object flagged to open only on a condition
+(GO_FLAG_INTERACT_COND) opens only for a player on its quest, and the server then marks it to sparkle, so
+it is a quest object whatever else it drops. A quest drop is a gameobject_loot_template row with a negative chance; a
 reference row or coins count as other loot, as they do in game. The objects in NO_LOOT are left out too.
 
   tools/chests.py <ClassicDB.sql.gz> <Lock.csv> [--accept]
@@ -26,6 +28,9 @@ from pathlib import Path
 
 CHEST_TYPE = 3
 HERBALISM_LOCK, MINING_LOCK = 2, 3  # LockType IDs
+# GameObjectFlags: opens only for a player its quest activates, who then sees the game's sparkle
+# (cmangos mangos-classic SharedDefines.h and GameObject::ActivateToQuest, Object.cpp GO_DYNFLAG_LO_SPARKLE).
+INTERACT_COND = 0x4
 LOCK_TYPE_KIND = 2  # Lock.Type_n: the index names a LockType
 # Objects neither cmangos nor vmangos (release db-917b123) gives ordinary loot or coins; the last five hold
 # only quest drops there (docs/data.md, "Chest list").
@@ -71,8 +76,8 @@ def chests(sql_gz, skip_locks):
     found = set()
     for entry, kind, values in ROW.findall(table(text, "gameobject_template")):
         values = values.split(",")
-        lock, loot, gold = int(values[4]), int(values[5]), int(values[29]) or int(values[30])
-        if int(entry) in NO_LOOT:
+        flags, lock, loot, gold = int(values[1]), int(values[4]), int(values[5]), int(values[29]) or int(values[30])
+        if int(entry) in NO_LOOT or flags & INTERACT_COND:
             continue
         if int(kind) == CHEST_TYPE and lock not in skip_locks and (gold or loot not in quest_loot):
             found.add(int(entry))
