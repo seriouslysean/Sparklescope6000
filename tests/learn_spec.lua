@@ -9,6 +9,9 @@
 -- 4. Options were saved for the account, so turning Chests off on one character turned it off on all of them
 --    (toolkit decision 0090).
 -- 6. Share My Finds off in the new character's start turned the account's off at each new character's login (0103).
+-- 7. A quest object that drops ordinary loot beside its quest item (Mathystra Relic) was learned and announced as a
+--    chest, so it sparkled for players not on its quest, who cannot open it.
+-- 8. Opening an object left no line in a tester build's log that said what it dropped and what that meant.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -36,7 +39,14 @@ local function Load(state)
 	GetLootSourceInfo = function() return state.source end
 	GetNumLootItems = function() return #(state.loot or { false }) end
 	GetLootSlotInfo = function(slot)
-		return nil, nil, 1, nil, 1, false, (state.loot or { false })[slot]
+		return nil, nil, 1, nil, 1, false, (state.loot or { false })[slot], nil, nil, false
+	end
+	GetLootSlotLink = function(slot) return "|Hitem:" .. (2588 + slot) .. "::::::::|h[Item]|h" end
+	C_Item = { GetItemInfoInstant = function(link) return tonumber(link:match("item:(%d+)")) end }
+	local metadata = C_AddOns.GetAddOnMetadata
+	C_AddOns.GetAddOnMetadata = function(addon, field)
+		if field == "X-Toolkit-Build" then return state.build end
+		return metadata(addon, field)
 	end
 	SetUnitCursorTexture = function(texture)
 		rawset(texture, "GetTexture", function() return state.cursor end)
@@ -60,6 +70,7 @@ local function Load(state)
 	end
 	local ns = {}
 	for _, file in ipairs(FILES) do assert(loadfile(file))(ADDON, ns) end
+	if state.build then assert(loadfile("Troubleshooting.lua"))(ADDON, ns) end
 	for _, waiting in ipairs(client.loaded or {}) do
 		if waiting.name == ADDON then waiting.callback() end
 	end
@@ -74,17 +85,32 @@ describe("chest learning", function()
 			learned = false },
 		{ name = "loot of only quest items teaches nothing", fromItem = false, source = CHEST_GUID,
 			loot = { true, true }, learned = false },
-		{ name = "a quest item beside other loot still teaches the chest", fromItem = false, source = CHEST_GUID,
-			loot = { true, false }, learned = true },
+		{ name = "a quest item beside other loot marks a quest object, which teaches nothing", fromItem = false,
+			source = CHEST_GUID, loot = { true, false }, learned = false },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source, loot = case.loot })
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source, loot = case.loot,
+				account = { found = { chests = {} } } })
+			ns.chestList[2852] = nil -- an object on no list, so learning it is news
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
+			assert.are.equal(case.learned, table.concat(client.chat, "\n"):find("Container of unknown origin", 1, true) ~= nil)
 		end)
 	end
+
+	-- A tester build keeps the debug blocks; the release build run of these specs has none, so no log.
+	local testerBuild = io.open("Troubleshooting.lua"):read("*a"):find("--@debug@", 1, true) ~= nil
+	it("logs what a looted object dropped and what it meant, in a tester build", function()
+		if not testerBuild then return end
+		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = CHEST_GUID, loot = { true, false },
+			build = "tester", account = { watch = true } })
+		client.Fire("LOOT_OPENED", false, false)
+		assert.are.same({}, client.errors)
+		local line = table.concat(ns.account.devLog or {}, "\n"):match("object looted[^\n]*")
+		assert.is_truthy(line and line:find("outcome=quest_object", 1, true) and line:find("loot=2589q,2590", 1, true))
+	end)
 end)
 
 -- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest

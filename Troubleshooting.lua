@@ -31,9 +31,10 @@ function ns.module.state()
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
 		"bobber", db.bobber ~= false, "share", toolkit:SharesFinds(ns.module)
 end
--- The zone lines say where a learned chest was; no watch handler runs, since what is kept is traced by shipped code.
-ns.module.testerFacts = { place = true }
-ns.module.testerKeep = { ["chest learned"] = true, ["chest skipped"] = true, ["chest forgotten"] = true }
+-- Each object looted says where it was, to the spot, for the chest list; no watch handler runs, since what is
+-- kept is traced by shipped code.
+ns.module.testerFacts = { place = true, position = true }
+ns.module.testerKeep = { ["object looted"] = true }
 
 local function GUIDFields(guid)
 	local kind, id = toolkit.GUID(guid)

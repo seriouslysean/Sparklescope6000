@@ -252,43 +252,62 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
--- A quest object's loot (a quest crate) is only quest items, so such loot is not a chest's (isQuestItem,
--- Blizzard_UIPanels_Game/Mainline/LootFrame.lua); coins count as other loot.
-local function QuestLootOnly()
+-- The loot as one word per slot for the log: the item's ID, "q" after a quest item and "x" and the count past one;
+-- coins as "coin". Also whether any slot is a quest item: only a quest object drops one (isQuestItem, isCoin,
+-- Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
+local function Loot()
 	local slots = GetNumLootItems()
-	if not ns.toolkit.Readable(slots) or slots == 0 then return false end
+	if not ns.toolkit.Readable(slots) then return "?", false end
+	local words, questItem = {}, false
 	for slot = 1, slots do
-		local isQuestItem = select(7, GetLootSlotInfo(slot))
-		if not (ns.toolkit.Readable(isQuestItem) and isQuestItem) then return false end
+		local _, _, quantity, _, _, _, isQuestItem, _, _, isCoin = GetLootSlotInfo(slot)
+		local word = "coin"
+		if not (ns.toolkit.Readable(isCoin) and isCoin) then
+			local link = GetLootSlotLink(slot)
+			local itemID = ns.toolkit.Readable(link) and link and C_Item.GetItemInfoInstant(link)
+			word = ns.toolkit.Readable(itemID) and itemID and tostring(itemID) or "?"
+			if ns.toolkit.Readable(isQuestItem) and isQuestItem then word, questItem = word .. "q", true end
+			if ns.toolkit.Readable(quantity) and quantity and quantity > 1 then word = word .. "x" .. quantity end
+		end
+		words[#words + 1] = word
 	end
-	return true
+	return #words > 0 and table.concat(words, ",") or "-", questItem
 end
 
--- Chests are learned by opening one: the object the loot came from, when it is the Interact Key's pick
--- with the plain interact cursor (not a herb, ore or quest object). Loot from a bag item never counts.
+-- What opening the picked object meant: a chest learned or already known, a quest object (any quest item in its
+-- loot, so it opens only on its quest and the game sparkles it then), or loot that teaches nothing.
+local function Outcome(id, questItem)
+	local source = GetLootSourceInfo(1)
+	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then return "source_mismatch" end
+	-- A herb or ore node can drop a quest item too, so the cursor settles those first.
+	local kind = CURSOR_KIND[Cursor("softinteract") or ""]
+	if NEEDS[kind] then return kind end
+	local found = ns.account.found.chests[id] ~= nil
+	if questItem then
+		if not found then return "quest_object" end
+		ns.ForgetChest(id)
+		return "forgotten"
+	end
+	if kind ~= "interact" then return "other_cursor" end
+	if found then return "known" end
+	local new = not ns.KnownChest(id)
+	ns.FoundChest(id)
+	return new and "learned" or "known"
+end
+
+-- Chests are learned by opening one: the object the loot came from, when it is the Interact Key's pick with the
+-- plain interact cursor (not a herb or ore) and its loot holds no quest item. Loot from a bag item never counts.
+-- Every object's loot is logged with what it meant and where, for the chest list and for anyone adding to it.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local id = ObjectID("softinteract")
 	if not id or id == BOBBER_ID then return end
-	-- A quest object learned before the quest-loot check is forgotten when it is opened again; a chest already
-	-- learned has nothing more to learn.
-	local found, questLoot = ns.account.found.chests[id], QuestLootOnly()
-	if (found ~= nil) ~= questLoot then return end
-	local source = GetLootSourceInfo(1)
-	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then
-		return ns.toolkit:Trace(ns.module, "chest skipped", "id", id, "loot_source", (ns.toolkit.Describe(source)))
-	end
-	if found then
-		ns.ForgetChest(id)
-		ns.toolkit:Trace(ns.module, "chest forgotten", "id", id, "reason", "quest_items_only")
-		return Update()
-	end
-	if CURSOR_KIND[Cursor("softinteract") or ""] ~= "interact" then return end
-	local new = not ns.KnownChest(id)
-	ns.FoundChest(id)
-	ns.toolkit:Trace(ns.module, "chest learned", "id", id, "new", new)
-	if new and ns.db.announceChests ~= false then ns.toolkit:Say(ns.module, ns.voice.chestLearned) end
-	Update()
+	local loot, questItem = Loot()
+	local outcome = Outcome(id, questItem)
+	ns.toolkit:Trace(ns.module, "object looted", "id", id, "object_name", ns.toolkit.Describe(UnitName("softinteract")),
+		"outcome", outcome, "loot", loot, ns.toolkit:Place(ns.module))
+	if outcome == "learned" and ns.db.announceChests ~= false then ns.toolkit:Say(ns.module, ns.voice.chestLearned) end
+	if outcome == "learned" or outcome == "forgotten" then Update() end
 end
 
 -- The sparkle frame, for the working build's measurements.

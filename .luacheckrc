@@ -6,8 +6,8 @@ globals = { "Sparklescope6000DB", "SlashCmdList", "SLASH_BOLTGRIP1", "BINDING_HE
 max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
-	"bit", "ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "GetServerTime", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetCVar", "UIParent",
-	"C_CVar", "C_NamePlate", "C_Spell", "CreateFrame",
+	"bit", "ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "GetServerTime", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
+	"C_CVar", "C_Item", "C_NamePlate", "C_Spell", "CreateFrame",
 	"debugprofilestop", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "IsResting", "LibStub",
 	"RunNextFrame", "SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
