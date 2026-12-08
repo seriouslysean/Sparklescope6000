@@ -18,7 +18,7 @@
 
 `Troubleshooting.lua` sits in debug blocks. A checkout runs all of it; a tagged build is a tester build (toolkit `docs/rules.md`, "Tester build"), which keeps the blocks but runs only the watch handlers in `module.testerWatch` (none here) and no camera hooks. It keeps the lines in `module.testerKeep` and the kit's `state` line; a working build writes the `state` line too.
 
-`Sparkles.lua` traces each decision (sparkle shown and why, no sparkle and why, plates on or released, each object looted and what it meant) and times each update, in the same log.
+`Sparkles.lua` traces each decision (sparkle shown and why, no sparkle and why, plates on or released, each object looted and what it meant) and times each update, in the same log; `Settings.lua` traces each option a player changes.
 
 ## Development commands
 

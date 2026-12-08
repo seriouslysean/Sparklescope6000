@@ -29,6 +29,17 @@ function ns.InitSettings()
 				tooltip = L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] },
 		} },
 	}
+	-- The log has each option a player changes, so a test step reads beside its effect: the kit writes the
+	-- options only at world load (state line).
+	for _, section in ipairs(sections) do
+		for _, row in ipairs(section.rows) do
+			local after = row.onChange
+			row.onChange = function(value)
+				toolkit:Trace(ns.module, "option changed", "key", row.key, "value", value)
+				if after then after(value) end
+			end
+		end
+	end
 	toolkit:BuildOptions(module, ns.db, sections)
 	toolkit:RegisterCommands(module, ns.commands)
 	toolkit:FinishModule(module)
