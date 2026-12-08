@@ -34,7 +34,9 @@ end
 -- Each object looted says where it was, to the spot, for the chest list; no watch handler runs, since what is
 -- kept is traced by shipped code.
 ns.module.testerFacts = { place = true, position = true }
-ns.module.testerKeep = { ["object looted"] = true }
+-- An option changed mid-session answers "why did sparkles stop?", which the state line, written at world load,
+-- does not.
+ns.module.testerKeep = { ["object looted"] = true, ["option changed"] = true }
 
 local function GUIDFields(guid)
 	local kind, id = toolkit.GUID(guid)
