@@ -64,7 +64,9 @@ local function Describe(unit)
 	return "guid", kind .. ":" .. Text(id), "name", Text(UnitName(unit)),
 		"object", Text(UnitIsGameObject(unit)), "dead", Text(UnitIsDead(unit)),
 		"player", Text(UnitIsPlayer(unit)), "attackable", Text(UnitCanAttack("player", unit)),
-		"cursor", Cursor(unit), "plate", Text(plate), "plate_icon", Text(icon)
+		-- An object's only: a creature's cursor is not what sparkles, and its first read can take 37 ms
+		-- (Deck, 2026-12-07: a flight master's, 36.1 ms), a spike the release build never pays.
+		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", Text(plate), "plate_icon", Text(icon)
 end
 
 local handlers = {}

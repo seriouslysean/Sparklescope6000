@@ -61,8 +61,10 @@ end
 
 local function Cursor(unit)
 	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
+	local started = ns.Perf and debugprofilestop()
 	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
+	if ns.Perf then ns.Perf("cursor read", started) end
 	if not ok or not ns.toolkit.Readable(hasCursor) or not hasCursor then return nil end
 	local texture = cursorTexture:GetTexture()
 	return ns.toolkit.Readable(texture) and texture or nil
