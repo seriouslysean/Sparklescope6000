@@ -9,7 +9,7 @@ read_globals = {
 	"bit", "ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "GetServerTime", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
 	"C_CVar", "C_Item", "C_NamePlate", "C_Spell", "CreateFrame",
 	"debugprofilestop", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "IsResting", "LibStub",
-	"RunNextFrame", "SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
+	"SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
 }
 files["tests"] = { std = "+busted", ignore = { "111", "112", "113", "121", "122", "142", "143", "211" } }

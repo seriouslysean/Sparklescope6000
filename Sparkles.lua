@@ -160,7 +160,9 @@ follower:Hide()
 local stillFor = 0
 follower:SetScript("OnUpdate", function(self, elapsed)
 	if not shownPlate then return self:Hide() end
+	local started = ns.Perf and debugprofilestop()
 	stillFor = FollowZoom() and 0 or stillFor + elapsed
+	if ns.Perf then ns.Perf("zoom follow", started) end
 	if stillFor >= SETTLE_SECONDS then self:Hide() end
 end)
 
@@ -353,8 +355,9 @@ local events = {
 			if AnyKindOn() then ns.toolkit:SayOnce(ns.module, ns.account, "interactOffTold", ns.voice.interactOff) end
 		end
 	end,
-	-- After the game's own handler, which sets or removes its gamepad temporaries first.
-	INPUT_DEVICE_INTERFACE_TRANSITION = function() RunNextFrame(ns.Refresh) end,
+	-- On the next frame, after the game's own handler sets or removes its gamepad temporaries; coalesced, so
+	-- the run counts in the frame's timed work.
+	INPUT_DEVICE_INTERFACE_TRANSITION = ns.toolkit:Coalesce(ns.module, function() ns.Refresh() end, nil, "input refresh"),
 }
 
 function ns.StartSparkles()
