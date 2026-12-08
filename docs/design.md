@@ -48,6 +48,9 @@ Chests:
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so once, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
+- Which object the Interact Key picks is the game's own: its range and arc are left at the player's or the game's values, because they also decide what the interact button acts on.
+  - With the gamepad interface on, the game holds `SoftTargetInteractArc 1` (in front) and `SoftTargetInteractRange 20` (`Blizzard_Gamepad/Core.lua`); every Deck log shows arc 1.
+  - An object off to the side sparkles only once it is picked. Hold a wider arc only on a measured case where the default fails.
 
 ## Drawing
 
