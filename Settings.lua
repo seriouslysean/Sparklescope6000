@@ -29,14 +29,14 @@ function ns.InitSettings()
 				tooltip = L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] },
 		} },
 	}
-	-- The log has each option a player changes, so a test step reads beside its effect: the kit writes the
-	-- options only at world load (state line).
+	-- The kit's state line has the options only at world load.
 	for _, section in ipairs(sections) do
 		for _, row in ipairs(section.rows) do
-			local after = row.onChange
+			local own = row.onChange
 			row.onChange = function(value)
-				toolkit:Trace(ns.module, "option changed", "key", row.key, "value", value)
-				if after then after(value) end
+				if own then own(value) end
+				-- Not "name": a tester build reads that key as a player's name and numbers it.
+				toolkit:Trace(ns.module, "setting changed", "key", row.key, "value", value)
 			end
 		end
 	end

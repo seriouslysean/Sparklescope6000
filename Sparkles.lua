@@ -254,9 +254,8 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
--- The loot as one word per slot for the log: the item's ID, "q" after a quest item and "x" and the count past one;
--- coins as "coin". Also whether any slot is a quest item: only a quest object drops one (isQuestItem, isCoin,
--- Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
+-- Only a quest object drops a quest item (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua). The words'
+-- form is in docs/design.md, "How each kind is recognized".
 local function Loot()
 	local slots = GetNumLootItems()
 	if not ns.toolkit.Readable(slots) then return "?", false end
@@ -276,8 +275,7 @@ local function Loot()
 	return #words > 0 and table.concat(words, ",") or "-", questItem
 end
 
--- What opening the picked object meant: a chest learned or already known, a quest object (any quest item in its
--- loot, so it opens only on its quest and the game sparkles it then), or loot that teaches nothing.
+-- A quest object opens only on its quest, and the game sparkles it then, so it is never learned.
 local function Outcome(id, questItem)
 	local source = GetLootSourceInfo(1)
 	if not ns.toolkit.Readable(source) or source ~= UnitGUID("softinteract") then return "source_mismatch" end
@@ -297,9 +295,7 @@ local function Outcome(id, questItem)
 	return new and "learned" or "known"
 end
 
--- Chests are learned by opening one: the object the loot came from, when it is the Interact Key's pick with the
--- plain interact cursor (not a herb or ore) and its loot holds no quest item. Loot from a bag item never counts.
--- Every object's loot is logged with what it meant and where, for the chest list and for anyone adding to it.
+-- Loot from a bag item never counts. Every object's loot is logged, so the chest list can grow from players' logs.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local id = ObjectID("softinteract")
@@ -355,9 +351,8 @@ local events = {
 			if AnyKindOn() then ns.toolkit:SayOnce(ns.module, ns.account, "interactOffTold", ns.voice.interactOff) end
 		end
 	end,
-	-- On the next frame, after the game's own handler sets or removes its gamepad temporaries; coalesced, so
-	-- the run counts in the frame's timed work.
-	INPUT_DEVICE_INTERFACE_TRANSITION = ns.toolkit:Coalesce(ns.module, function() ns.Refresh() end, nil, "input refresh"),
+	-- On the next frame, after the game's own handler sets or removes its gamepad temporaries.
+	INPUT_DEVICE_INTERFACE_TRANSITION = ns.toolkit:Coalesce(ns.module, ns.Refresh, nil, "input refresh"),
 }
 
 function ns.StartSparkles()
