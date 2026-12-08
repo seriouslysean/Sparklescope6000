@@ -12,6 +12,7 @@
 -- 7. A quest object that drops ordinary loot beside its quest item (Mathystra Relic) was learned and announced as a
 --    chest, so it sparkled for players not on its quest, who cannot open it.
 -- 8. Opening an object left no line in a tester build's log that said what it dropped and what that meant.
+-- 9. A kind sparkles with its checkbox off (guarded for herbs and chests, each its own branch in Sparkles.lua Kind).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -136,13 +137,22 @@ describe("chest forgetting", function()
 end)
 
 describe("the sparkle", function()
-	it("shows on a picked herb for a herbalist", function()
-		local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
-		client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
-		assert.are.same({}, client.errors)
-		assert.are.same({}, client.standInLimits)
-		assert.is_true(client.sparkle and client.sparkle.shown)
-	end)
+	local cases = {
+		{ name = "shows on a picked herb for a herbalist", picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
+		{ name = "stays off a herb with Herbs and Ore off", picked = HERB_GUID, cursor = HERB_CURSOR, off = "nodes" },
+		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT, shown = true },
+		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT, off = "chests" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local character = case.off and { schema = 6, [case.off] = false } or nil
+			local client = Load({ picked = case.picked, cursor = case.cursor, character = character })
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			assert.are.same({}, client.errors)
+			assert.are.same({}, client.standInLimits)
+			assert.are.equal(case.shown == true, client.sparkle ~= nil and client.sparkle.shown == true)
+		end)
+	end
 end)
 
 describe("saved options", function()
