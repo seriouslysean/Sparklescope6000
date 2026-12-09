@@ -1,7 +1,7 @@
 -- GPL-3.0 with additional terms under section 7: README.md, "License".
 
--- The log (docs/dev.md): what the client does around the Interact Key's target, in a working build. A
--- tester build, which every beta and release is, keeps only the toolkit's lines and what testerKeep lists.
+-- The log (docs/dev.md). A tester build, which every beta and release is, keeps only the toolkit's lines
+-- and what testerKeep lists.
 local _, ns = ...
 
 --@debug@
@@ -23,7 +23,7 @@ local function Is(value)
 	return toolkit.Readable(value) and value and true or false
 end
 
--- What a report of a missing or wrong sparkle needs, in the kit's one state line; toolkit docs/rules.md, "Tester build".
+-- What a report of a missing or wrong sparkle needs (toolkit docs/rules.md, "Tester build").
 ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract" }
 function ns.module.state()
@@ -31,8 +31,7 @@ function ns.module.state()
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
 		"bobber", db.bobber ~= false, "share", toolkit:SharesFinds(ns.module)
 end
--- Each object looted says where it was, to the spot, for the chest list; no watch handler runs, since what is
--- kept is traced by shipped code.
+-- The chest list needs each looted object's spot. No watch handler runs: shipped code traces what is kept.
 ns.module.testerFacts = { place = true, position = true }
 -- A setting changed answers "why did sparkles stop?" between two state lines.
 ns.module.testerKeep = { ["object looted"] = true, ["setting changed"] = true }
@@ -45,7 +44,7 @@ end
 local cursorTexture
 local function Cursor(unit)
 	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
-	-- The type cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
+	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
 	return ok and Is(hasCursor) and Text(cursorTexture:GetTexture()) or "-"
 end
@@ -64,8 +63,8 @@ local function Describe(unit)
 	return "guid", kind .. ":" .. Text(id), "name", Text(UnitName(unit)),
 		"object", Text(UnitIsGameObject(unit)), "dead", Text(UnitIsDead(unit)),
 		"player", Text(UnitIsPlayer(unit)), "attackable", Text(UnitCanAttack("player", unit)),
-		-- An object's only: a creature's cursor is not what sparkles, and its first read can take 37 ms
-		-- (Deck, 2026-12-07: a flight master's, 36.1 ms), a spike the release build never pays.
+		-- Objects only: a creature's first cursor read can take 36.1 ms (Deck, 2026-12-07, a flight master),
+		-- and a creature never sparkles.
 		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", Text(plate), "plate_icon", Text(icon)
 end
 
@@ -85,7 +84,7 @@ function handlers.NAME_PLATE_UNIT_REMOVED(unit)
 	toolkit:Trace(ns.module, "plate removed", "unit", unit)
 end
 
--- Forever names carry a surname that the spell target includes, so the target is matched on its first word.
+-- Forever names carry a surname that the spell target includes, so match the target's first word.
 function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
 	if unit ~= "player" then return end
 	local toSelf = "?"
@@ -113,12 +112,12 @@ function handlers.PLAYER_UPDATE_RESTING()
 	toolkit:Trace(ns.module, "resting", "now", (IsResting()))
 end
 
--- What would be learned: the object that was the Interact Key's target when loot opened.
+-- The object that would be learned: the Interact Key's target when loot opened.
 function handlers.LOOT_OPENED(autoLoot, isFromItem)
 	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe("softinteract"))
 end
 
--- Gathering skill, to compare with what a node's tooltip asks for.
+-- To compare with the skill a node's tooltip asks for.
 local function Skills()
 	for _, index in ipairs({ GetProfessions() }) do
 		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
@@ -137,9 +136,8 @@ function ns.Perf(name, started)
 	toolkit:Time(ns.module, name, started)
 end
 
--- At each screenshot, what sizes the sparkle: the plate's scale (the game shrinks plates with distance)
--- and the camera zoom. Nameplates are restricted, so their screen position cannot be read; the plate's
--- and the object's places are read off the screenshot (docs/dev.md, "Positioning").
+-- Nameplates are restricted, so read the plate's and the object's places off the screenshot
+-- (docs/dev.md, "Positioning").
 function handlers.SCREENSHOT_SUCCEEDED()
 	local plate = C_NamePlate.GetNamePlateForUnit("softinteract")
 	local _, id = GUIDFields(UnitGUID("softinteract"))
@@ -149,8 +147,7 @@ function handlers.SCREENSHOT_SUCCEEDED()
 		"screen", (table.concat({ GetPhysicalScreenSize() }, "x")))
 end
 
--- The zoom after each mouse-wheel step, once the camera settles, so screen captures can be matched to it by
--- their time: the zoom has no event, and the wheel calls these globals.
+-- The zoom has no event: log it once the camera settles after a wheel step, so screen captures match it by time.
 local zoomPending
 local function LogZoom()
 	zoomPending = nil
@@ -163,7 +160,8 @@ local function ZoomStep()
 	C_Timer.After(0.5, LogZoom)
 end
 
--- Started by Core once the saved data and the options are ready.
+-- Core calls this once the saved data and the options are ready.
+
 function ns.StartWorkingLog()
 	ns.account.devObjects, ns.account.devObjectCount = nil, nil
 	toolkit:StartLog(ns.module, ns.account, handlers)
