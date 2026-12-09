@@ -6,7 +6,7 @@ local _, ns = ...
 local wire = ns.toolkit.wire
 
 ns.share = ns.toolkit:NewShare(ns.module, {
-	prefix = "Sparkle", -- the addon's name fills the 16 characters a prefix may have
+	prefix = "Sparkle", -- the addon's name fills the kit's 16-character prefix limit (Work.lua, MAX_PREFIX_LENGTH)
 	protocol = 1,
 	kinds = { chest = true },
 	wire = function(_, context) return { k = "chest", o = context.id } end,

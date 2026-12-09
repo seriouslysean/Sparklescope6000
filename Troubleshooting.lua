@@ -79,7 +79,6 @@ local function UnitFacts(unit)
 		-- Objects only: a creature's first cursor read can take 36.1 ms (Deck, 2026-12-07, a flight master),
 		-- and a creature never sparkles.
 		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", toolkit.Describe(plate), "plate_icon", toolkit.Describe(icon),
-		-- question soft target plate_scale: does the plate, and so the sparkle, draw at one size on the Deck and the Mac?
 		"plate_scale", toolkit.Describe(plateScale)
 end
 

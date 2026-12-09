@@ -6,7 +6,7 @@ local toolkit = ns.toolkit
 -- One sparkle on the object the Interact Key has picked, when its kind is on (docs/design.md).
 
 local PICK = "softinteract"
-local BOBBER_ID = 35591 -- the same for every cast
+local BOBBER_ID = 35591 -- the Fishing Bobber's game object ID
 local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 -- Herbs and ore share one checkbox: each shows only with its profession.
 local NEEDS = { herbs = HERBALISM_LINE, ore = MINING_LINE }
@@ -23,12 +23,12 @@ local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), INTERACT:lower()
 
 -- The world's own fireflies: small points of light look right at any distance, and the distance cannot be read.
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2
-local STAND = 0 -- the effect's own animation (AnimationDataEnum)
+local STAND = 0 -- the effect's own animation; Blizzard passes a literal 0 too (Blizzard_SharedXMLGame/StaticModelInfo.lua:19)
 -- Wider than the swarm drifts, so no firefly is cut off at the edge.
 local WIDTH, HEIGHT = 200, 200
 local DROP = -28 -- the effect's middle below the plate's bottom, toward the object
 local LOOK = { drop = DROP, scale = 1 }
--- The bobber floats right under its plate and stands about a quarter of a herb's height (docs/design.md, "Sizes").
+-- The bobber floats right under its plate; its 0.45 is set by eye (docs/design.md, "Camera").
 local LOOKS = { bobber = { drop = 0, scale = 0.45 } }
 -- The swarm's size in the window goes as 1 / (distance * tan(fov / 2)) (docs/design.md, "Camera"). This far
 -- back draws the swarm tight; the particle scale brings each firefly back to a size that reads.
@@ -41,8 +41,9 @@ local SWARMS = 2
 local BASE_SPEED = 0.67
 local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.4
 
--- An object's on-screen size goes as 1 / (zoom + its distance ahead), measured at 3 and 15 yards (docs/design.md,
--- "Zoom"). The distance cannot be read, so OBJECT_AHEAD is off by the same factor at both ends.
+-- An object's on-screen size goes as 1 / (zoom + its distance ahead), fitted on two objects whose distances came
+-- out at 3 and 15 yards (docs/design.md, "Zoom"). The distance cannot be read, so OBJECT_AHEAD is off by the
+-- same factor at both ends.
 local OBJECT_AHEAD = 6
 local REFERENCE_ZOOM, REFERENCE_SCALE = 5.55, 2.0
 -- Closer in, a near object outgrows the 6-yard guess and the sparkle climbs over it.
@@ -65,8 +66,8 @@ local function ObjectID(unit)
 	return kind == "GameObject" and id or nil
 end
 
--- Loading the effect stalls its frame (5.9 ms on the Deck, more from a cold disk): load it at world entry,
--- behind the loading screen.
+-- Loading the effect stalls its frame (1.4 to 7.1 ms on the Deck, build a375cf5; docs/design.md, "Cost"): load it
+-- at world entry, behind the loading screen.
 local function Build()
 	if sparkle then return end
 	local started = ns.Perf and debugprofilestop()
@@ -210,8 +211,8 @@ local function Show(plate, kind)
 	local look = LOOKS[kind] or LOOK
 	if plate == shownPlate and look == shownLook then return end
 	shownPlate, shownLook = plate, look
-	-- If the game refuses the parent (a plate protected in a fight), the anchor alone still follows the
-	-- plate, without its scale.
+	-- If the game refuses the parent (CheckAllowChangeParent; docs/design.md, "Drawing"), the anchor alone still
+	-- follows the plate, without its scale.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
 	toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", (InCombatLockdown()))
@@ -259,8 +260,8 @@ local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
 -- A share's merge calls back once per batch received (Finds.lua).
 ns.UpdateLater = updateLater
 
--- Only a quest object drops a quest item (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua). Word
--- form: docs/design.md, "How each kind is recognized".
+-- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua:228).
+-- Word form: docs/design.md, "How each kind is recognized".
 local function Loot()
 	local slots = GetNumLootItems()
 	if not toolkit.Readable(slots) then return "?", false end

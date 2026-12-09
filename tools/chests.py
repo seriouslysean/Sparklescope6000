@@ -5,7 +5,7 @@ Inputs, downloaded by hand and not committed (docs/data.md, "Chest list"):
   1. cmangos classic-db Full_DB (GPL-3.0), e.g. Full_DB/ClassicDB_1_12_1_z2815.sql.gz from
      github.com/cmangos/classic-db: gameobject_template gives each object's type and lock.
   2. The Forever client's Lock table as CSV from wago.tools for the build, e.g.
-     https://wago.tools/db2/Lock/csv?build=1.60.1.71139: which lock types a lock needs.
+     https://wago.tools/db2/Lock/csv?build=1.60.1.71346: which lock types a lock needs.
 
 A chest is a gameobject_template row of type 3 (the game's chest type, used for every lootable object)
 whose lock does not need Herbalism (lock type 2) or Mining (lock type 3), from the client's LockType table,
