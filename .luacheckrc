@@ -13,3 +13,7 @@ read_globals = {
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
 }
 files["tests"] = { std = "+busted", ignore = { "111", "112", "113", "121", "122", "142", "143", "211" } }
+
+-- Natives the client's documentation and Blizzard's own code do not name (toolkit rules, "Tests").
+-- undocumented: GetCameraZoom, the camera zoom is read from it in play (Sparkles.lua; the "camera zoomed" log lines)
+-- undocumented: GetLootSourceInfo, an opened loot window's source is read from it in play (Troubleshooting.lua; the "loot opened" log lines)
