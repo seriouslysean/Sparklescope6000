@@ -7,7 +7,7 @@
 | `schema` | Saved data layout number (7); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level, 6 moves Share My Finds to the account, 7 drops `interactOffTold` |
 | `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
-| `found.chests[objectID]` | Chests this account opened: `{ t = server time, rev = revision }`; never shipped |
+| `found.chests[objectID]` | Chests this account opened: `{ rev = revision }`; never shipped. Saves from before this hold a `t`, which nothing reads |
 | `shared.chests[objectID]` | Chests a group, guild or friend opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on |
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
 | `platesTold` | The one-time object plates line has been said |

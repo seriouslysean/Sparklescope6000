@@ -38,7 +38,7 @@ end
 
 -- Keep a chest learned from its loot and offer it to peers.
 function ns.FoundChest(id)
-	local entry = { t = GetServerTime() }
+	local entry = {}
 	ns.account.found.chests[id] = entry
 	ns.share:Mark(entry, { id = id })
 end

@@ -39,6 +39,7 @@
 --     it read once.
 -- 24. Each SKILL_LINES_CHANGED (three at login) and each batch a share merged read the pick at once, and the
 --     share's also set the plates again.
+-- 25. A learned chest saved the server time, which nothing reads, in the account's file.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -144,6 +145,7 @@ describe("chest learning", function()
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
+			assert.is_nil((ns.account.found.chests[2852] or {}).t)
 			assert.are.equal(case.learned, table.concat(client.chat, "\n"):find("Container of unknown origin", 1, true) ~= nil)
 		end)
 	end
