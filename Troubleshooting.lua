@@ -148,17 +148,10 @@ function handlers.SCREENSHOT_SUCCEEDED()
 end
 
 -- The zoom has no event: log it once the camera settles after a wheel step, so screen captures match it by time.
-local zoomPending
-local function LogZoom()
-	zoomPending = nil
+local ZoomStep = toolkit:Coalesce(ns.module, function()
 	toolkit:Trace(ns.module, "camera zoomed", "zoom", Text(GetCameraZoom()), "sparkle_scale",
 		(Text(ns.SparkleFrame() and ns.SparkleFrame():GetScale())))
-end
-local function ZoomStep()
-	if zoomPending then return end
-	zoomPending = true
-	C_Timer.After(0.5, LogZoom)
-end
+end, 0.5, "zoom log")
 
 -- Core calls this once the saved data and the options are ready.
 
