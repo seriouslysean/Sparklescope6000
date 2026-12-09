@@ -57,7 +57,7 @@ Chests:
 - An addon cannot attach an effect to a world object or read where its base is on screen.
   - The game gives only the picked object's nameplate, a screen frame it keeps over the object's top.
   - No API gives an object's base: `nameplateOtherAtBase` is a secure setting, and `ClosestGameObjectPosition` is secret.
-- So the sparkle is one of Blizzard's effects as it is: the world's own drifting fireflies (`world/critter/fireflies/fireflies01.m2`, file 190731).
+- So the sparkle is one of Blizzard's effects as it is: the world's own drifting fireflies (`world/critter/fireflies/fireflies01.m2`, file 190731 in the wago.tools file list).
   - It sits in a `ModelScene` parented to the picked object's plate, centered a little under the plate's bottom, so the engine carries its place every frame.
   - Fireflies are small points of light, so they look right at any distance. A larger burst looks too big far away.
   - With the camera turning, fireflies stay on the object. An effect that sits on the object in the world, such as the loot glitter, slides off a frame drawn over the plate.
@@ -92,7 +92,7 @@ The scene's camera sits behind and above the swarm and looks at it, placed as Bl
 |---|---|---|
 | Distance times tan(view / 2) | 9 x tan(0.39) = 3.70 | The framing: how large the swarm is in its window, fixed by eye on the Deck. Any distance and view with this product frame the swarm the same |
 | View | 0.78 | Set with distance 9 to keep that framing. No measurement stands behind the value itself |
-| Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye in the Mac mouse-wheel session |
+| Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye on the Mac with the mouse wheel |
 
 ## Zoom
 
@@ -111,7 +111,8 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - Two objects and two characters; a character of another height moves the numbers a little.
 - Close in, below zoom 6 or so, the game removes the picked object's plate and adds it again a moment later (Mac, 2026-12-08, Khadgar's Whisker and Goldthorn: plate removed then added within a second, three times). The pick is read again on the next frame, not inside the removal, where the game still gives back the plate being removed.
 - The zoom has no event. The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`, which are hooked, and the size follows every frame until the camera holds still 0.3 seconds.
-- Any other zoom change, such as a gamepad zoom, is picked up the next time a sparkle shows. Not yet measured on the Deck.
+- Any other zoom change, such as a gamepad zoom, is picked up the next time a sparkle shows. Not measured on the Deck.
+
 
 ## Known limits
 
