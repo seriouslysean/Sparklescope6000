@@ -15,6 +15,5 @@ ns.voice = {
 	interactOff = { noise = L["sputters"],
 		report = L["Unable to augment object visual glitter factor! Please enable the \"%s\" setting!"]:format(ENABLE_INTERACT_TEXT) },
 	-- A chest on no list, found or shared was opened and learned. Behind Show Chat Alerts.
-
 	chestLearned = { noise = L["flickers"], report = L["Container of unknown origin detected! Glitter resonance harnessed in the lens array, sparkle emitters calibrated!"] },
 }
