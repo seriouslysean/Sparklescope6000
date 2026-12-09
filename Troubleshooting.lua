@@ -106,11 +106,20 @@ function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	toolkit:Time(ns.module, "soft target read", started)
 end
 
+-- Only an object's or the pick's plate can carry a sparkle; every other unit's was 94% of these lines
+-- (3,428 of 3,655 in a 19,201-line Deck log).
+local function Ours(unit)
+	return Is(UnitIsGameObject(unit)) or Is(UnitIsUnit(unit, PICK))
+end
+
 function handlers.NAME_PLATE_UNIT_ADDED(unit)
+	if not Ours(unit) then return end
 	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", Text(UnitIsUnit(unit, PICK)), Describe(unit))
 end
 
+-- The unit still reads while its plate is removed (Blizzard_NamePlates.lua, OnNamePlateRemoved).
 function handlers.NAME_PLATE_UNIT_REMOVED(unit)
+	if not Ours(unit) then return end
 	toolkit:Trace(ns.module, "plate removed", "unit", unit)
 end
 
