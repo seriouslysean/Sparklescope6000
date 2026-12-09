@@ -23,7 +23,7 @@ local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), INTERACT:lower()
 
 -- The world's own fireflies: small points of light look right at any distance, and the distance cannot be read.
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2
-local STAND = 0 -- the effect's own animation; Blizzard passes a literal 0 too (Blizzard_SharedXMLGame/StaticModelInfo.lua:19)
+local STAND = 0 -- the effect's own animation; Blizzard passes a literal 0 too (Blizzard_SharedXMLGame/StaticModelInfo.lua)
 -- Wider than the swarm drifts, so no firefly is cut off at the edge.
 local WIDTH, HEIGHT = 200, 200
 local DROP = -28 -- the effect's middle below the plate's bottom, toward the object
@@ -72,7 +72,7 @@ local function Build()
 	if sparkle then return end
 	local started = ns.Perf and debugprofilestop()
 	-- No parent: with the gamepad interface on, Blizzard's CreateFrame hook refreshes the navigation of the
-	-- parent passed and leaves a parentless frame alone (Blizzard_GamepadSmartNavigation/SmartNavigation.lua:260-264).
+	-- parent passed and leaves a parentless frame alone (Blizzard_GamepadSmartNavigation/SmartNavigation.lua).
 	sparkle = CreateFrame("ModelScene")
 	-- A frame is made shown, and nothing hides it until a sparkle is shown and hidden.
 	sparkle:Hide()
@@ -139,7 +139,7 @@ local function Kind(unit, id)
 end
 
 -- With the Interact Key's keyboard part off, nothing is picked on keyboard. Blizzard's own test of that part
--- (Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua:7).
+-- (Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua).
 local function InteractOn()
 	if toolkit.IsGamepadUI() then return true end
 	return (tonumber(GetCVar(INTERACT)) or 0) > Enum.SoftTargetEnableFlags.Gamepad
@@ -211,8 +211,7 @@ local function Show(plate, kind)
 	local look = LOOKS[kind] or LOOK
 	if plate == shownPlate and look == shownLook then return end
 	shownPlate, shownLook = plate, look
-	-- If the game refuses the parent (CheckAllowChangeParent; docs/design.md, "Drawing"), the anchor alone still
-	-- follows the plate, without its scale.
+	-- The game may refuse the parent (CheckAllowChangeParent; docs/design.md, "Drawing"): draw from UIParent then.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
 	toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", (InCombatLockdown()))
@@ -260,7 +259,7 @@ local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
 -- A share's merge calls back once per batch received (Finds.lua).
 ns.UpdateLater = updateLater
 
--- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua:228).
+-- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
 -- Word form: docs/design.md, "How each kind is recognized".
 local function Loot()
 	local slots = GetNumLootItems()
@@ -302,7 +301,7 @@ local function Settle(id, questItem)
 	return new and "learned" or "known"
 end
 
--- Log every object's loot, so the chest list can grow from players' logs.
+-- Settle what loot from the pick means: learn or forget a chest, and log the outcome.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local id = ObjectID(PICK)
@@ -339,11 +338,10 @@ end
 local refreshLater = toolkit:Coalesce(ns.module, ns.Refresh, nil, "refresh")
 
 local events = {
-	-- Fires twice for one change, and a plate is added for each player that streams in: read the pick once,
-	-- on the next frame.
+	-- Fires twice for one change: read the pick once, on the next frame.
 	PLAYER_SOFT_INTERACT_CHANGED = updateLater,
 	-- A plate is added for every unit that comes into view; only the plate of a pick still waiting for one is read
-	-- again. Blizzard tells the pick's plate the same way (Blizzard_NamePlates/Blizzard_NamePlates.lua:197).
+	-- again. Blizzard tells the pick's plate the same way (Blizzard_NamePlates/Blizzard_NamePlates.lua).
 	-- The comparison can be secret or return nothing (Blizzard_APIDocumentationGenerated/UnitDocumentation.lua,
 	-- UnitIsUnit): then the plate may be the pick's, so read it.
 	NAME_PLATE_UNIT_ADDED = function(unit)
