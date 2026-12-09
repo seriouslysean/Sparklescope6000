@@ -153,6 +153,7 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
+| With Auto Loot, does a chest's loot come with no `LOOT_OPENED`, so it is never learned (kit docs/game.md, "Names, loot and places")? | A `loot ready` with `auto=true` and a chest's `source=`, and no `loot opened` beside it |
 - The sparkle's size cannot follow distance ("Drawing").
 - Needs the Interact Key on.
 - On the gamepad interface the game turns the Interact Key off in a fight with a hostile target (`Blizzard_GamepadTargeting/TargetLogic.lua`, `UpdateSoftTargetInteract`), so nothing sparkles then.

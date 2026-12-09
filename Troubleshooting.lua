@@ -159,8 +159,14 @@ function handlers.PLAYER_UPDATE_RESTING()
 end
 
 -- The object that would be learned: the Interact Key's target when loot opened.
-function handlers.LOOT_OPENED(_, isFromItem)
-	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe(PICK))
+function handlers.LOOT_OPENED(autoLoot, isFromItem)
+	toolkit:Trace(ns.module, "loot opened", "auto", Text(autoLoot), "from_item", Text(isFromItem),
+		"source", Text(GetLootSourceInfo(1)), Describe(PICK))
+end
+
+-- question loot ready: with Auto Loot, does a chest's loot come with no LOOT_OPENED, so it is never learned?
+function handlers.LOOT_READY(autoLoot)
+	toolkit:Trace(ns.module, "loot ready", "auto", Text(autoLoot), "source", Text(GetLootSourceInfo(1)), Describe(PICK))
 end
 
 -- Nameplates are restricted, so read the plate's and the object's places off the screenshot
