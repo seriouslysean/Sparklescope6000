@@ -127,7 +127,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - a held zoom key calls `MoveViewInStart` or `MoveViewOutStart` on key down, and `CameraZoomIn` or `CameraZoomOut` only on key up (`Blizzard_FrameXML/Bindings_Standard.xml`, `CAMERAZOOMIN` and `CAMERAZOOMOUT`);
   - the gamepad stick calls `CameraZoomIn` and `CameraZoomOut` each frame it is held (`Blizzard_GamepadTargeting/TargetLogic.lua`, `UpdateCameraZoom`). Unverified in game.
   - Settled from source (client 1.60.1.71346): the stick zooms only while the HUD modifier is held (both shoulders, the kit's game notes, "Gamepad buttons and bars"), or toggled on with `GamepadHudModifierUsesToggle`, and the gamepad action bar is shown (`TargetLogic.lua:187-199`; the right stick's axis binding, `:216`). It calls the global functions (`:78-84`), so the hooks see it. `Blizzard_GamepadTargeting` loads for this client's game type (`AllowLoadGameType: camelot`, its TOC), as `Blizzard_Gamepad` does, whose temporary values every Deck log shows. What the right stick does without the modifier is not in the UI source.
-- Any other zoom change is picked up the next time a sparkle shows.
+- Each sparkle shown starts the same follow, so a zoom still easing when it shows, or when its plate is added again, is followed. Any other zoom change is picked up the next time a sparkle shows.
 
 
 ## Known limits

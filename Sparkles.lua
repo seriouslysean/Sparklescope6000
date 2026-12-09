@@ -218,6 +218,9 @@ local function Show(plate, kind)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
+	-- The camera may still be easing from a zoom that began with no sparkle shown.
+	stillFor = 0
+	follower:Show()
 end
 
 local function Hide()

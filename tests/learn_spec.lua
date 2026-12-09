@@ -35,6 +35,8 @@
 --     pick at once, several times in one frame.
 -- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
 -- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
+-- 23. A sparkle shown, or put back on a re-added plate, while the camera still eased kept the size of the zoom
+--     it read once.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -464,22 +466,27 @@ describe("the sparkle's size while zooming", function()
 	local cases = {
 		{ name = "follows a zoom-in key from key down", hook = "MoveViewInStart" },
 		{ name = "follows a zoom-out key from key down", hook = "MoveViewOutStart" },
+		{ name = "follows a camera still easing when the sparkle shows" },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
-			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
-			client.NextFrame()
 			local follower
 			for _, frame in ipairs(client.frames) do
 				if frame.scripts.OnUpdate then follower = frame end
 			end
 			function follower:Show() self.running = true end
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
 			local scale
 			function client.sparkle:SetScale(value) scale = value end
+			-- The camera moves on after the sparkle shows; a hook case starts from a follower at rest.
 			GetCameraZoom = function() return 5.55 end
-			assert.is_function(client.hooks[case.hook])
-			client.hooks[case.hook]()
+			if case.hook then
+				follower.running = false
+				assert.is_function(client.hooks[case.hook])
+				client.hooks[case.hook]()
+			end
 			if follower.running then follower.scripts.OnUpdate(follower, 0.02) end
 			assert.are.same({}, client.errors)
 			assert.is_true(scale ~= nil and math.abs(scale - 2.0) < 1e-6, ("scale %s, want 2"):format(tostring(scale)))
