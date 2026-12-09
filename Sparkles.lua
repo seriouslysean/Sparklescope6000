@@ -338,9 +338,10 @@ local events = {
 	-- Fires twice for one change, and a plate is added for each player that streams in: read the pick once,
 	-- on the next frame.
 	PLAYER_SOFT_INTERACT_CHANGED = updateLater,
-	-- A plate is added for every unit that comes into view; only a pick still waiting for its plate is read again.
-	NAME_PLATE_UNIT_ADDED = function()
-		if awaitingPlate then updateLater() end
+	-- A plate is added for every unit that comes into view; only the plate of a pick still waiting for one is read
+	-- again. Blizzard tells the pick's plate the same way (Blizzard_NamePlates/Blizzard_NamePlates.lua:197).
+	NAME_PLATE_UNIT_ADDED = function(unit)
+		if awaitingPlate and UnitIsUnit(unit, PICK) then updateLater() end
 	end,
 	-- While this runs, the game still gives back the removed plate, for the pick too
 	-- (Blizzard_NamePlates.lua, OnNamePlateRemoved), so read the pick on the next frame. Zooming close

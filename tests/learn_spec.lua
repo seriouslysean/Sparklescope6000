@@ -43,6 +43,7 @@
 -- 26. With Chests off, opening a new chest still said the line that promises its sparkle.
 -- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
 --     chest list.
+-- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -69,6 +70,8 @@ local function Load(state)
 	client.unset.ChatThrottleLib = true
 	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
 	GetLootSourceInfo = function() return state.source end
+	-- The pick's own plate unit, when a case adds plates.
+	UnitIsUnit = function(a, b) return a == b or (b == "softinteract" and a == state.pickPlate) end
 	GetNumLootItems = function() return #(state.loot or { false }) end
 	GetLootSlotInfo = function(slot)
 		return nil, nil, 1, nil, 1, false, (state.loot or { false })[slot], nil, nil, false
@@ -415,13 +418,15 @@ end)
 describe("plates added after the pick is read", function()
 	local cases = {
 		{ name = "read a pick waiting for its plate again, once for many, and show it", picked = HERB_GUID,
-			cursor = HERB_CURSOR, plateLate = true, reads = 2, shown = true },
+			cursor = HERB_CURSOR, plateLate = true, pickPlate = "nameplate2", reads = 2, shown = true },
+		{ name = "do not read a waiting pick again for other units' plates", picked = HERB_GUID, cursor = HERB_CURSOR,
+			plateLate = true, reads = 1, shown = false },
 		{ name = "do not read a pick that does not sparkle again", picked = MAILBOX_GUID, cursor = INTERACT_CURSOR,
 			reads = 1, shown = false },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ picked = case.picked, cursor = case.cursor })
+			local client = Load({ picked = case.picked, cursor = case.cursor, pickPlate = case.pickPlate })
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
 			local plateFor = C_NamePlate.GetNamePlateForUnit
 			if case.plateLate then C_NamePlate.GetNamePlateForUnit = function() return nil end end
