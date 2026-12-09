@@ -8,7 +8,7 @@
 | `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
 | `found.chests[objectID]` | Chests this account opened: `{ t = server time, rev = revision }`; never shipped |
-| `shared.chests[objectID]` | Chests party, guild and friends opened (`true`); kept apart from found and never sent on |
+| `shared.chests[objectID]` | Chests party, guild and friends opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on |
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |

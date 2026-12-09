@@ -6,7 +6,7 @@ Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked. 
 - **Chests**: chests and crates. A chest of a kind not yet known sparkles after it has been opened once.
 - **Fishing Bobber**: your own bobber.
 
-With keyboard and mouse, sparkles need Enable Interact Key on. With a controller there is nothing to set.
+With keyboard and mouse, sparkles need Enable Interact Key on. With a controller there is nothing to set, but the game turns the Interact Key off in a fight with a hostile target, so nothing sparkles then.
 
 ## Sharing
 
@@ -19,6 +19,8 @@ A shared chest is only the kind of chest, never where or when. What sharing does
 Open an issue on [GitHub](https://github.com/seriouslysean/Sparklescope6000/issues) and attach your log.
 
 `_forever_\WTF\Account\<account>\SavedVariables\Sparklescope6000.lua`
+
+The log holds the map and position of each object you loot.
 
 ## Commands
 

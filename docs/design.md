@@ -128,5 +128,6 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - Where the game hides unit identity (`UnitGUID` and `PLAYER_SOFT_INTERACT_CHANGED` are marked `SecretWhenUnitIdentityRestricted`, `UnitDocumentation.lua`), the pick reads as no object and the sparkle hides. Whether that happens in ordinary play is for the working log.
 - The sparkle's size cannot follow distance ("Drawing").
 - Needs the Interact Key on.
+- On the gamepad interface the game turns the Interact Key off in a fight with a hostile target (`Blizzard_GamepadTargeting/TargetLogic.lua`, `UpdateSoftTargetInteract`), so nothing sparkles then.
 - A chest on no list does not sparkle until one of its kind has been opened.
 - An object anyone can open that also drops a quest item is learned only by a player not on that quest. Its loot looks like a quest object's.
