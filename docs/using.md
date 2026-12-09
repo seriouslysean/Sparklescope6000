@@ -14,14 +14,14 @@ Chests your group, guild and friends open sparkle for you too, if they share the
 
 A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. Share My Finds is one switch for all your characters; with it off, neither the finds nor the ID is sent.
 
+The log holds the map and position of each object you loot that is not a herb or ore.
+
+## Commands
+
+`/sparklescope` (or `/boltgrip sparklescope`) opens the options. `/sparklescope help` lists every command.
+
 ## Bugs, Suggestions?
 
 Open an issue on [GitHub](https://github.com/seriouslysean/Sparklescope6000/issues) and attach your log.
 
 `_forever_\WTF\Account\<account>\SavedVariables\Sparklescope6000.lua`
-
-The log holds the map and position of each object you loot.
-
-## Commands
-
-`/sparklescope` (or `/boltgrip sparklescope`) opens the options. `/sparklescope help` lists every command.
