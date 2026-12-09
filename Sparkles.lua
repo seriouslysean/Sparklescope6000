@@ -43,8 +43,7 @@ local CLOSEST_ZOOM = 5
 -- until it holds still this long.
 local SETTLE_SECONDS = 0.3
 
-local sparkle, cursorTexture, plateHeld, zoomScale, shownEffect, shownPlate, shownLook
-local actors = {}
+local sparkle, cursorTexture, plateHeld, zoomScale, shownPlate, shownLook
 
 local function ObjectID(unit)
 	local kind, id = ns.toolkit.GUID(UnitGUID(unit))
@@ -178,36 +177,26 @@ end
 -- Loading the effect stalls its frame (5.9 ms on the Deck, more from a cold disk): load it at world entry,
 -- behind the loading screen.
 local function Build()
-	if not sparkle then
-		-- No parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made inside an
-		-- open window taints it. SetParent is not hooked.
-		sparkle = CreateFrame("ModelScene")
-		sparkle:SetSize(WIDTH, HEIGHT)
-		sparkle:SetCameraFieldOfView(CAMERA_FOV)
-		sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
-		local x, y, z = sparkle:GetCameraForward()
-		sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
-		for swarm = 1, SWARMS do
-			local actor = sparkle:CreateActor()
-			actor:SetUseCenterForOrigin(true, true, true)
-			actor:SetParticleOverrideScale(PARTICLE_SCALE)
-			actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
-			actor.offset = (swarm - 1) * SWARM_OFFSET_SECONDS
-			actor.speed = BASE_SPEED * (1 - (swarm - 1) * SWARM_SPEED_STEP)
-			actors[swarm] = actor
-		end
+	if sparkle then return end
+	local started = ns.Perf and debugprofilestop()
+	-- No parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made inside an
+	-- open window taints it. SetParent is not hooked.
+	sparkle = CreateFrame("ModelScene")
+	sparkle:SetSize(WIDTH, HEIGHT)
+	sparkle:SetCameraFieldOfView(CAMERA_FOV)
+	sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
+	local x, y, z = sparkle:GetCameraForward()
+	sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
+	for swarm = 1, SWARMS do
+		local actor = sparkle:CreateActor()
+		actor:SetUseCenterForOrigin(true, true, true)
+		actor:SetParticleOverrideScale(PARTICLE_SCALE)
+		actor:SetYaw((swarm - 1) * 2 * math.pi / SWARMS)
+		actor:SetModelByFileID(EFFECT)
+		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - (swarm - 1) * SWARM_SPEED_STEP), (swarm - 1) * SWARM_OFFSET_SECONDS)
 	end
-	local effect = EFFECT
-	if effect ~= shownEffect then
-		local started = ns.Perf and debugprofilestop()
-		shownEffect = effect
-		for _, actor in ipairs(actors) do
-			actor:SetModelByFileID(effect)
-			actor:SetAnimation(STAND, nil, actor.speed, actor.offset)
-		end
-		ns.toolkit:Trace(ns.module, "effect set", "id", effect)
-		if ns.Perf then ns.Perf("effect load", started) end
-	end
+	ns.toolkit:Trace(ns.module, "effect set", "id", EFFECT)
+	if ns.Perf then ns.Perf("effect load", started) end
 end
 
 local function Show(plate, kind)
