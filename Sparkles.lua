@@ -46,7 +46,7 @@ local STAND = 0 -- the effect's own animation (AnimationDataEnum)
 -- (the pick's far edge); the distance cannot be read, so OBJECT_AHEAD is the value that is off by the same
 -- factor at both ends (docs/design.md, "Zoom"). The size at REFERENCE_ZOOM is the look approved on the Deck.
 local OBJECT_AHEAD = 6
-local REFERENCE_ZOOM, REFERENCE_SCALE = 5.55, 1.6
+local REFERENCE_ZOOM, REFERENCE_SCALE = 5.55, 2.0
 -- Closer in, an object near the player outgrows the 6-yard guess and the sparkle spreads and climbs over it, so the size
 -- holds at this zoom's (docs/design.md, "Zoom").
 local CLOSEST_ZOOM = 5
