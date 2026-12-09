@@ -40,6 +40,7 @@
 -- 24. Each SKILL_LINES_CHANGED (three at login) and each batch a share merged read the pick at once, and the
 --     share's also set the plates again.
 -- 25. A learned chest saved the server time, which nothing reads, in the account's file.
+-- 26. With Chests off, opening a new chest still said the line that promises its sparkle.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -128,6 +129,8 @@ end
 describe("chest learning", function()
 	local cases = {
 		{ name = "loot from the picked chest teaches it", fromItem = false, source = CHEST_GUID, learned = true },
+		{ name = "loot from the picked chest teaches it without a word with Chests off", fromItem = false,
+			source = CHEST_GUID, learned = true, said = false, character = { schema = 7, chests = false } },
 		{ name = "loot from a bag item teaches nothing", fromItem = true, source = CHEST_GUID, learned = false },
 		{ name = "loot whose source is not the pick teaches nothing", fromItem = false, source = BAG_ITEM_GUID,
 			learned = false },
@@ -139,14 +142,16 @@ describe("chest learning", function()
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = case.source, loot = case.loot,
-				account = { found = { chests = {} } } })
+				account = { found = { chests = {} } }, character = case.character })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
 			assert.is_nil((ns.account.found.chests[2852] or {}).t)
-			assert.are.equal(case.learned, table.concat(client.chat, "\n"):find("Container of unknown origin", 1, true) ~= nil)
+			local said = case.said
+			if said == nil then said = case.learned end
+			assert.are.equal(said, table.concat(client.chat, "\n"):find("Container of unknown origin", 1, true) ~= nil)
 		end)
 	end
 

@@ -307,7 +307,10 @@ local function Learn(_, isFromItem)
 	local outcome = Outcome(id, questItem)
 	toolkit:Trace(ns.module, "object looted", "id", id, "object_name", toolkit.Describe(UnitName(PICK)),
 		"outcome", outcome, "loot", loot, toolkit:Place(ns.module))
-	if outcome == "learned" and ns.db.announceChests ~= false then toolkit:Say(ns.module, ns.voice.chestLearned) end
+	-- The line promises a sparkle, so it waits for Chests; learning and sharing do not.
+	if outcome == "learned" and ns.db.chests ~= false and ns.db.announceChests ~= false then
+		toolkit:Say(ns.module, ns.voice.chestLearned)
+	end
 	if outcome == "learned" or outcome == "forgotten" then Update() end
 end
 
