@@ -7,7 +7,7 @@ max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
 	"bit", "ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "GetServerTime", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
-	"C_CVar", "C_Item", "C_NamePlate", "C_Spell", "CreateFrame",
+	"C_CVar", "C_Item", "C_NamePlate", "CreateFrame",
 	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "IsResting", "LibStub",
 	"SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",

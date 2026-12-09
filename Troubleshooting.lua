@@ -10,7 +10,7 @@ local WATCHED = {
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
 	"SoftTargetNameplateInteract", "SoftTargetNameplateSize", "SoftTargetWorldtextSize",
 	"SoftTargetFriend", "SoftTargetEnemy", "SoftTargetForce", "autoSelfCast", "autoInteract",
-	"Outline", "outlineModeShowLootEffectWhenDisabled", "graphicsOutlineMode", "OutlineEngineMode", "nameplateGameObjectMaxDistance",
+	"outlineModeShowLootEffectWhenDisabled", "graphicsOutlineMode", "nameplateGameObjectMaxDistance",
 }
 local watched = {}
 for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
@@ -84,18 +84,6 @@ function handlers.NAME_PLATE_UNIT_REMOVED(unit)
 	toolkit:Trace(ns.module, "plate removed", "unit", unit)
 end
 
--- Forever names carry a surname that the spell target includes, so match the target's first word.
-function handlers.UNIT_SPELLCAST_SENT(unit, target, _, spellID)
-	if unit ~= "player" then return end
-	local toSelf = "?"
-	if toolkit.Readable(target) and type(target) == "string" then
-		local me = UnitName("player")
-		toSelf = tostring(target == me or target:sub(1, #me + 1) == me .. " ")
-	end
-	toolkit:Trace(ns.module, "cast sent", "spell", Text(spellID), "name", Text(C_Spell.GetSpellName(spellID)),
-		"target", Text(target), "to_self", toSelf, "hard_target", Text(UnitExists("target")), Describe("softinteract"))
-end
-
 function handlers.CVAR_UPDATE(name, value)
 	if type(name) == "string" and watched[name:lower()] then toolkit:Trace(ns.module, "cvar changed", "name", name, "value", (Text(value))) end
 end
@@ -117,9 +105,10 @@ function handlers.LOOT_OPENED(autoLoot, isFromItem)
 	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe("softinteract"))
 end
 
--- To compare with the skill a node's tooltip asks for.
+-- To compare with the skill a node's tooltip asks for, at each change too: the kit's character line is
+-- written at world entry only. GetProfessions leaves an empty slot nil, which ipairs stops at.
 local function Skills()
-	for _, index in ipairs({ GetProfessions() }) do
+	for _, index in pairs({ GetProfessions() }) do
 		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
 		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", (Text(maxRank)))
 	end
