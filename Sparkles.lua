@@ -80,21 +80,21 @@ end
 -- Herbs and ore share one checkbox: each shows only with its profession.
 local NEEDS = { herbs = HERBALISM, ore = MINING }
 
--- The kind to sparkle, or nil and why. With anyKind, ignore the checkboxes.
-local function Kind(unit, anyKind)
+-- The kind to sparkle, or nil and why.
+local function Kind(unit)
 	local id = ObjectID(unit)
 	if not id then return nil, "not_object" end
 	if id == BOBBER_ID then
-		if ns.db.bobber == false and not anyKind then return nil, "bobber_off" end
+		if ns.db.bobber == false then return nil, "bobber_off" end
 		return "bobber"
 	end
 	local kind = CURSOR_KIND[Cursor(unit) or ""]
 	if NEEDS[kind] then
-		if ns.db.nodes == false and not anyKind then return nil, "nodes_off" end
+		if ns.db.nodes == false then return nil, "nodes_off" end
 		if not Knows(NEEDS[kind]) then return nil, "no_profession" end
 		return kind
 	elseif kind == "interact" and ns.KnownChest(id) then
-		if ns.db.chests == false and not anyKind then return nil, "chests_off" end
+		if ns.db.chests == false then return nil, "chests_off" end
 		return "chest"
 	end
 	return nil, "other"
