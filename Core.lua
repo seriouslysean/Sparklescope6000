@@ -10,7 +10,7 @@ ns.module.short = "sc" -- the working build's version line
 
 -- Saved data: chests by game object ID, found and shared kept apart (docs/data.md). Each migration takes
 -- the saved data one schema step forward.
-local SCHEMA = 6
+local SCHEMA = 7
 -- The options page's settings; everything else in the saved data is the account's (docs/data.md).
 local OPTIONS = { "nodes", "chests", "bobber", "announceChests" }
 local MIGRATIONS = {
@@ -44,6 +44,11 @@ local MIGRATIONS = {
 		if not db.newCharacter then return end
 		if db.newCharacter.shareFinds == false then db.shareFinds = false end
 		db.newCharacter.shareFinds = nil
+	end,
+	-- The Interact Key line is said at each login, so its once-only flag goes.
+	[7] = function(db)
+		db.interactOffTold = nil
+		if db.onceKeys then db.onceKeys.interactOffTold = nil end
 	end,
 }
 local CHARACTER_MIGRATIONS = {

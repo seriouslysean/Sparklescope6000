@@ -13,6 +13,8 @@
 --    chest, so it sparkled for players not on its quest, who cannot open it.
 -- 8. Opening an object left no line in a tester build's log that said what it dropped and what that meant.
 -- 9. A kind sparkles with its checkbox off (guarded for herbs and chests, each its own branch in Sparkles.lua Kind).
+-- 10. The Interact Key line was said once ever, so a player who missed it saw no sparkle on keyboard and no reason
+--     (Mac, 2026-12-08).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -184,4 +186,30 @@ describe("saved options", function()
 		_, ns = Load({ account = account })
 		assert.is_true(ns.toolkit:SharesFinds(ns.module))
 	end)
+end)
+
+describe("the Interact Key line", function()
+	local OFF = "glitter factor"
+	local cases = {
+		{ name = "is said at login with the key off", interact = "0", login = true, said = true },
+		{ name = "is said again at a later login, though said before", interact = "0", login = true, said = true,
+			account = { schema = 6, interactOffTold = true, onceKeys = { interactOffTold = true } } },
+		{ name = "is not said at a reload", interact = "0", login = false, said = false },
+		{ name = "is not said with the key on for keyboard", interact = "3", login = true, said = false },
+		{ name = "is not said with every kind off", interact = "0", login = true, said = false,
+			character = { schema = 6, nodes = false, chests = false, bobber = false } },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ account = case.account, character = case.character })
+			InputUtil = { IsGamepadUIEnabled = function() return false end } -- keyboard and mouse
+			-- The game's bit library, which the stand-in client lacks: the flags here are 0 to 3.
+			bit = { band = function(a, b) return (a % 4 >= 2 and b % 4 >= 2) and 2 or 0 end }
+			GetCVar = function(name) return name == "SoftTargetInteract" and case.interact or nil end
+			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.said, table.concat(client.chat, "\n"):find(OFF, 1, true) ~= nil)
+			assert.is_nil(ns.account.interactOffTold)
+		end)
+	end
 end)

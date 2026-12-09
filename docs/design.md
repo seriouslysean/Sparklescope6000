@@ -45,7 +45,7 @@ Chests:
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
 - It never turns the Interact Key on (toolkit decision 0072).
-  - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so once, to a character with any kind on.
+  - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Which object the Interact Key picks is the game's own: its range and arc are left at the player's or the game's values, because they also decide what the interact button acts on.

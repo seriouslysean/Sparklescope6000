@@ -345,12 +345,14 @@ local events = {
 		name = type(name) == "string" and name:lower()
 		if name == PLATES_LOWER then UpdatePlates() elseif name == INTERACT_LOWER then ns.Refresh() end
 	end,
-	PLAYER_ENTERING_WORLD = function()
+	-- The Interact Key line is said at each login: the setting stays the player's own (toolkit decision 0072), and a
+	-- line said once ever goes unseen by the next session that needs it.
+	PLAYER_ENTERING_WORLD = function(isLogin)
 		Build()
 		ns.Refresh()
 		if not InteractOn() then
 			ns.toolkit:Trace(ns.module, "interact key off", "device", "keyboard")
-			if AnyKindOn() then ns.toolkit:SayOnce(ns.module, ns.account, "interactOffTold", ns.voice.interactOff) end
+			if isLogin and AnyKindOn() then ns.toolkit:Say(ns.module, ns.voice.interactOff) end
 		end
 	end,
 	-- On the next frame, after the game's own handler sets or removes its gamepad temporaries.

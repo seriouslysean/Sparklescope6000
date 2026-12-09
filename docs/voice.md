@@ -8,7 +8,7 @@ Every line lives in `Voice.lua`.
 
 - "flickers. Lens array online! Marking objects in reach, monitoring glitter resonance!": object plates were turned on for a player whose own setting was off. Once per account.
 - "flickers. Calibration complete! Hyper-radiant sparkle emitters online!": the first sparkle ever shown. Once per account.
-- "sputters. Unable to augment object visual glitter factor! Please enable the "Enable Interact Key" setting!": world entry on keyboard with the Interact Key off and a sparkle kind on. Once per account, since the setting stays the player's own (kit decision 0072). The setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
+- "sputters. Unable to augment object visual glitter factor! Please enable the "Enable Interact Key" setting!": login on keyboard with the Interact Key off and a sparkle kind on. Each login, since the setting stays the player's own (kit decision 0072) and a line said once was missed. The setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
 - "flickers. Container of unknown origin detected! Glitter resonance harnessed in the lens array, sparkle emitters calibrated!": a chest on no list, found or shared, was opened and learned. Never for a quest object, whose loot holds a quest item: that is only logged. Behind Show Chat Alerts (kit decision 0079).
 
 ## Rules

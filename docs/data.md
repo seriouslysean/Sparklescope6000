@@ -4,7 +4,7 @@
 
 | Key | Holds |
 |---|---|
-| `schema` | Saved data layout number (6); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level, 6 moves Share My Finds to the account |
+| `schema` | Saved data layout number (7); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level, 6 moves Share My Finds to the account, 7 drops `interactOffTold` |
 | `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
 | `found.chests[objectID]` | Chests this account opened: `{ t = server time, rev = revision }`; never shipped |
@@ -12,7 +12,6 @@
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
-| `interactOffTold` | The one-time line that the Interact Key is off on keyboard has been said |
 | `devLog`, `devLogRun`, `watch` | The log: a working build's, or a tester build's, which every beta and release is. A tester build's holds the character's class, race, level and professions, the options and settings sparkles depend on, each setting changed, each object looted (docs/design.md, "How each kind is recognized"), the zones, sharing, speed and errors. Characters are numbered, not named; the text of a game error can still hold another player's name |
 | `characters` | Tester build: how many characters have been numbered |
 
