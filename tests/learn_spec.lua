@@ -130,16 +130,19 @@ describe("chest learning", function()
 		end)
 	end
 
-	-- A tester build keeps the debug blocks; the release build run of these specs has none, so no log.
+	-- A tester build keeps the debug blocks; the release build run of these specs has none, so it keeps no log.
 	local testerBuild = io.open("Troubleshooting.lua"):read("*a"):find("--@debug@", 1, true) ~= nil
-	it("logs what a looted object dropped and what it meant, in a tester build", function()
-		if not testerBuild then return end
+	it("logs what a looted object dropped and what it meant in a tester build, and nothing in a release", function()
 		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID, loot = { true, false },
 			build = "tester", account = { watch = true } })
 		client.Fire("LOOT_OPENED", false, false)
 		assert.are.same({}, client.errors)
-		local line = table.concat(ns.account.devLog or {}, "\n"):match("object looted[^\n]*")
-		assert.is_truthy(line and line:find("outcome=quest_object", 1, true) and line:find("loot=2589q,2590", 1, true))
+		if testerBuild then
+			local line = table.concat(ns.account.devLog or {}, "\n"):match("object looted[^\n]*")
+			assert.is_truthy(line and line:find("outcome=quest_object", 1, true) and line:find("loot=2589q,2590", 1, true))
+		else
+			assert.is_nil(ns.account.devLog)
+		end
 	end)
 end)
 
