@@ -309,6 +309,11 @@ function ns.Refresh()
 	Update()
 end
 
+-- On the gamepad interface the game sets the Interact Key again at every target change and combat start and end
+-- (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract), each with its own CVAR_UPDATE: refresh
+-- once, on the next frame.
+local refreshLater = toolkit:Coalesce(ns.module, ns.Refresh, nil, "refresh")
+
 local events = {
 	-- Fires twice for one change, and a plate is added for each player that streams in: read the pick once,
 	-- on the next frame.
@@ -335,7 +340,7 @@ local events = {
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
 		name = type(name) == "string" and name:lower()
-		if name == PLATES_LOWER then UpdatePlates() elseif name == INTERACT_LOWER then ns.Refresh() end
+		if name == PLATES_LOWER then UpdatePlates() elseif name == INTERACT_LOWER then refreshLater() end
 	end,
 	-- Say the Interact Key line at each login: the setting stays the player's own (toolkit decision 0072),
 	-- and a once-only line is missed.
@@ -355,7 +360,7 @@ local events = {
 		toolkit:Trace(ns.module, "plates released", "reason", "logout")
 	end,
 	-- Next frame, after the game's own handler sets or removes its gamepad temporaries.
-	INPUT_DEVICE_INTERFACE_TRANSITION = toolkit:Coalesce(ns.module, ns.Refresh, nil, "input refresh"),
+	INPUT_DEVICE_INTERFACE_TRANSITION = refreshLater,
 }
 
 function ns.StartSparkles()

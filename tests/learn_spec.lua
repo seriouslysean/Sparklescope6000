@@ -31,6 +31,8 @@
 --     read the picked object's cursor again.
 -- 18. In a city, with a mailbox or chair picked, every plate added read the pick's cursor again, though only a pick
 --     waiting for its plate can gain one.
+-- 19. On the gamepad interface, each Interact Key change the game makes at a target change or in a fight read the
+--     pick at once, several times in one frame.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -328,6 +330,27 @@ describe("a burst of events", function()
 			assert.are.same({}, client.errors)
 			assert.are.equal(1, client.cursorReads)
 			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
+		end)
+	end
+end)
+
+describe("Interact Key changes in one frame", function()
+	local cases = {
+		{ name = "read the pick once, on the next frame, for three changes", events = { "CVAR_UPDATE", "CVAR_UPDATE",
+			"CVAR_UPDATE" } },
+		{ name = "read the pick once for a change beside an input switch", events = { "CVAR_UPDATE",
+			"INPUT_DEVICE_INTERFACE_TRANSITION" } },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
+			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
+			InputUtil = { IsGamepadUIEnabled = function() return true end }
+			for _, event in ipairs(case.events) do client.Fire(event, "softTargetInteract", "1") end
+			assert.are.equal(0, client.cursorReads)
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.are.equal(1, client.cursorReads)
 		end)
 	end
 end)
