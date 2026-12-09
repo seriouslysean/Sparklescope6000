@@ -15,6 +15,8 @@
 -- 9. A kind sparkles with its checkbox off (guarded for herbs and chests, each its own branch in Sparkles.lua Kind).
 -- 10. The Interact Key line was said once ever, so a player who missed it saw no sparkle on keyboard and no reason
 --     (Mac, 2026-12-08).
+-- 11. Zooming close, the game removes the pick's plate and adds it again; the sparkle went straight back onto the
+--     plate being removed and jumped (Mac, 2026-12-08).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -210,6 +212,37 @@ describe("the Interact Key line", function()
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.said, table.concat(client.chat, "\n"):find(OFF, 1, true) ~= nil)
 			assert.is_nil(ns.account.interactOffTold)
+		end)
+	end
+end)
+
+describe("the pick's plate removed", function()
+	local cases = {
+		{ name = "leaves the sparkle off until the next frame", frames = 0, plateBack = true, shown = false },
+		{ name = "puts the sparkle back on the next frame if the plate is back", frames = 1, plateBack = true,
+			shown = true },
+		{ name = "leaves it off on the next frame while the plate is gone", frames = 1, plateBack = false, shown = false },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local queued = {}
+			C_Timer = { After = function(_, fn) queued[#queued + 1] = fn end }
+			local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			assert.is_true(client.sparkle.shown)
+			function client.sparkle:Hide() self.shown = false end
+			-- The pick's plate is nameplate1; while the removal runs the game still gives it back, for both units.
+			local plateFor = C_NamePlate.GetNamePlateForUnit
+			C_NamePlate.GetNamePlateForUnit = function(unit) return plateFor(unit == "nameplate1" and "softinteract" or unit) end
+			client.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
+			if not case.plateBack then C_NamePlate.GetNamePlateForUnit = function() return nil end end
+			for _ = 1, case.frames do
+				local now = queued
+				queued = {}
+				for _, fn in ipairs(now) do fn() end
+			end
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.shown, client.sparkle.shown == true)
 		end)
 	end
 end)

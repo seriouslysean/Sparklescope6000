@@ -256,6 +256,8 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
+local updateLater = ns.toolkit:Coalesce(ns.module, Update, nil, "plate removed")
+
 -- Only a quest object drops a quest item (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua). The words'
 -- form is in docs/design.md, "How each kind is recognized".
 local function Loot()
@@ -327,11 +329,13 @@ local events = {
 		if not shownPlate then Update() end
 	end,
 	-- Only the removal of the plate the sparkle sits on matters; the game still answers which plate a
-	-- removed unit had while this runs (Blizzard_NamePlates.lua, OnNamePlateRemoved).
+	-- removed unit had while this runs (Blizzard_NamePlates.lua, OnNamePlateRemoved), for the pick too, so the
+	-- pick is read again on the next frame: read now, it gives back the plate being removed. The game removes
+	-- and adds the pick's plate again as the camera zooms close (docs/design.md, "Zoom").
 	NAME_PLATE_UNIT_REMOVED = function(unit)
 		if shownPlate and C_NamePlate.GetNamePlateForUnit(unit) == shownPlate then
 			Hide()
-			Update()
+			updateLater()
 		end
 	end,
 	LOOT_OPENED = Learn,
