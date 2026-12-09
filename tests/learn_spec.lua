@@ -21,6 +21,8 @@
 --     plate being removed and jumped (Mac, 2026-12-08).
 -- 12. Zoomed close to a near object, the sparkle kept growing and spread and climbed over it (Mac, 2026-12-08).
 -- 13. With the camera zoom unreadable, the sparkle drew at scale 1, half the approved look.
+-- 14. Another addon's RemoveTempCVar of object plates raises no event, so on keyboard plates stayed off and
+--     nothing sparkled until the next login or setting change.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -193,6 +195,16 @@ describe("saved options", function()
 	end)
 end)
 
+-- Keyboard and mouse, with the game settings in cvars: a temporary value replaces it, a removal brings back own.
+local function Keyboard(cvars, own)
+	InputUtil = { IsGamepadUIEnabled = function() return false end }
+	-- The game's bit library, which the stand-in client lacks: the flags here are 0 to 3.
+	bit = { band = function(a, b) return (a % 4 >= 2 and b % 4 >= 2) and 2 or 0 end }
+	GetCVar = function(name) return cvars[name] end
+	C_CVar = { SetTempCVar = function(name, value) cvars[name] = value end,
+		RemoveTempCVar = function(name) cvars[name] = (own or {})[name] end }
+end
+
 describe("the Interact Key line", function()
 	local OFF = "glitter factor"
 	local cases = {
@@ -207,14 +219,34 @@ describe("the Interact Key line", function()
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client, ns = Load({ account = case.account, character = case.character })
-			InputUtil = { IsGamepadUIEnabled = function() return false end } -- keyboard and mouse
-			-- The game's bit library, which the stand-in client lacks: the flags here are 0 to 3.
-			bit = { band = function(a, b) return (a % 4 >= 2 and b % 4 >= 2) and 2 or 0 end }
-			GetCVar = function(name) return name == "SoftTargetInteract" and case.interact or nil end
+			Keyboard({ SoftTargetInteract = case.interact })
 			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.said, table.concat(client.chat, "\n"):find(OFF, 1, true) ~= nil)
 			assert.is_nil(ns.account.interactOffTold)
+		end)
+	end
+end)
+
+describe("object plates", function()
+	local cases = {
+		{ name = "are held again when another addon removes them while a herb is picked", picked = HERB_GUID,
+			cursor = HERB_CURSOR, plates = "1" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = case.picked, cursor = case.cursor })
+			local own = { SoftTargetInteract = "3", SoftTargetIconGameObject = "0" }
+			local cvars = { SoftTargetInteract = "3", SoftTargetIconGameObject = "0" }
+			Keyboard(cvars, own)
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			assert.are.equal("1", cvars.SoftTargetIconGameObject)
+			-- The other addon's removal, which raises no event; the picked herb has no plate until plates are on.
+			C_CVar.RemoveTempCVar("SoftTargetIconGameObject")
+			C_NamePlate.GetNamePlateForUnit = function() return nil end
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.plates, cvars.SoftTargetIconGameObject)
 		end)
 	end
 end)

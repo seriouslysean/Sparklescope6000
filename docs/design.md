@@ -41,7 +41,8 @@ Chests:
 ## Game settings
 
 - On keyboard, it holds object plates (`SoftTargetIconGameObject 1`) as a temporary value while any kind is on, so the picked object has a plate to draw on.
-  - It sets the value again if another addon clears it, and releases it when every kind is off.
+  - It sets the value again if another addon sets it to 0 (`CVAR_UPDATE`) or removes it, and releases it when every kind is off.
+  - A removal raises no event (the toolkit's game notes, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
 - It never turns the Interact Key on (toolkit decision 0072).
