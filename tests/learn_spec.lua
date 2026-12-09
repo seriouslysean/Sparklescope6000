@@ -37,6 +37,8 @@
 -- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
 -- 23. A sparkle shown, or put back on a re-added plate, while the camera still eased kept the size of the zoom
 --     it read once.
+-- 24. Each SKILL_LINES_CHANGED (three at login) and each batch a share merged read the pick at once, and the
+--     share's also set the plates again.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -329,14 +331,22 @@ describe("object plates", function()
 end)
 
 describe("a burst of events", function()
+	local function Fire(event)
+		return function(client, fire) client.Fire(event, "nameplate" .. fire) end
+	end
 	local cases = {
-		{ name = "reads the pick once for the soft target's two fires", event = "PLAYER_SOFT_INTERACT_CHANGED",
+		{ name = "reads the pick once for the soft target's two fires", burst = Fire("PLAYER_SOFT_INTERACT_CHANGED"),
 			fires = 2, picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
+		{ name = "reads the pick once for the skill changes at login", burst = Fire("SKILL_LINES_CHANGED"),
+			fires = 3, picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
+		-- The kit calls changed once per batch merged (Work.lua, Share:TakePassive and Share:FinishRequest).
+		{ name = "reads the pick once for a share's batches", fires = 2, picked = HERB_GUID, cursor = HERB_CURSOR,
+			shown = true, burst = function(_, _, ns) ns.share.spec.changed() end },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ picked = case.picked, cursor = case.cursor })
-			for unit = 1, case.fires do client.Fire(case.event, "nameplate" .. unit) end
+			local client, ns = Load({ picked = case.picked, cursor = case.cursor })
+			for fire = 1, case.fires do case.burst(client, fire, ns) end
 			client.NextFrame()
 			assert.are.same({}, client.errors)
 			assert.are.equal(1, client.cursorReads)

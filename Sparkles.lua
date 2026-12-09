@@ -253,6 +253,8 @@ local function Update()
 end
 
 local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
+-- A share's merge calls back once per batch received (Finds.lua).
+ns.UpdateLater = updateLater
 
 -- Only a quest object drops a quest item (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua). Word
 -- form: docs/design.md, "How each kind is recognized".
@@ -342,10 +344,11 @@ local events = {
 		end
 	end,
 	LOOT_OPENED = Learn,
+	-- Fires three times at each login (kit docs/game.md, "Professions and trainers").
 	SKILL_LINES_CHANGED = function()
 		known = nil
 		toolkit:Trace(ns.module, "skills read")
-		Update()
+		updateLater()
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)

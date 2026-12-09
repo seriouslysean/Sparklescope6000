@@ -26,7 +26,8 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 		return changed
 	end,
 	options = function() return ns.db end, -- sent while the account's Share My Finds is on; always taken in
-	changed = function() ns.Refresh() end,
+	-- A shared chest changes only which picks sparkle, never the plates setting.
+	changed = function() ns.UpdateLater() end,
 })
 
 function ns.InitFinds()
