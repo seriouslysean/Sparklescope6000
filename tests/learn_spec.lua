@@ -23,6 +23,8 @@
 -- 13. With the camera zoom unreadable, the sparkle drew at scale 1, half the approved look.
 -- 14. Another addon's RemoveTempCVar of object plates raises no event, so on keyboard plates stayed off and
 --     nothing sparkled until the next login or setting change.
+-- 15. After a reload, plates held before it stayed on with every kind turned off: the value outlived the
+--     addon's note that it held it.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -247,6 +249,24 @@ describe("object plates", function()
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.plates, cvars.SoftTargetIconGameObject)
+		end)
+	end
+
+	local logout = {
+		{ name = "held are let go at logout, which a reload fires", own = "0" },
+		{ name = "the player keeps on are left on at logout", own = "1" },
+	}
+	for _, case in ipairs(logout) do
+		it(case.name, function()
+			local client = Load({})
+			local own = { SoftTargetInteract = "3", SoftTargetIconGameObject = case.own }
+			local cvars = { SoftTargetInteract = "3", SoftTargetIconGameObject = case.own }
+			Keyboard(cvars, own)
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			assert.are.equal("1", cvars.SoftTargetIconGameObject)
+			client.Fire("PLAYER_LOGOUT")
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.own, cvars.SoftTargetIconGameObject)
 		end)
 	end
 end)

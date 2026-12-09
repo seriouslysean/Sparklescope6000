@@ -336,6 +336,13 @@ local events = {
 			if isLogin and AnyKindOn() then ns.toolkit:Say(ns.module, ns.voice.interactOff) end
 		end
 	end,
+	-- A reload keeps a temporary value but not plateHeld, so let go first; world entry holds it again.
+	PLAYER_LOGOUT = function()
+		if not plateHeld or ns.toolkit.IsGamepadUI() then return end
+		plateHeld = false
+		C_CVar.RemoveTempCVar(PLATES)
+		ns.toolkit:Trace(ns.module, "plates released", "reason", "logout")
+	end,
 	-- Next frame, after the game's own handler sets or removes its gamepad temporaries.
 
 	INPUT_DEVICE_INTERFACE_TRANSITION = ns.toolkit:Coalesce(ns.module, ns.Refresh, nil, "input refresh"),
