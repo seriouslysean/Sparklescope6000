@@ -10,7 +10,7 @@ read_globals = {
 	"C_CVar", "C_Item", "C_NamePlate", "CreateFrame",
 	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "IsResting", "LibStub",
 	"SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
-	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
+	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName", "IsMounted", "IsFlying", "UnitOnTaxi",
 }
 files["tests"] = { std = "+busted", ignore = { "111", "112", "113", "121", "122", "142", "143", "211" } }
 

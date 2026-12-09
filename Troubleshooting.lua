@@ -52,11 +52,14 @@ local function SparkleScale()
 	return Text(sparkle and sparkle:GetScale())
 end
 
+-- question cursor timed: how long does the first cursor read of a session for an object take?
 local cursorTexture
 local function Cursor(unit)
 	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
+	local started = debugprofilestop()
 	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
+	toolkit:Trace(ns.module, "cursor timed", "unit", unit, "ms", debugprofilestop() - started)
 	return ok and Is(hasCursor) and Text(cursorTexture:GetTexture()) or "-"
 end
 
@@ -110,6 +113,22 @@ end
 function handlers.NAME_PLATE_UNIT_REMOVED(unit)
 	toolkit:Trace(ns.module, "plate removed", "unit", unit)
 end
+
+-- question forbidden plate added: are object plates forbidden to addons in dungeons, raids and battlegrounds?
+function handlers.FORBIDDEN_NAME_PLATE_UNIT_ADDED(unit)
+	toolkit:Trace(ns.module, "forbidden plate added", "unit", unit)
+end
+
+-- question travel changed: does the game pick objects while mounted, flying or on a taxi?
+local function Travel()
+	toolkit:Trace(ns.module, "travel changed", "mounted", Text(IsMounted()), "flying", Text(IsFlying()),
+		"taxi", (Text(UnitOnTaxi("player"))))
+end
+handlers.PLAYER_MOUNT_DISPLAY_CHANGED = Travel
+handlers.UPDATE_SHAPESHIFT_FORM = Travel
+-- A taxi takes control away on boarding and gives it back on landing.
+handlers.PLAYER_CONTROL_LOST = Travel
+handlers.PLAYER_CONTROL_GAINED = Travel
 
 function handlers.CVAR_UPDATE(name, value)
 	if type(name) ~= "string" or not watched[name:lower()] then return end
