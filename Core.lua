@@ -66,8 +66,6 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	ns.InitFinds()
 	ns.InitSettings()
 	-- Defined inside Troubleshooting.lua's debug markers, which a tagged build keeps (kit docs/rules.md, "Tester build").
-
-
 	if ns.StartWorkingLog then ns.StartWorkingLog() end
 	ns.StartSparkles()
 end)
