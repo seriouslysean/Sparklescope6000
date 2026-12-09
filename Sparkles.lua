@@ -239,7 +239,7 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
-local updateLater = toolkit:Coalesce(ns.module, Update, nil, "sparkle update")
+local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
 
 -- Only a quest object drops a quest item (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua). Word
 -- form: docs/design.md, "How each kind is recognized".
