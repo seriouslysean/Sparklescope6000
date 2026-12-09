@@ -7,7 +7,6 @@ local _, ns = ...
 local BOBBER_ID = 35591 -- the same for every cast
 local HERBALISM, MINING = 182, 186 -- skill line IDs (SkillLine table)
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
-local KBM = 2 -- Enum.SoftTargetEnableFlags.Kbm; the kit's stand-in client has no Enum table
 local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), ("SoftTargetInteract"):lower()
 -- Each kind's cursor in reach and out of reach ("Unable"); other cursors (mail, vendors, quests) are not ours.
 local CURSOR_KIND = {
@@ -102,7 +101,7 @@ end
 -- With the Interact Key's keyboard part off, nothing is picked on keyboard.
 local function InteractOn()
 	if ns.toolkit.IsGamepadUI() then return true end
-	return bit.band(tonumber(GetCVar("SoftTargetInteract")) or 0, KBM) ~= 0
+	return bit.band(tonumber(GetCVar("SoftTargetInteract")) or 0, Enum.SoftTargetEnableFlags.Kbm) ~= 0
 end
 
 local function AnyKindOn()
