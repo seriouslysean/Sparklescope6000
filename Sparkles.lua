@@ -271,7 +271,8 @@ local function Outcome(id, questItem)
 		return "forgotten"
 	end
 	if kind ~= "interact" then return "other_cursor" end
-	if found then return "known" end
+	-- Every peer ships the list, so a listed chest is neither saved nor sent.
+	if found or ns.chestList[id] then return "known" end
 	local new = not ns.KnownChest(id)
 	ns.FoundChest(id)
 	return new and "learned" or "known"

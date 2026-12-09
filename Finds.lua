@@ -20,7 +20,8 @@ ns.share = ns.toolkit:NewShare(ns.module, {
 	merge = function(rows)
 		local changed = false
 		for _, row in ipairs(rows) do
-			if not ns.account.shared.chests[row.o] then
+			-- This client ships the list, so keep only what it lacks.
+			if not ns.chestList[row.o] and not ns.account.shared.chests[row.o] then
 				ns.account.shared.chests[row.o] = true
 				changed = true
 			end

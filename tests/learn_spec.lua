@@ -25,6 +25,8 @@
 --     nothing sparkled until the next login or setting change.
 -- 15. After a reload, plates held before it stayed on with every kind turned off: the value outlived the
 --     addon's note that it held it.
+-- 16. A chest on the shipped list was saved as found and sent to peers, and a peer's row for one was stored,
+--     though every copy ships the list.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -131,6 +133,7 @@ describe("chest forgetting", function()
 	local function Opened(source)
 		local state = { picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID }
 		local client, ns = Load(state)
+		ns.chestList[2852] = nil -- on no list, so opening it saves it
 		client.Fire("LOOT_OPENED", false, false)
 		state.source, state.loot = source, { true }
 		client.Fire("LOOT_OPENED", false, false)
@@ -145,6 +148,25 @@ describe("chest forgetting", function()
 		assert.is_nil(ns.account.found.chests[2852])
 		assert.are.same({}, (ns.share:Since(0, 64)))
 	end)
+end)
+
+describe("a chest on the shipped list", function()
+	local cases = {
+		{ name = "is not saved or sent when opened", open = true },
+		{ name = "is not stored from a peer", peer = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID })
+			assert.is_true(ns.chestList[2852])
+			if case.open then client.Fire("LOOT_OPENED", false, false) end
+			if case.peer then ns.share:Merge({ { k = "chest", o = 2852 } }) end
+			assert.are.same({}, client.errors)
+			assert.is_nil(ns.account.found.chests[2852])
+			assert.is_nil(ns.account.shared.chests[2852])
+			assert.are.same({}, (ns.share:Since(0, 64)))
+		end)
+	end
 end)
 
 describe("the sparkle", function()
