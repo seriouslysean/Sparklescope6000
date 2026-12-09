@@ -3,9 +3,6 @@
 local addonName, ns = ...
 local L = ns.L
 
--- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
-ns.commands = {}
-
 function ns.InitSettings()
 	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes"). Use Blizzard's names for
 	-- the setting and the professions, so the game translates them.
@@ -37,11 +34,12 @@ function ns.InitSettings()
 			row.onChange = function(value)
 				if own then own(value) end
 				-- Not "name": a tester build reads that key as a player's name and numbers it.
-				toolkit:Trace(ns.module, "setting changed", "key", row.key, "value", value)
+				toolkit:Trace(module, "setting changed", "key", row.key, "value", value)
 			end
 		end
 	end
 	toolkit:BuildOptions(module, ns.db, sections)
-	toolkit:RegisterCommands(module, ns.commands)
+	-- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
+	toolkit:RegisterCommands(module, {})
 	toolkit:FinishModule(module)
 end
