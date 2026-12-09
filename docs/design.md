@@ -29,7 +29,7 @@ Chests:
 - Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened again.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
-- Each object looted that is not a herb or ore leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs:
+- Each loot opened with an object picked leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. That is every outcome but a picked herb's or ore's own loot: the chest outcomes and `other_cursor` (a picked object that is not a herb or ore), and `source_mismatch` (loot that is not the pick's, whatever is picked). Each line holds:
   - `id` and `object_name`;
   - `loot`: each item's ID, `q` after a quest item, `x` and the count past one, `coin` for money;
   - `outcome`: `learned`, `known`, `quest_object`, `forgotten`, `other_cursor` or `source_mismatch`;
@@ -130,9 +130,24 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 
 ## Departs from Blizzard
 
-- The sparkle is parented to Blizzard's object nameplate (`C_NamePlate.GetNamePlateForUnit`), against the kit's gamepad lesson. The plate is the only screen place the game keeps over an object ("Drawing"); parented, the engine carries the sparkle each frame, and it stays on the object as the camera turns, where an effect placed in the world slides off. The working build's blocked-action log, and `sparkle parented` `to_plate=false`, decide whether it stays. Approved by the owner 2026-12-09.
-- The `ModelScene` and its camera are built in Lua, where Blizzard sets a scene from a database record (`ModelSceneMixin:SetFromModelSceneID`, `Blizzard_SharedXML/ModelSceneMixin.lua:30`). The size is matched to the world's own fireflies (Deck, 2026-12-08: 7 to 9 pixels in the world, ours about 5 at scale 1.6, "Zoom"), which needs the camera and particle scale set in code ("Camera"). Assumption: no scene record frames this effect. Approved by the owner 2026-12-09.
-- The zoom has no event, so `CameraZoomIn`, `CameraZoomOut`, `MoveViewInStart` and `MoveViewOutStart` are hooked, and the size follows each frame until the camera holds still 0.3 seconds. An object's width changed 3.7 times from zoom 15 to 2 (Mac, 2026-11-27, Earthroot, 40 to 147 pixels), and the camera eases to a new zoom over several frames ("Zoom"). Approved by the owner 2026-12-09.
+- The sparkle is parented to Blizzard's object nameplate (`C_NamePlate.GetNamePlateForUnit`), against the kit's gamepad lesson that addon code reaching into Blizzard's frames taints their state (kit docs/game.md, "Gamepad").
+  - Blizzard's way: its own soft-target icon is a child frame of the plate (`SoftTargetFrame`, `Blizzard_NamePlates/Blizzard_NamePlates.xml`), set by the plate's own secure code (`Blizzard_NamePlates.lua`).
+  - Why: the plate is the only screen place the game keeps over an object ("Drawing"); parented, the engine carries the sparkle each frame, and it stays on the object as the camera turns, where an effect placed in the world slides off.
+  - Measurement: none yet. The working build's blocked-action log and `sparkle parented` `to_plate=false` are the lines that would show harm.
+  - What would let it go: a blocked action or taint traced to the parent in a working log, or an API that places an addon frame over a world object without the plate.
+  - Approved 2026-12-09.
+- The `ModelScene` and its camera are built in Lua.
+  - Blizzard's way: a scene set from a database record (`ModelSceneMixin:SetFromModelSceneID`, `Blizzard_SharedXML/ModelSceneMixin.lua:30`).
+  - Why: the size is matched to the world's own fireflies, which needs the camera and particle scale set in code ("Camera").
+  - Measurement: Deck, 2026-12-08, 7 to 9 pixels in the world, ours about 5 at scale 1.6 ("Zoom"); the build was not recorded.
+  - Assumption, unchecked: no scene record frames this effect.
+  - What would let it go: a scene record that frames this effect at the matched size.
+  - Approved 2026-12-09.
+- `CameraZoomIn`, `CameraZoomOut`, `MoveViewInStart` and `MoveViewOutStart` are hooked, and the size follows each frame until the camera holds still 0.3 seconds.
+  - Blizzard's way: an event. The zoom has none, and no Blizzard UI code reads `GetCameraZoom` (client 1.60.1.71346).
+  - Measurement: an object's width changed 3.7 times from zoom 15 to 2 (Mac, 2026-11-27, Earthroot, 40 to 147 pixels; the build was not recorded), and the camera eases to a new zoom over several frames ("Zoom").
+  - What would let it go: a zoom event.
+  - Approved 2026-12-09.
 
 ## Known limits
 
@@ -154,6 +169,7 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | Does the game pick objects while mounted, flying or on a taxi, and how often do plates come and go then? | `travel changed`, then `soft target`, `plate added` and `plate removed` and their event counts |
 | Are the cursor names the same in another language? | `soft target` `cursor=` on that client |
 | Does a refused parent, or the anchor after it, raise an error? | `sparkle parented` `to_plate=false`, and any error line with Sparkles.lua `Show` in its stack |
+| What cursor does a locked chest show, and should it count as a chest? | `object looted` `outcome=other_cursor` on a locked chest, beside `soft target` `cursor=` |
 | Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |

@@ -14,7 +14,7 @@ Chests your group, guild and friends open sparkle for you too, if they share the
 
 A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. Share My Finds is one switch for all your characters; with it off, neither the finds nor the ID is sent.
 
-The log holds the map and position of each object you loot that is not a herb or ore.
+When loot opens from the world with an object picked by the Interact Key, the log holds the map and position, unless the loot is the picked herb's or ore's, or the pick is your bobber.
 
 ## Commands
 

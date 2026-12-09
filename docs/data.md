@@ -7,13 +7,13 @@
 | `schema` | Saved data layout number (7); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level, 6 moves Share My Finds to the account, 7 drops `interactOffTold` |
 | `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
-| `found.chests[objectID]` | Chests this account opened: `{ rev = revision }`; never shipped. Saves from before this hold a `t`, which nothing reads |
+| `found.chests[objectID]` | Chests this account opened: `{ rev = revision }`; never shipped. A save may hold a `t` (older builds, migration step 2); nothing reads it |
 | `shared.chests[objectID]` | Chests a group, guild or friend opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on |
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
 | `onceKeys` | The kit's list of the once-only flags above, so a working build can clear them and say each line again |
-| `devLog`, `devLogRun`, `devLogKind`, `watch` | The log: a working build's, or a tester build's, which every beta and release is. A tester build's holds the character's class, race, level and professions, the options and settings sparkles depend on, each setting changed, each object looted but herbs and ore (docs/design.md, "How each kind is recognized"), the zones, sharing, speed and errors. Characters are numbered, not named; the text of a game error can still hold another player's name. `devLogKind` says which build wrote the log: a tester build empties a working build's, whose lines name the character |
+| `devLog`, `devLogRun`, `devLogKind`, `watch` | The log: a working build's, or a tester build's, which every beta and release is. A tester build's holds the character's class, race, level and professions, the options and settings sparkles depend on, each setting changed, each loot opened with an object picked, with its spot, but a picked herb's or ore's (docs/design.md, "How each kind is recognized"), the zones, sharing, speed and errors. Characters are numbered, not named; the text of a game error can still hold another player's name. `devLogKind` says which build wrote the log: a tester build empties a working build's, whose lines name the character |
 | `characters` | Tester build: how many characters have been numbered |
 
 `Sparklescope6000CharDB`, per character: the options (toolkit decision 0090).
@@ -22,7 +22,7 @@
 |---|---|
 | `schema` | The same layout number, kept per character |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
-| `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned |
+| `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned, only while Chests is on |
 | `character` | Tester build: this character's number on the account |
 
 ## Sharing
@@ -36,7 +36,7 @@
 
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
-| A found chest a later chest list covers stays in `found.chests` and is still offered to peers | Saves from before bug 16's fix, and every list regeneration that adds an ID someone found. Harmless: a receiver drops listed IDs (`Finds.lua`, `merge`) | A share's size mattering. Then: a migration step at each regeneration; the kit's "Data" rules conflict on a load-time drop |
+| A found chest a later chest list covers stays in `found.chests` and is still offered to peers | Saves holding an ID found before the shipped list had it, and every list regeneration that adds an ID someone found. Harmless: a receiver drops listed IDs (`Finds.lua`, `merge`) | A share's size mattering. Then: a migration step at each regeneration; the kit's "Data" rules conflict on a load-time drop |
 | A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests off |
 
 ## Chest list
