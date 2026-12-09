@@ -125,7 +125,7 @@ local function UpdatePlates()
 	elseif not want and plateHeld then
 		plateHeld = false
 		if not ns.toolkit.IsGamepadUI() then C_CVar.RemoveTempCVar(PLATES) end
-		ns.toolkit:Trace(ns.module, "plates released", "reason", "nothing_wanted")
+		ns.toolkit:Trace(ns.module, "plates released", "reason", ns.toolkit.IsGamepadUI() and "gamepad_ui" or "nothing_wanted")
 	end
 end
 

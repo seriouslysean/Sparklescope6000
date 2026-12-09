@@ -94,6 +94,8 @@ The scene's camera sits behind and above the swarm and looks at it, placed as Bl
 | View | 0.78 | Set with distance 9 to keep that framing. No measurement stands behind the value itself |
 | Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye on the Mac with the mouse wheel |
 
+The drop below the plate (`DROP`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
+
 ## Zoom
 
 The sparkle grows and shrinks with the camera zoom as an object does. Measured on the Mac, 2026-11-27, keyboard, from screen captures matched by time to the logged zoom (object widths in pixels, in a 0.64 scale crop):

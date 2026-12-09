@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates Data/Chests.lua: the object IDs of lootable world objects that are not herbs or ore.
+"""Generates Data/Chests.lua: the object IDs of lootable world objects that are not herbs, ore or quest objects.
 
 Inputs, downloaded by hand and not committed (docs/data.md, "Chest list"):
   1. cmangos classic-db Full_DB (GPL-3.0), e.g. Full_DB/ClassicDB_1_12_1_z2815.sql.gz from
