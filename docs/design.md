@@ -13,6 +13,8 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
   - 20 yards in gamepad mode (`Blizzard_Gamepad/Core.lua`); the player's own `SoftTargetInteractRange` otherwise.
   - Where inside that range the pick drops is not measured.
 - The kind comes from the cursor the game would show for it: `SetUnitCursorTexture` with `preferGamepadIcon` false, so it gives the kind's cursor, not the gamepad button. Measured in game, 2026-11-25 and 2026-11-26.
+- Settled from source (client 1.60.1.71346): the crosshair art exists at sizes other than 64. Blizzard's gamepad code sets `crosshair_inspect_32` (`Blizzard_GamepadActionBars/MainActionBarFrame.lua:611`) and `Crosshair_PVP_128` (`Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:728`), and Cursor Size offers 32 to 128 (`cursorSizePreferred`, `Blizzard_SettingsDefinitions_Frame/Accessibility.lua:119-133`). Whether `SetUnitCursorTexture` ever gives a size other than `_64` is not in the UI source ("Open questions").
+- Settled from source (client 1.60.1.71346), by inference: nothing matched is translated text. The cursor names are art names, which Blizzard's code, the same for every language, sets by literal (`MainActionBarFrame.lua:611`), and none is a global string. The GUID's first field and the CVar names are identifiers; Blizzard's own code reads GUID fields by position (`Blizzard_PTRFeedback/Blizzard_PTRFeedback_Tooltips.lua:124`). Untested on a client in another language.
 
 | Kind | Recognized by | Also needs |
 |---|---|---|
@@ -50,6 +52,7 @@ Chests:
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
+- Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
 - Which object the Interact Key picks is the game's own: its range and arc are left at the player's or the game's values, because they also decide what the interact button acts on.
   - With the gamepad interface on, the game holds `SoftTargetInteractArc 1` (in front) and `SoftTargetInteractRange 20` (`Blizzard_Gamepad/Core.lua`); every Deck log shows arc 1.
   - An object off to the side sparkles only once it is picked. Hold a wider arc only on a measured case where the default fails.
@@ -66,6 +69,9 @@ Chests:
 - Its size cannot follow the distance: the plate stays at full scale and alpha at every distance (measured walking toward and away from a herb, 2026-11-26), and no distance is readable for objects. The camera zoom scales it ("Zoom").
 - It is made with no parent and parented after. With the gamepad interface on, the game hooks `CreateFrame`, and a frame made inside an open window taints it; `SetParent` is not hooked.
 - Parenting to a Blizzard frame goes against the kit's gamepad lesson; the working build's blocked-action log decides whether it stays.
+- Settled from source (client 1.60.1.71346): the sparkle hangs on the base plate the client places (`C_NamePlate.GetNamePlateForUnit`), not on Blizzard's `UnitFrame`, which comes from a pool and is put into the base plate (`Blizzard_NamePlates.lua:158-175`). So a nameplate addon that hides or replaces `UnitFrame` leaves the sparkle's plate alone. One that hides or rescales the base plate, or sets `SoftTargetIconGameObject` to 0, moves or removes it. On keyboard the hold sets 0 back ("Game settings"). On the gamepad interface the game's temporary value stands. What a given addon does is for the game ("Open questions").
+- Settled from source (client 1.60.1.71346): an addon never gets a forbidden plate. `GetNamePlateForUnit`'s `includeForbidden` defaults to false (`Blizzard_APIDocumentationGenerated/NamePlateDocumentation.lua:18`), Blizzard's own driver passes `issecure()` (`Blizzard_NamePlates.lua:113`), and a forbidden plate arrives as `FORBIDDEN_NAME_PLATE_UNIT_ADDED` (`Blizzard_NamePlates.lua:54-56`), which the sparkle does not listen for. Where the client makes an object's plate forbidden is not in the source.
+- Settled from source (client 1.60.1.71346): `SetParent` and `SetPoint` are each checked against the frame given (`CheckAllowChangeParent`, `Blizzard_APIDocumentationGenerated/SimpleScriptRegionAPIDocumentation.lua:653-657`; `CheckAllowInheritForbiddenLayoutAspects`, `SimpleScriptRegionResizingAPIDocumentation.lua:135-139`). So a plate that refuses the parent may refuse the anchor too, and only the parent is guarded. Whether either refusal raises an error is not in the source. `IsProtectedFunction` on both blocks a call on a protected frame, and the sparkle is an addon's plain frame (the game's general rule, not shown in this source).
 - It hides whenever a plate is removed, and the pick is read again: plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
 - The pick is read on the frame after a soft-target change, or a plate added while a pick of a kind that is on has none yet, once for a burst: the soft-target event fires twice for one change, and a plate is added for each player that streams in.
 - Blizzard's frames are never written to.
@@ -76,6 +82,7 @@ Cost:
 - The effect loads at world entry, behind the loading screen. Loaded with the first sparkle, it made a 7.5 ms frame.
 - Deck, build a375cf5, 24 session starts: the load took 1.4 to 3.5 ms at world entry, 7.1 ms once. The sparkle's own work was at most 0.4 ms. The addon's CPU peak was at most 4.4 ms, with no frame over 5 ms.
 - The log counts the addon's CPU time, not the time the game takes to draw.
+- Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit's memory line makes 10 seconds after login, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). Its cost on the Deck is for the game ("Open questions").
 
 ## Sizes
 
@@ -119,6 +126,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - the mouse wheel calls `CameraZoomIn` and `CameraZoomOut`;
   - a held zoom key calls `MoveViewInStart` or `MoveViewOutStart` on key down, and `CameraZoomIn` or `CameraZoomOut` only on key up (`Blizzard_FrameXML/Bindings_Standard.xml`, `CAMERAZOOMIN` and `CAMERAZOOMOUT`);
   - the gamepad stick calls `CameraZoomIn` and `CameraZoomOut` each frame it is held (`Blizzard_GamepadTargeting/TargetLogic.lua`, `UpdateCameraZoom`). Unverified in game.
+  - Settled from source (client 1.60.1.71346): the stick zooms only while the HUD modifier is held (both shoulders, the kit's game notes, "Gamepad buttons and bars"), or toggled on with `GamepadHudModifierUsesToggle`, and the gamepad action bar is shown (`TargetLogic.lua:187-199`; the right stick's axis binding, `:216`). It calls the global functions (`:78-84`), so the hooks see it. `Blizzard_GamepadTargeting` loads for this client's game type (`AllowLoadGameType: camelot`, its TOC), as `Blizzard_Gamepad` does, whose temporary values every Deck log shows. What the right stick does without the modifier is not in the UI source.
 - Any other zoom change is picked up the next time a sparkle shows.
 
 
@@ -126,6 +134,25 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 
 - One object at a time, within the game's interact range: the game picks one target.
 - Where the game hides unit identity (`UnitGUID` and `PLAYER_SOFT_INTERACT_CHANGED` are marked `SecretWhenUnitIdentityRestricted`, `UnitDocumentation.lua`), the pick reads as no object and the sparkle hides. Whether that happens in ordinary play is for the working log.
+  - Settled from source (client 1.60.1.71346): that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`; "such as a dungeon or raid", `SecretPredicatesDocumentation.lua:72`). A secret GUID reads as no object, so nothing waits. A readable pick whose plate is forbidden ("Drawing") waits only until the pick changes, read again at each plate added; no timer runs.
+- Settled from source (client 1.60.1.71346): no UI code turns the Interact Key off while mounted, flying or on a taxi; the game's one change is in a fight (`TargetLogic.lua:99-105`). Whether the client picks objects then is for the game ("Open questions").
+
+## Open questions
+
+Each names the working-build line that will answer it (Troubleshooting.lua names the new ones).
+
+| Question | The line that answers it |
+|---|---|
+| Does a nameplate addon leave the sparkle on the object at its size? | `soft target` `plate=`, `sparkle shown`, `screenshot` `plate_scale=`, with the addon on and off |
+| Are object plates forbidden in dungeons, raids and battlegrounds, and is the pick's GUID secret there? | `forbidden plate added`; `soft target` `guid=` and `plate=` after a `zone` line with `instance_type` |
+| Does `SetUnitCursorTexture` give another size than `_64` with Cursor Size changed? | `soft target` `cursor=` |
+| Does the sparkle's size follow UI scale, and does the plate's scale differ between the Deck and the Mac? | `screenshot` `plate_scale=` and `sparkle_scale=`, beside the kit's `device` `ui_scale=` |
+| Does the game pick objects while mounted, flying or on a taxi, and how often do plates come and go then? | `travel changed`, then `soft target`, `plate added` and `plate removed` and their event counts |
+| Are the cursor names the same in another language? | `soft target` `cursor=` on that client |
+| Does a refused parent, or the anchor after it, raise an error? | `sparkle parented` `to_plate=false`, and any error line with Sparkles.lua `Show` in its stack |
+| Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
+| What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
+| How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
 - The sparkle's size cannot follow distance ("Drawing").
 - Needs the Interact Key on.
 - On the gamepad interface the game turns the Interact Key off in a fight with a hostile target (`Blizzard_GamepadTargeting/TargetLogic.lua`, `UpdateSoftTargetInteract`), so nothing sparkles then.
