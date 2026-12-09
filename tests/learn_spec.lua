@@ -41,6 +41,8 @@
 --     share's also set the plates again.
 -- 25. A learned chest saved the server time, which nothing reads, in the account's file.
 -- 26. With Chests off, opening a new chest still said the line that promises its sparkle.
+-- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
+--     chest list.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -157,18 +159,24 @@ describe("chest learning", function()
 
 	-- A tester build keeps the debug blocks; the release build run of these specs has none, so it keeps no log.
 	local testerBuild = io.open("Troubleshooting.lua"):read("*a"):find("--@debug@", 1, true) ~= nil
-	it("logs what a looted object dropped and what it meant in a tester build, and nothing in a release", function()
-		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID, loot = { true, false },
-			build = "tester", account = { watch = true } })
-		client.Fire("LOOT_OPENED", false, false)
-		assert.are.same({}, client.errors)
-		if testerBuild then
-			local line = table.concat(ns.account.devLog or {}, "\n"):match("object looted[^\n]*")
-			assert.is_truthy(line and line:find("outcome=quest_object", 1, true) and line:find("loot=2589q,2590", 1, true))
-		else
-			assert.is_nil(ns.account.devLog)
-		end
-	end)
+	local logged = {
+		{ name = "logs what a looted object dropped and what it meant in a tester build, and nothing in a release",
+			picked = CHEST_GUID, cursor = INTERACT_CURSOR, loot = { true, false },
+			kept = { "object looted", "outcome=quest_object", "loot=2589q,2590" } },
+		{ name = "keeps no line for a gathered herb in a tester build", picked = HERB_GUID, cursor = HERB_CURSOR },
+	}
+	for _, case in ipairs(logged) do
+		it(case.name, function()
+			local client, ns = Load({ picked = case.picked, cursor = case.cursor, source = case.picked, loot = case.loot,
+				build = "tester", account = { watch = true } })
+			client.Fire("LOOT_OPENED", false, false)
+			assert.are.same({}, client.errors)
+			if not testerBuild then return assert.is_nil(ns.account.devLog) end
+			local line = table.concat(ns.account.devLog or {}, "\n"):match("%a+ looted[^\n]*")
+			if not case.kept then return assert.is_nil(line) end
+			for _, part in ipairs(case.kept) do assert.is_truthy(line and line:find(part, 1, true), part) end
+		end)
+	end
 end)
 
 describe("chest forgetting", function()

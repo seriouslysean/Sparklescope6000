@@ -30,11 +30,12 @@ Chests:
 - Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened again.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
-- Each object looted leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs:
+- Each object looted that is not a herb or ore leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs:
   - `id` and `object_name`;
   - `loot`: each item's ID, `q` after a quest item, `x` and the count past one, `coin` for money;
-  - `outcome`: `learned`, `known`, `quest_object`, `forgotten`, `herbs`, `ore`, `other_cursor` or `source_mismatch`;
+  - `outcome`: `learned`, `known`, `quest_object`, `forgotten`, `other_cursor` or `source_mismatch`;
   - the map and the spot where the player stood.
+- A herb or ore gathered leaves a `node looted` line (`id`, `outcome` `herbs` or `ore`, `loot`) in a working build only: it cannot grow the list.
 - The first chest of each kind does not sparkle, except the 241 on the shipped list (docs/data.md, "Chest list").
 - The list is on for everyone, an exception to kit rule 11 (public data opt-in). It lists fixed world objects, not what other players found, so there is nothing to opt into.
 - Found and shared chests cover what the list lacks: chests Forever added. Every known chest sparkles, whoever found it; there is no source level to choose.

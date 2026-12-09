@@ -305,8 +305,13 @@ local function Learn(_, isFromItem)
 	if not id or id == BOBBER_ID then return end
 	local loot, questItem = Loot()
 	local outcome = Outcome(id, questItem)
-	toolkit:Trace(ns.module, "object looted", "id", id, "object_name", toolkit.Describe(UnitName(PICK)),
-		"outcome", outcome, "loot", loot, toolkit:Place(ns.module))
+	if NEEDS[outcome] then
+		-- Herbs and ore cannot grow the chest list, so a tester build keeps neither the line nor the spot.
+		toolkit:Trace(ns.module, "node looted", "id", id, "outcome", outcome, "loot", loot)
+	else
+		toolkit:Trace(ns.module, "object looted", "id", id, "object_name", toolkit.Describe(UnitName(PICK)),
+			"outcome", outcome, "loot", loot, toolkit:Place(ns.module))
+	end
 	-- The line promises a sparkle, so it waits for Chests; learning and sharing do not.
 	if outcome == "learned" and ns.db.chests ~= false and ns.db.announceChests ~= false then
 		toolkit:Say(ns.module, ns.voice.chestLearned)
