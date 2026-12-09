@@ -178,6 +178,8 @@ local function Build()
 	-- No parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made inside an
 	-- open window taints it. SetParent is not hooked.
 	sparkle = CreateFrame("ModelScene")
+	-- A frame is made shown, and nothing hides it until a sparkle is shown and hidden.
+	sparkle:Hide()
 	sparkle:SetSize(WIDTH, HEIGHT)
 	sparkle:SetCameraFieldOfView(CAMERA_FOV)
 	sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)

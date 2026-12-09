@@ -33,6 +33,7 @@
 --     waiting for its plate can gain one.
 -- 19. On the gamepad interface, each Interact Key change the game makes at a target change or in a fight read the
 --     pick at once, several times in one frame.
+-- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -91,13 +92,15 @@ local function Load(state)
 	GetProfessionInfo = function() return nil, nil, nil, nil, nil, nil, HERBALISM_LINE end
 	local plate = CreateFrame("Frame")
 	C_NamePlate = { GetNamePlateForUnit = function(unit) return unit == "softinteract" and state.picked and plate or nil end }
-	-- The sparkle is the only model scene; its Show is what the player sees.
+	-- The sparkle is the only model scene; its Show and Hide are what the player sees, and it is made shown.
 	local made = CreateFrame
 	CreateFrame = function(kind, ...)
 		local frame = made(kind, ...)
 		if kind == "ModelScene" then
 			client.sparkle = frame
+			frame.shown = true
 			function frame:Show() self.shown = true end
+			function frame:Hide() self.shown = false end
 			function frame:GetCameraForward() return 1, 0, 0 end
 		end
 		return frame
@@ -355,6 +358,28 @@ describe("Interact Key changes in one frame", function()
 	end
 end)
 
+describe("after world entry", function()
+	local cases = {
+		{ name = "the sparkle is hidden until a pick sparkles", key = "shown", want = false },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local state = { cursor = INTERACT_CURSOR }
+			local client = Load(state)
+			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			local framesBefore = #client.frames
+			-- A first pick that does not sparkle.
+			state.picked = MAILBOX_GUID
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			local seen = { shown = client.sparkle.shown, framesMade = #client.frames - framesBefore }
+			assert.are.equal(case.want, seen[case.key])
+		end)
+	end
+end)
+
 describe("plates added after the pick is read", function()
 	local cases = {
 		{ name = "read a pick waiting for its plate again, once for many, and show it", picked = HERB_GUID,
@@ -393,7 +418,6 @@ describe("the pick's plate removed", function()
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
 			assert.is_true(client.sparkle.shown)
-			function client.sparkle:Hide() self.shown = false end
 			-- The pick's plate is nameplate1; while the removal runs the game still gives it back, for both units.
 			local plateFor = C_NamePlate.GetNamePlateForUnit
 			C_NamePlate.GetNamePlateForUnit = function(unit) return plateFor(unit == "nameplate1" and "softinteract" or unit) end
