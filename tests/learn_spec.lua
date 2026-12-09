@@ -49,6 +49,7 @@
 --     groups receive shares too, and the Chests tooltip did not say a new kind sparkles only after one is opened.
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
+-- 32. A working build's loot ready line read the pick's cursor, so loot opened's cursor timed line measured a warm read.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -187,6 +188,19 @@ describe("chest learning", function()
 			for _, part in ipairs(case.kept) do assert.is_truthy(line and line:find(part, 1, true), part) end
 		end)
 	end
+
+	-- A working build's loot ready line comes just before loot opened's own read, which the cursor timed
+	-- question wants cold.
+	it("logs the pick's object at loot ready in a working build, with no cursor read", function()
+		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
+			build = "working", account = { watch = true } })
+		client.Fire("LOOT_READY", false)
+		assert.are.same({}, client.errors)
+		if not testerBuild then return assert.is_nil(ns.account.devLog) end
+		local log = table.concat(ns.account.devLog or {}, "\n")
+		assert.is_truthy(log:match("loot ready[^\n]*2852"), log)
+		assert.is_nil(log:find("cursor timed", 1, true))
+	end)
 end)
 
 describe("chest forgetting", function()

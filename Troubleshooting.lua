@@ -160,7 +160,10 @@ end
 
 -- question loot ready: with Auto Loot, does a chest's loot come with no LOOT_OPENED, so it is never learned?
 function handlers.LOOT_READY(autoLoot)
-	toolkit:Trace(ns.module, "loot ready", "auto", toolkit.Describe(autoLoot), "source", toolkit.Describe(GetLootSourceInfo(1)), UnitFacts(PICK))
+	local kind, id = GUIDFields(UnitGUID(PICK))
+	-- No cursor here: LOOT_OPENED's read follows, and the cursor timed question wants it cold.
+	toolkit:Trace(ns.module, "loot ready", "auto", toolkit.Describe(autoLoot), "source", toolkit.Describe(GetLootSourceInfo(1)),
+		"guid", kind .. ":" .. id)
 end
 
 -- Nameplates are restricted, so read the plate's and the object's places off the screenshot
