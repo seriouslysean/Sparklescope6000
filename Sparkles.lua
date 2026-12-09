@@ -61,16 +61,15 @@ local function Cursor(unit)
 	return ns.toolkit.Readable(texture) and texture or nil
 end
 
--- GetProfessions leaves an empty slot nil, so read every slot, not up to the first gap. Every update asks,
--- so keep the answers until SKILL_LINES_CHANGED.
-local PROFESSION_SLOTS = 5
+-- GetProfessions leaves an empty slot nil, so pairs, not ipairs, which stops at the first gap. Every update
+-- asks, so keep the answers until SKILL_LINES_CHANGED.
 local known
 local function Knows(skillLine)
 	if not known then
 		known = {}
-		local slots = { GetProfessions() }
-		for slot = 1, PROFESSION_SLOTS do
-			if slots[slot] then known[select(7, GetProfessionInfo(slots[slot]))] = true end
+		for _, index in pairs({ GetProfessions() }) do
+			local line = select(7, GetProfessionInfo(index))
+			if line then known[line] = true end
 		end
 	end
 	return known[skillLine] or false
