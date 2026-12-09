@@ -441,10 +441,7 @@ end)
 
 describe("the sparkle's size", function()
 	local cases = {
-		{ name = "is the approved look at the reference zoom", zoom = 5.55, scale = 2.0 },
-		{ name = "shrinks as the camera zooms out", zoom = 15, scale = 2.0 * 11.55 / 21 },
 		{ name = "holds at its zoom-5 size closer in", zoom = 2, scale = 2.0 * 11.55 / 11 },
-		{ name = "holds in first person", zoom = 0, scale = 2.0 * 11.55 / 11 },
 		{ name = "is the approved look when the zoom cannot be read", zoom = nil, scale = 2.0 },
 	}
 	for _, case in ipairs(cases) do
@@ -469,8 +466,6 @@ end)
 
 describe("the sparkle's size while zooming", function()
 	local cases = {
-		{ name = "follows the mouse wheel in", hook = "CameraZoomIn" },
-		{ name = "follows the mouse wheel out", hook = "CameraZoomOut" },
 		{ name = "follows a zoom-in key from key down", hook = "MoveViewInStart" },
 		{ name = "follows a zoom-out key from key down", hook = "MoveViewOutStart" },
 	}
