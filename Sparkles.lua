@@ -5,9 +5,10 @@ local _, ns = ...
 -- One sparkle on the object the Interact Key has picked, when its kind is on (docs/design.md).
 
 local BOBBER_ID = 35591 -- the same for every cast
-local HERBALISM, MINING = 182, 186 -- skill line IDs (SkillLine table)
+local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
-local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), ("SoftTargetInteract"):lower()
+local INTERACT = "SoftTargetInteract"
+local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), INTERACT:lower()
 -- Each kind's cursor in reach and out of reach ("Unable"); other cursors (mail, vendors, quests) are not ours.
 local CURSOR_KIND = {
 	["Cursor Crosshair_GatherHerbs_64"] = "herbs", ["Cursor Crosshair_UnableGatherHerbs_64"] = "herbs",
@@ -76,7 +77,7 @@ local function Knows(skillLine)
 end
 
 -- Herbs and ore share one checkbox: each shows only with its profession.
-local NEEDS = { herbs = HERBALISM, ore = MINING }
+local NEEDS = { herbs = HERBALISM_LINE, ore = MINING_LINE }
 
 -- The kind to sparkle, or nil and why.
 local function Kind(unit)
@@ -101,7 +102,7 @@ end
 -- With the Interact Key's keyboard part off, nothing is picked on keyboard.
 local function InteractOn()
 	if ns.toolkit.IsGamepadUI() then return true end
-	return bit.band(tonumber(GetCVar("SoftTargetInteract")) or 0, Enum.SoftTargetEnableFlags.Kbm) ~= 0
+	return bit.band(tonumber(GetCVar(INTERACT)) or 0, Enum.SoftTargetEnableFlags.Kbm) ~= 0
 end
 
 local function AnyKindOn()

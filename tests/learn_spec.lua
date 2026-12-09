@@ -26,10 +26,10 @@ setfenv(1, getfenv(0))
 local ADDON = "Sparklescope6000"
 local CHEST_GUID = "GameObject-0-1-0-0-2852-0000000001" -- Solid Chest, seen in game
 local BAG_ITEM_GUID = "Item-0-0-0-0-0-0000000002"
-local INTERACT = "Cursor Crosshair_Interact_64"
+local INTERACT_CURSOR = "Cursor Crosshair_Interact_64"
 local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
 local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
-local HERBALISM = 182
+local HERBALISM_LINE = 182
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
 	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua",
@@ -62,7 +62,7 @@ local function Load(state)
 	end
 	GetCameraZoom = function() return 15 end -- the size follows a number, not a stand-in table
 	GetProfessions = function() return 1 end
-	GetProfessionInfo = function() return nil, nil, nil, nil, nil, nil, HERBALISM end
+	GetProfessionInfo = function() return nil, nil, nil, nil, nil, nil, HERBALISM_LINE end
 	local plate = CreateFrame("Frame")
 	C_NamePlate = { GetNamePlateForUnit = function(unit) return unit == "softinteract" and state.picked and plate or nil end }
 	-- The sparkle is the only model scene; its Show is what the player sees.
@@ -98,7 +98,7 @@ describe("chest learning", function()
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source, loot = case.loot,
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = case.source, loot = case.loot,
 				account = { found = { chests = {} } } })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 
@@ -113,7 +113,7 @@ describe("chest learning", function()
 	local testerBuild = io.open("Troubleshooting.lua"):read("*a"):find("--@debug@", 1, true) ~= nil
 	it("logs what a looted object dropped and what it meant, in a tester build", function()
 		if not testerBuild then return end
-		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = CHEST_GUID, loot = { true, false },
+		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID, loot = { true, false },
 			build = "tester", account = { watch = true } })
 		client.Fire("LOOT_OPENED", false, false)
 		assert.are.same({}, client.errors)
@@ -124,7 +124,7 @@ end)
 
 describe("chest forgetting", function()
 	local function Opened(source)
-		local state = { picked = CHEST_GUID, cursor = INTERACT, source = CHEST_GUID }
+		local state = { picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID }
 		local client, ns = Load(state)
 		client.Fire("LOOT_OPENED", false, false)
 		state.source, state.loot = source, { true }
@@ -146,8 +146,8 @@ describe("the sparkle", function()
 	local cases = {
 		{ name = "shows on a picked herb for a herbalist", picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
 		{ name = "stays off a herb with Herbs and Ore off", picked = HERB_GUID, cursor = HERB_CURSOR, off = "nodes" },
-		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT, shown = true },
-		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT, off = "chests" },
+		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT_CURSOR, shown = true },
+		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT_CURSOR, off = "chests" },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
