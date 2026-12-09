@@ -27,6 +27,8 @@
 --     addon's note that it held it.
 -- 16. A chest on the shipped list was saved as found and sent to peers, and a peer's row for one was stored,
 --     though every copy ships the list.
+-- 17. Each event of a burst (the soft target's two for one change, a plate added for each player streaming in)
+--     read the picked object's cursor again.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -63,9 +65,21 @@ local function Load(state)
 		if field == "X-Toolkit-Build" then return state.build end
 		return metadata(addon, field)
 	end
+	client.cursorReads = 0
 	SetUnitCursorTexture = function(texture)
+		client.cursorReads = client.cursorReads + 1
 		rawset(texture, "GetTexture", function() return state.cursor end)
 		return true
+	end
+	-- Next-frame work waits for client.NextFrame; later timers never run.
+	local queued, timers = {}, C_Timer
+	C_Timer = setmetatable({ After = function(delay, fn)
+		if delay == 0 then queued[#queued + 1] = fn end
+	end }, { __index = timers })
+	function client.NextFrame()
+		local now = queued
+		queued = {}
+		for _, fn in ipairs(now) do fn() end
 	end
 	GetCameraZoom = function() return 15 end -- the size follows a number, not a stand-in table
 	GetProfessions = function() return 1 end
@@ -181,6 +195,7 @@ describe("the sparkle", function()
 			local character = case.off and { schema = 6, [case.off] = false } or nil
 			local client = Load({ picked = case.picked, cursor = case.cursor, character = character })
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
 			assert.are.same({}, client.errors)
 			assert.are.same({}, client.standInLimits)
 			assert.are.equal(case.shown == true, client.sparkle ~= nil and client.sparkle.shown == true)
@@ -269,6 +284,7 @@ describe("object plates", function()
 			C_CVar.RemoveTempCVar("SoftTargetIconGameObject")
 			C_NamePlate.GetNamePlateForUnit = function() return nil end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.plates, cvars.SoftTargetIconGameObject)
 		end)
@@ -293,6 +309,26 @@ describe("object plates", function()
 	end
 end)
 
+describe("a burst of events", function()
+	local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
+	local cases = {
+		{ name = "reads the pick once for the soft target's two fires", event = "PLAYER_SOFT_INTERACT_CHANGED",
+			fires = 2, picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
+		{ name = "reads a pick that does not sparkle once for many plates added", event = "NAME_PLATE_UNIT_ADDED",
+			fires = 3, picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, shown = false },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = case.picked, cursor = case.cursor })
+			for unit = 1, case.fires do client.Fire(case.event, "nameplate" .. unit) end
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.are.equal(1, client.cursorReads)
+			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
+		end)
+	end
+end)
+
 describe("the pick's plate removed", function()
 	local cases = {
 		{ name = "leaves the sparkle off until the next frame", frames = 0, plateBack = true, shown = false },
@@ -302,10 +338,9 @@ describe("the pick's plate removed", function()
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local queued = {}
-			C_Timer = { After = function(_, fn) queued[#queued + 1] = fn end }
 			local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
 			assert.is_true(client.sparkle.shown)
 			function client.sparkle:Hide() self.shown = false end
 			-- The pick's plate is nameplate1; while the removal runs the game still gives it back, for both units.
@@ -313,11 +348,7 @@ describe("the pick's plate removed", function()
 			C_NamePlate.GetNamePlateForUnit = function(unit) return plateFor(unit == "nameplate1" and "softinteract" or unit) end
 			client.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 			if not case.plateBack then C_NamePlate.GetNamePlateForUnit = function() return nil end end
-			for _ = 1, case.frames do
-				local now = queued
-				queued = {}
-				for _, fn in ipairs(now) do fn() end
-			end
+			for _ = 1, case.frames do client.NextFrame() end
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.shown, client.sparkle.shown == true)
 		end)
@@ -344,6 +375,7 @@ describe("the sparkle's size", function()
 				return frame
 			end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
 			CreateFrame = made
 			assert.are.same({}, client.errors)
 			assert.is_true(math.abs(scale - case.scale) < 1e-6, ("scale %s, want %s"):format(tostring(scale), case.scale))

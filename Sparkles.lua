@@ -200,7 +200,7 @@ end
 
 local function Show(plate, kind)
 	Build()
-	-- The soft target event fires twice for one change, and a plate can be reused for another kind.
+	-- A plate can be reused for another kind.
 	if plate == shownPlate and LOOKS[kind] == shownLook then return end
 	shownPlate, shownLook = plate, LOOKS[kind]
 	-- If the game refuses the parent (a plate protected in a fight), the anchor alone still follows the
@@ -234,7 +234,7 @@ local function Update()
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
-local updateLater = ns.toolkit:Coalesce(ns.module, Update, nil, "plate removed")
+local updateLater = ns.toolkit:Coalesce(ns.module, Update, nil, "sparkle update")
 
 -- Only a quest object drops a quest item (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua). Word
 -- form: docs/design.md, "How each kind is recognized".
@@ -302,10 +302,12 @@ function ns.Refresh()
 end
 
 local events = {
-	PLAYER_SOFT_INTERACT_CHANGED = Update,
+	-- Fires twice for one change, and a plate is added for each player that streams in: read the pick once,
+	-- on the next frame.
+	PLAYER_SOFT_INTERACT_CHANGED = updateLater,
 	-- With a sparkle shown, a new plate is not the pick's.
 	NAME_PLATE_UNIT_ADDED = function()
-		if not shownPlate then Update() end
+		if not shownPlate then updateLater() end
 	end,
 	-- While this runs, the game still gives back the removed plate, for the pick too
 	-- (Blizzard_NamePlates.lua, OnNamePlateRemoved), so read the pick on the next frame. Zooming close
