@@ -47,6 +47,8 @@
 -- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
 -- 30. The Share My Finds tooltip named only party, guild and friends, though raids, dungeon-finder and battleground
 --     groups receive shares too, and the Chests tooltip did not say a new kind sparkles only after one is opened.
+-- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
+--     never read again.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -462,11 +464,24 @@ describe("plates added after the pick is read", function()
 			plateLate = true, reads = 1, shown = false },
 		{ name = "do not read a pick that does not sparkle again", picked = MAILBOX_GUID, cursor = INTERACT_CURSOR,
 			reads = 1, shown = false },
+		-- UnitIsUnit returns nothing for tokens it will not compare (SecretPredicatesDocumentation.lua,
+		-- RequiresComparableUnitTokens).
+		{ name = "read a waiting pick again when the comparison returns nothing", picked = HERB_GUID,
+			cursor = HERB_CURSOR, plateLate = true, compare = function() end, reads = 2, shown = true },
+		-- Secret on an addon-restricted map (SecretPredicatesDocumentation.lua, SecretWhenUnitComparisonRestricted).
+		{ name = "read a waiting pick again when the comparison is secret", picked = HERB_GUID, cursor = HERB_CURSOR,
+			plateLate = true, secret = true, reads = 2, shown = true },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client = Load({ picked = case.picked, cursor = case.cursor, pickPlate = case.pickPlate })
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
+			if case.compare then UnitIsUnit = case.compare end
+			if case.secret then
+				local hidden = {}
+				UnitIsUnit = function() return hidden end
+				issecretvalue = function(value) return value == hidden end
+			end
 			local plateFor = C_NamePlate.GetNamePlateForUnit
 			if case.plateLate then C_NamePlate.GetNamePlateForUnit = function() return nil end end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
