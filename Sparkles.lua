@@ -131,7 +131,7 @@ end
 
 local function ZoomScale()
 	local zoom = GetCameraZoom()
-	if not ns.toolkit.Readable(zoom) or type(zoom) ~= "number" then return 1 end
+	if not ns.toolkit.Readable(zoom) or type(zoom) ~= "number" then return REFERENCE_SCALE end
 	return REFERENCE_SCALE * (REFERENCE_ZOOM + OBJECT_AHEAD) / (math.max(CLOSEST_ZOOM, zoom) + OBJECT_AHEAD)
 end
 

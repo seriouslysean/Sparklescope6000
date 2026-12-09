@@ -20,6 +20,7 @@
 -- 11. Zooming close, the game removes the pick's plate and adds it again; the sparkle went straight back onto the
 --     plate being removed and jumped (Mac, 2026-12-08).
 -- 12. Zoomed close to a near object, the sparkle kept growing and spread and climbed over it (Mac, 2026-12-08).
+-- 13. With the camera zoom unreadable, the sparkle drew at scale 1, half the approved look.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -255,6 +256,7 @@ describe("the sparkle's size", function()
 		{ name = "shrinks as the camera zooms out", zoom = 15, scale = 2.0 * 11.55 / 21 },
 		{ name = "holds at its zoom-5 size closer in", zoom = 2, scale = 2.0 * 11.55 / 11 },
 		{ name = "holds in first person", zoom = 0, scale = 2.0 * 11.55 / 11 },
+		{ name = "is the approved look when the zoom cannot be read", zoom = nil, scale = 2.0 },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
