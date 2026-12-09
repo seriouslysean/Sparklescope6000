@@ -8,7 +8,7 @@ ignore = { "21./self", "212" }
 read_globals = {
 	"ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
 	"C_CVar", "C_Item", "C_NamePlate", "CreateFrame",
-	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "IsResting", "LibStub",
+	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "LibStub",
 	"SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
 	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName", "IsMounted", "IsFlying", "UnitOnTaxi",
 }

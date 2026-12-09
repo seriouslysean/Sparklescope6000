@@ -14,7 +14,7 @@ local WATCHED = {
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
 	"SoftTargetNameplateInteract", "SoftTargetNameplateSize", "SoftTargetWorldtextSize",
 	"SoftTargetFriend", "SoftTargetEnemy", "SoftTargetForce", "autoSelfCast", "autoInteract",
-	"outlineModeShowLootEffectWhenDisabled", "graphicsOutlineMode", "nameplateGameObjectMaxDistance",
+	"nameplateGameObjectMaxDistance",
 }
 local watched = {}
 for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
@@ -152,10 +152,6 @@ end
 
 function handlers.PLAYER_REGEN_ENABLED()
 	toolkit:Trace(ns.module, "combat ended")
-end
-
-function handlers.PLAYER_UPDATE_RESTING()
-	toolkit:Trace(ns.module, "resting", "now", (IsResting()))
 end
 
 -- The object that would be learned: the Interact Key's target when loot opened.
