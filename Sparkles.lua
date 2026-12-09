@@ -65,8 +65,37 @@ local function ObjectID(unit)
 	return kind == "GameObject" and id or nil
 end
 
+-- Loading the effect stalls its frame (5.9 ms on the Deck, more from a cold disk): load it at world entry,
+-- behind the loading screen.
+local function Build()
+	if sparkle then return end
+	local started = ns.Perf and debugprofilestop()
+	-- No parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made inside an
+	-- open window taints it. SetParent is not hooked.
+	sparkle = CreateFrame("ModelScene")
+	-- A frame is made shown, and nothing hides it until a sparkle is shown and hidden.
+	sparkle:Hide()
+	sparkle:SetSize(WIDTH, HEIGHT)
+	sparkle:SetCameraFieldOfView(CAMERA_FOV)
+	sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
+	local x, y, z = sparkle:GetCameraForward()
+	sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
+	for swarm = 0, SWARMS - 1 do
+		local actor = sparkle:CreateActor()
+		actor:SetUseCenterForOrigin(true, true, true)
+		actor:SetParticleOverrideScale(PARTICLE_SCALE)
+		actor:SetYaw(swarm * 2 * math.pi / SWARMS)
+		actor:SetModelByFileID(EFFECT)
+		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
+	end
+	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
+	if ns.Perf then ns.Perf("effect load", started) end
+	-- Made here, not at the first pick, which can come with a gamepad window open.
+	cursorTexture = CreateFrame("Frame"):CreateTexture()
+end
+
 local function Cursor(unit)
-	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
+	Build()
 	local started = ns.Perf and debugprofilestop()
 	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
@@ -169,33 +198,6 @@ local function ZoomStepped()
 end
 hooksecurefunc("CameraZoomIn", ZoomStepped)
 hooksecurefunc("CameraZoomOut", ZoomStepped)
-
--- Loading the effect stalls its frame (5.9 ms on the Deck, more from a cold disk): load it at world entry,
--- behind the loading screen.
-local function Build()
-	if sparkle then return end
-	local started = ns.Perf and debugprofilestop()
-	-- No parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made inside an
-	-- open window taints it. SetParent is not hooked.
-	sparkle = CreateFrame("ModelScene")
-	-- A frame is made shown, and nothing hides it until a sparkle is shown and hidden.
-	sparkle:Hide()
-	sparkle:SetSize(WIDTH, HEIGHT)
-	sparkle:SetCameraFieldOfView(CAMERA_FOV)
-	sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
-	local x, y, z = sparkle:GetCameraForward()
-	sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
-	for swarm = 0, SWARMS - 1 do
-		local actor = sparkle:CreateActor()
-		actor:SetUseCenterForOrigin(true, true, true)
-		actor:SetParticleOverrideScale(PARTICLE_SCALE)
-		actor:SetYaw(swarm * 2 * math.pi / SWARMS)
-		actor:SetModelByFileID(EFFECT)
-		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
-	end
-	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
-	if ns.Perf then ns.Perf("effect load", started) end
-end
 
 local function Show(plate, kind)
 	Build()

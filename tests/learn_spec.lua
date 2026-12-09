@@ -34,6 +34,8 @@
 -- 19. On the gamepad interface, each Interact Key change the game makes at a target change or in a fight read the
 --     pick at once, several times in one frame.
 -- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
+-- 21. The cursor's texture frame was made at the first object pick, which can come with a gamepad window open,
+--     where a frame made then taints it.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -361,6 +363,7 @@ end)
 describe("after world entry", function()
 	local cases = {
 		{ name = "the sparkle is hidden until a pick sparkles", key = "shown", want = false },
+		{ name = "the first pick makes no frame", key = "framesMade", want = 0 },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
