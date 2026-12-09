@@ -145,7 +145,6 @@ end, 0.5, "zoom log")
 -- Core calls this once the saved data and the options are ready.
 
 function ns.StartWorkingLog()
-	ns.account.devObjects, ns.account.devObjectCount = nil, nil
 	toolkit:StartLog(ns.module, ns.account, handlers)
 	-- A tester build keeps no zoom line, so it has no camera hooks.
 	if toolkit.IsTester(ns.module) then return end
