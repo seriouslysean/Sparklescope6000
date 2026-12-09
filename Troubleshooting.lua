@@ -66,20 +66,22 @@ end
 local function Plate(unit)
 	local plate = C_NamePlate.GetNamePlateForUnit(unit)
 	local icon = plate and plate.UnitFrame and plate.UnitFrame.SoftTargetFrame and plate.UnitFrame.SoftTargetFrame.Icon
-	return plate ~= nil, icon and icon:IsShown()
+	return plate ~= nil, icon and icon:IsShown(), plate and plate:GetEffectiveScale()
 end
 
 -- The unit's facts as key, value pairs, last in a Trace call.
 local function Describe(unit)
 	if not Is(UnitExists(unit)) and not Is(UnitIsGameObject(unit)) then return "unit", "none" end
 	local kind, id = GUIDFields(UnitGUID(unit))
-	local plate, icon = Plate(unit)
+	local plate, icon, plateScale = Plate(unit)
 	return "guid", kind .. ":" .. Text(id), "name", Text(UnitName(unit)),
 		"object", Text(UnitIsGameObject(unit)), "dead", Text(UnitIsDead(unit)),
 		"player", Text(UnitIsPlayer(unit)), "attackable", Text(UnitCanAttack("player", unit)),
 		-- Objects only: a creature's first cursor read can take 36.1 ms (Deck, 2026-12-07, a flight master),
 		-- and a creature never sparkles.
-		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", Text(plate), "plate_icon", Text(icon)
+		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", Text(plate), "plate_icon", Text(icon),
+		-- question soft target plate_scale: does the plate, and so the sparkle, draw at one size on the Deck and the Mac?
+		"plate_scale", Text(plateScale)
 end
 
 -- To compare with the skill a node's tooltip asks for, at each change too: the kit's character line is
