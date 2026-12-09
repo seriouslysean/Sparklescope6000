@@ -5,6 +5,10 @@
 local _, ns = ...
 
 --@debug@
+local toolkit = ns.toolkit
+local Text = toolkit.Describe
+
+local PICK = "softinteract"
 local WATCHED = {
 	"SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetInteractOnlyInRange",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
@@ -14,14 +18,6 @@ local WATCHED = {
 }
 local watched = {}
 for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
-
-local toolkit = ns.toolkit
-local Text = toolkit.Describe
-
--- A value the client hides cannot be tested, so it counts as false.
-local function Is(value)
-	return toolkit.Readable(value) and value and true or false
-end
 
 -- What a report of a missing or wrong sparkle needs (toolkit docs/rules.md, "Tester build").
 ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
@@ -36,9 +32,24 @@ ns.module.testerFacts = { place = true, position = true }
 -- A setting changed answers "why did sparkles stop?" between two state lines.
 ns.module.testerKeep = { ["object looted"] = true, ["setting changed"] = true }
 
+-- Timing for the module's per-event work, in working and tester builds.
+function ns.Perf(name, started)
+	toolkit:Time(ns.module, name, started)
+end
+
+-- A value the client hides cannot be tested, so it counts as false.
+local function Is(value)
+	return toolkit.Readable(value) and value and true or false
+end
+
 local function GUIDFields(guid)
 	local kind, id = toolkit.GUID(guid)
 	return kind or "?", id and tostring(id) or "?"
+end
+
+local function SparkleScale()
+	local sparkle = ns.SparkleFrame()
+	return Text(sparkle and sparkle:GetScale())
 end
 
 local cursorTexture
@@ -68,16 +79,32 @@ local function Describe(unit)
 		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", Text(plate), "plate_icon", Text(icon)
 end
 
+-- To compare with the skill a node's tooltip asks for, at each change too: the kit's character line is
+-- written at world entry only. GetProfessions leaves an empty slot nil, which ipairs stops at.
+local function Skills()
+	for _, index in pairs({ GetProfessions() }) do
+		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
+		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", (Text(maxRank)))
+	end
+end
+
 local handlers = {}
+
+function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
+	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", (Text(isReload)))
+	Skills()
+end
+
+handlers.SKILL_LINES_CHANGED = Skills
 
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
-	toolkit:Trace(ns.module, "soft target", Describe("softinteract"))
+	toolkit:Trace(ns.module, "soft target", Describe(PICK))
 	toolkit:Time(ns.module, "soft target read", started)
 end
 
 function handlers.NAME_PLATE_UNIT_ADDED(unit)
-	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", Text(UnitIsUnit(unit, "softinteract")), Describe(unit))
+	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", Text(UnitIsUnit(unit, PICK)), Describe(unit))
 end
 
 function handlers.NAME_PLATE_UNIT_REMOVED(unit)
@@ -85,11 +112,12 @@ function handlers.NAME_PLATE_UNIT_REMOVED(unit)
 end
 
 function handlers.CVAR_UPDATE(name, value)
-	if type(name) == "string" and watched[name:lower()] then toolkit:Trace(ns.module, "cvar changed", "name", name, "value", (Text(value))) end
+	if type(name) ~= "string" or not watched[name:lower()] then return end
+	toolkit:Trace(ns.module, "cvar changed", "name", name, "value", (Text(value)))
 end
 
 function handlers.PLAYER_REGEN_DISABLED()
-	toolkit:Trace(ns.module, "combat started", Describe("softinteract"))
+	toolkit:Trace(ns.module, "combat started", Describe(PICK))
 end
 
 function handlers.PLAYER_REGEN_ENABLED()
@@ -101,49 +129,26 @@ function handlers.PLAYER_UPDATE_RESTING()
 end
 
 -- The object that would be learned: the Interact Key's target when loot opened.
-function handlers.LOOT_OPENED(autoLoot, isFromItem)
-	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe("softinteract"))
-end
-
--- To compare with the skill a node's tooltip asks for, at each change too: the kit's character line is
--- written at world entry only. GetProfessions leaves an empty slot nil, which ipairs stops at.
-local function Skills()
-	for _, index in pairs({ GetProfessions() }) do
-		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
-		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", (Text(maxRank)))
-	end
-end
-handlers.SKILL_LINES_CHANGED = Skills
-
-function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
-	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", (Text(isReload)))
-	Skills()
-end
-
--- Timing for the module's per-event work, in working and tester builds.
-function ns.Perf(name, started)
-	toolkit:Time(ns.module, name, started)
+function handlers.LOOT_OPENED(_, isFromItem)
+	toolkit:Trace(ns.module, "loot opened", "from_item", Text(isFromItem), "source", Text(GetLootSourceInfo(1)), Describe(PICK))
 end
 
 -- Nameplates are restricted, so read the plate's and the object's places off the screenshot
 -- (docs/dev.md, "Positioning").
 function handlers.SCREENSHOT_SUCCEEDED()
-	local plate = C_NamePlate.GetNamePlateForUnit("softinteract")
-	local _, id = GUIDFields(UnitGUID("softinteract"))
-	local sparkleFrame = ns.SparkleFrame()
+	local plate = C_NamePlate.GetNamePlateForUnit(PICK)
+	local _, id = GUIDFields(UnitGUID(PICK))
 	toolkit:Trace(ns.module, "screenshot", "id", Text(id), "plate_scale", Text(plate and plate:GetEffectiveScale()),
-		"sparkle_scale", Text(sparkleFrame and sparkleFrame:GetScale()), "zoom", Text(GetCameraZoom()),
+		"sparkle_scale", SparkleScale(), "zoom", Text(GetCameraZoom()),
 		"screen", (table.concat({ GetPhysicalScreenSize() }, "x")))
 end
 
 -- The zoom has no event: log it once the camera settles after a wheel step, so screen captures match it by time.
 local ZoomStep = toolkit:Coalesce(ns.module, function()
-	toolkit:Trace(ns.module, "camera zoomed", "zoom", Text(GetCameraZoom()), "sparkle_scale",
-		(Text(ns.SparkleFrame() and ns.SparkleFrame():GetScale())))
+	toolkit:Trace(ns.module, "camera zoomed", "zoom", Text(GetCameraZoom()), "sparkle_scale", (SparkleScale()))
 end, 0.5, "zoom log")
 
 -- Core calls this once the saved data and the options are ready.
-
 function ns.StartWorkingLog()
 	toolkit:StartLog(ns.module, ns.account, handlers)
 	-- A tester build keeps no zoom line, so it has no camera hooks.
