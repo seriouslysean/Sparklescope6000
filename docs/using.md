@@ -3,7 +3,7 @@
 Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked. Quest items and corpses keep the game's own sparkle.
 
 - **Herbs and Ore**: herbs sparkle while you know Herbalism, ore while you know Mining.
-- **Chests**: chests and crates, a new kind only after one is opened.
+- **Chests**: chests and crates; a new kind sparkles once one is opened.
 - **Fishing Bobber**: your own bobber.
 
 With keyboard and mouse, sparkles need Enable Interact Key on. With a controller there is nothing to set, but the game turns the Interact Key off in a fight with a hostile target, so nothing sparkles then.
