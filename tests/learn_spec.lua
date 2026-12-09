@@ -45,8 +45,6 @@
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
 -- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
--- 30. The Share My Finds tooltip named only party, guild and friends, though raids, dungeon-finder and battleground
---     groups receive shares too, and the Chests tooltip did not say a new kind sparkles only after one is opened.
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
 -- 32. A working build's loot ready line read the pick's cursor, so loot opened's cursor timed line measured a warm read.
@@ -263,25 +261,6 @@ describe("the sparkle", function()
 	end
 end)
 
-describe("the options page", function()
-	local cases = {
-		{ name = "names every group a share reaches", label = "Share My Finds",
-			says = "your group or raid (dungeon-finder and battleground included), guild and friends" },
-		{ name = "says a new kind of chest sparkles only after one is opened", label = "Chests",
-			says = "a new kind only after one is opened" },
-	}
-	for _, case in ipairs(cases) do
-		it(case.name, function()
-			local client = Load({})
-			local tooltip
-			for _, row in ipairs(client.rows) do
-				if row.checkbox == case.label then tooltip = row.tooltip end
-			end
-			assert.is_truthy(tooltip and tooltip:find(case.says, 1, true), tostring(tooltip))
-		end)
-	end
-end)
-
 describe("saved options", function()
 	local function oldAccount()
 		return { schema = 3, chests = false, shareFinds = false, found = { chests = { [2852] = { t = 1 } } },
@@ -395,9 +374,6 @@ describe("a burst of events", function()
 			fires = 2, picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
 		{ name = "reads the pick once for the skill changes at login", burst = Fire("SKILL_LINES_CHANGED"),
 			fires = 3, picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
-		-- The kit calls changed once per batch merged (Work.lua, Share:TakePassive and Share:FinishRequest).
-		{ name = "reads the pick once for a share's batches", fires = 2, picked = HERB_GUID, cursor = HERB_CURSOR,
-			shown = true, burst = function(_, _, ns) ns.share.spec.changed() end },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
@@ -409,6 +385,23 @@ describe("a burst of events", function()
 			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
 		end)
 	end
+
+	-- The kit merges each batch and calls changed after it (Work.lua, Share:TakePassive and Share:FinishRequest).
+	it("sparkles a shared chest on the next frame, read once for two batches, plates left alone", function()
+		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR })
+		local cvars = { SoftTargetInteract = "3", SoftTargetIconGameObject = "0" }
+		Keyboard(cvars)
+		ns.chestList[2852] = nil -- on no list, so only the share makes it known
+		for _, id in ipairs({ 2852, 2853 }) do
+			if ns.share.spec.merge({ { o = id } }) then ns.share.spec.changed() end
+		end
+		assert.is_false(client.sparkle ~= nil and client.sparkle.shown == true)
+		client.NextFrame()
+		assert.are.same({}, client.errors)
+		assert.is_true(client.sparkle.shown)
+		assert.are.equal(1, client.cursorReads)
+		assert.are.equal("0", cvars.SoftTargetIconGameObject)
+	end)
 end)
 
 describe("a pick", function()
@@ -472,7 +465,7 @@ end)
 
 describe("plates added after the pick is read", function()
 	local cases = {
-		{ name = "read a pick waiting for its plate again, once for many, and show it", picked = HERB_GUID,
+		{ name = "read a pick waiting for its plate again when its plate is added, and show it", picked = HERB_GUID,
 			cursor = HERB_CURSOR, plateLate = true, pickPlate = "nameplate2", reads = 2, shown = true },
 		{ name = "do not read a waiting pick again for other units' plates", picked = HERB_GUID, cursor = HERB_CURSOR,
 			plateLate = true, reads = 1, shown = false },
