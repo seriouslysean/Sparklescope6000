@@ -164,7 +164,9 @@ describe("chest learning", function()
 	end
 
 	-- A tester build keeps the debug blocks; the release build run of these specs has none, so it keeps no log.
-	local testerBuild = io.open("Troubleshooting.lua"):read("*a"):find("--@debug@", 1, true) ~= nil
+	local source = assert(io.open("Troubleshooting.lua"))
+	local testerBuild = source:read("*a"):find("--@debug@", 1, true) ~= nil
+	source:close()
 	local logged = {
 		{ name = "logs what a looted object dropped and what it meant in a tester build, and nothing in a release",
 			picked = CHEST_GUID, cursor = INTERACT_CURSOR, loot = { true, false },

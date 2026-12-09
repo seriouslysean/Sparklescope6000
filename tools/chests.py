@@ -71,7 +71,8 @@ def quest_only_loot(text):
 
 
 def chests(sql_gz, skip_locks):
-    text = gzip.open(sql_gz, "rt", errors="replace").read()
+    with gzip.open(sql_gz, "rt", errors="replace") as handle:
+        text = handle.read()
     quest_loot = quest_only_loot(text)
     found = set()
     for entry, kind, values in ROW.findall(table(text, "gameobject_template")):
@@ -91,12 +92,13 @@ def current():
 
 
 def main():
+    accept = "--accept" in sys.argv[1:]
     args = [a for a in sys.argv[1:] if a != "--accept"]
     if len(args) != 2:
         sys.exit(__doc__)
     ids = chests(args[0], gathering_locks(args[1]))
     dropped = current() - ids
-    if dropped and "--accept" not in sys.argv:
+    if dropped and not accept:
         print(f"would drop {len(dropped)} IDs, nothing written: {sorted(dropped)[:40]}")
         sys.exit(1)
     lines = [

@@ -117,8 +117,7 @@ local function Knows(skillLine)
 end
 
 -- The kind to sparkle, or nil and why.
-local function Kind(unit)
-	local id = ObjectID(unit)
+local function Kind(unit, id)
 	if not id then return nil, "not_object" end
 	if id == BOBBER_ID then
 		if ns.db.bobber == false then return nil, "bobber_off" end
@@ -126,7 +125,7 @@ local function Kind(unit)
 	end
 	-- Only these two kinds need the cursor, the costliest read here.
 	if ns.db.nodes == false and ns.db.chests == false then return nil, "kinds_off" end
-	local kind = CURSOR_KIND[Cursor(unit) or ""]
+	local kind = CURSOR_KIND[Cursor(unit)]
 	if NEEDS[kind] then
 		if ns.db.nodes == false then return nil, "nodes_off" end
 		if not Knows(NEEDS[kind]) then return nil, "no_profession" end
@@ -238,12 +237,13 @@ end
 
 local function Update()
 	local started = ns.Perf and debugprofilestop()
-	local kind, why = Kind(PICK)
+	local id = ObjectID(PICK)
+	local kind, why = Kind(PICK, id)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(PICK)
 	awaitingPlate = kind ~= nil and not plate
 	if kind and plate then
 		local new = plate ~= shownPlate
-		if new then toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", (ObjectID(PICK))) end
+		if new then toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", id) end
 		Show(plate, kind)
 		if new then toolkit:SayOnce(ns.module, ns.account, "firstSparkleTold", ns.voice.firstSparkle) end
 	else
@@ -281,11 +281,11 @@ local function Loot()
 end
 
 -- A quest object opens only on its quest, and the game sparkles it then: never learn one.
-local function Outcome(id, questItem)
+local function Settle(id, questItem)
 	local source = Read(GetLootSourceInfo(1))
 	if not source or source ~= UnitGUID(PICK) then return "source_mismatch" end
 	-- A herb or ore node can drop a quest item too, so check the cursor first.
-	local kind = CURSOR_KIND[Cursor(PICK) or ""]
+	local kind = CURSOR_KIND[Cursor(PICK)]
 	if NEEDS[kind] then return kind end
 	local found = ns.account.found.chests[id] ~= nil
 	if questItem then
@@ -307,7 +307,7 @@ local function Learn(_, isFromItem)
 	local id = ObjectID(PICK)
 	if not id or id == BOBBER_ID then return end
 	local loot, questItem = Loot()
-	local outcome = Outcome(id, questItem)
+	local outcome = Settle(id, questItem)
 	if NEEDS[outcome] then
 		-- Herbs and ore cannot grow the chest list, so a tester build keeps neither the line nor the spot.
 		toolkit:Trace(ns.module, "node looted", "id", id, "outcome", outcome, "loot", loot)
