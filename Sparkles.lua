@@ -47,6 +47,9 @@ local STAND = 0 -- the effect's own animation (AnimationDataEnum)
 -- factor at both ends (docs/design.md, "Zoom"). The size at REFERENCE_ZOOM is the look approved on the Deck.
 local OBJECT_AHEAD = 6
 local REFERENCE_ZOOM, REFERENCE_SCALE = 5.55, 1.6
+-- Closer in, an object near the player outgrows the 6-yard guess and the sparkle spreads and climbs over it, so the size
+-- holds at this zoom's (docs/design.md, "Zoom").
+local CLOSEST_ZOOM = 5
 -- The zoom has no event; the mouse wheel calls CameraZoomIn and CameraZoomOut, and the camera eases to
 -- the new zoom over several frames, so the size is followed every frame until it holds still this long.
 local SETTLE_SECONDS = 0.3
@@ -145,7 +148,7 @@ end
 local function ZoomScale()
 	local zoom = GetCameraZoom()
 	if not ns.toolkit.Readable(zoom) or type(zoom) ~= "number" then return 1 end
-	return REFERENCE_SCALE * (REFERENCE_ZOOM + OBJECT_AHEAD) / (math.max(0, zoom) + OBJECT_AHEAD)
+	return REFERENCE_SCALE * (REFERENCE_ZOOM + OBJECT_AHEAD) / (math.max(CLOSEST_ZOOM, zoom) + OBJECT_AHEAD)
 end
 
 -- Whether the size changed.

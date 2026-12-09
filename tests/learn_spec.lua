@@ -17,6 +17,7 @@
 --     (Mac, 2026-12-08).
 -- 11. Zooming close, the game removes the pick's plate and adds it again; the sparkle went straight back onto the
 --     plate being removed and jumped (Mac, 2026-12-08).
+-- 12. Zoomed close to a near object, the sparkle kept growing and spread and climbed over it (Mac, 2026-12-08).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -243,6 +244,32 @@ describe("the pick's plate removed", function()
 			end
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.shown, client.sparkle.shown == true)
+		end)
+	end
+end)
+
+describe("the sparkle's size", function()
+	local cases = {
+		{ name = "is the approved look at the reference zoom", zoom = 5.55, scale = 1.6 },
+		{ name = "shrinks as the camera zooms out", zoom = 15, scale = 1.6 * 11.55 / 21 },
+		{ name = "holds at its zoom-5 size closer in", zoom = 2, scale = 1.6 * 11.55 / 11 },
+		{ name = "holds in first person", zoom = 0, scale = 1.6 * 11.55 / 11 },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
+			GetCameraZoom = function() return case.zoom end
+			local scale
+			local made = CreateFrame
+			CreateFrame = function(...)
+				local frame = made(...)
+				function frame:SetScale(value) scale = value end
+				return frame
+			end
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			CreateFrame = made
+			assert.are.same({}, client.errors)
+			assert.is_true(math.abs(scale - case.scale) < 1e-6, ("scale %s, want %s"):format(tostring(scale), case.scale))
 		end)
 	end
 end)

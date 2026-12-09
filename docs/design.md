@@ -105,7 +105,8 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 
 - One over the width rises in a straight line with the zoom in both runs. The yards added are the object's distance ahead of the camera's pivot.
 - That distance cannot be read, so the sparkle uses 6 yards: its error is the same factor (about 1.7 from zoom 0 to 15) at both ends.
-- The size is anchored to the look approved on the Deck, scale 1.6 at zoom 5.55: 1.6 x 11.55 / (zoom + 6), no cap.
+- The size is anchored to the look approved on the Deck, scale 1.6 at zoom 5.55: 1.6 x 11.55 / (zoom + 6), held at its zoom-5 size closer in.
+- Why the hold: on the Mac, 2026-12-08 (a screen recording at 60 frames a second, a Khadgar's Whisker about 3 yards ahead), zooming from 5 to 0 grew the herb about 2.7 times and the sparkle 1.8 times, and the fireflies spread and climbed over the herb's top within half a second of the closest zoom.
 - Two objects and two characters; a character of another height moves the numbers a little.
 - Close in, below zoom 6 or so, the game removes the picked object's plate and adds it again a moment later (Mac, 2026-12-08, Khadgar's Whisker and Goldthorn: plate removed then added within a second, three times). The pick is read again on the next frame, not inside the removal, where the game still gives back the plate being removed.
 - The zoom has no event. The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`, which are hooked, and the size follows every frame until the camera holds still 0.3 seconds.
