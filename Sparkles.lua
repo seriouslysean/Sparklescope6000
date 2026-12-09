@@ -124,6 +124,8 @@ local function Kind(unit)
 		if ns.db.bobber == false then return nil, "bobber_off" end
 		return "bobber"
 	end
+	-- Only these two kinds need the cursor, the costliest read here.
+	if ns.db.nodes == false and ns.db.chests == false then return nil, "kinds_off" end
 	local kind = CURSOR_KIND[Cursor(unit) or ""]
 	if NEEDS[kind] then
 		if ns.db.nodes == false then return nil, "nodes_off" end

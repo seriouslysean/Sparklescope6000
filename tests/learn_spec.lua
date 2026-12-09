@@ -44,6 +44,7 @@
 -- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
+-- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -369,6 +370,23 @@ describe("a burst of events", function()
 			assert.are.same({}, client.errors)
 			assert.are.equal(1, client.cursorReads)
 			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
+		end)
+	end
+end)
+
+describe("a pick", function()
+	local cases = {
+		{ name = "reads no cursor with Herbs and Ore and Chests off", character = { schema = 7, nodes = false, chests = false },
+			reads = 0 },
+		{ name = "reads the cursor with Chests still on", character = { schema = 7, nodes = false }, reads = 1 },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, character = case.character })
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.reads, client.cursorReads)
 		end)
 	end
 end)
