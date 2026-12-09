@@ -45,6 +45,8 @@
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
 -- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
+-- 30. The Share My Finds tooltip named only party, guild and friends, though raids, dungeon-finder and battleground
+--     groups receive shares too, and the Chests tooltip did not say a new kind sparkles only after one is opened.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -239,6 +241,25 @@ describe("the sparkle", function()
 			assert.are.same({}, client.errors)
 			assert.are.same({}, client.standInLimits)
 			assert.are.equal(case.shown == true, client.sparkle ~= nil and client.sparkle.shown == true)
+		end)
+	end
+end)
+
+describe("the options page", function()
+	local cases = {
+		{ name = "names every group a share reaches", label = "Share My Finds",
+			says = "your group or raid (dungeon-finder and battleground included), guild and friends" },
+		{ name = "says a new kind of chest sparkles only after one is opened", label = "Chests",
+			says = "a new kind only after one is opened" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({})
+			local tooltip
+			for _, row in ipairs(client.rows) do
+				if row.checkbox == case.label then tooltip = row.tooltip end
+			end
+			assert.is_truthy(tooltip and tooltip:find(case.says, 1, true), tostring(tooltip))
 		end)
 	end
 end)

@@ -3,14 +3,14 @@
 Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked. Quest items and corpses keep the game's own sparkle.
 
 - **Herbs and Ore**: herbs sparkle while you know Herbalism, ore while you know Mining.
-- **Chests**: chests and crates. A chest of a kind not yet known sparkles after it has been opened once.
+- **Chests**: chests and crates, a new kind only after one is opened.
 - **Fishing Bobber**: your own bobber.
 
 With keyboard and mouse, sparkles need Enable Interact Key on. With a controller there is nothing to set, but the game turns the Interact Key off in a fight with a hostile target, so nothing sparkles then.
 
 ## Sharing
 
-Chests your group, guild and friends open sparkle for you too, if they share them. **Share My Finds** (on by default) sends the chests you open to party or raid (dungeon-finder and battleground groups too), guild and friends who use Sparklescope 6000.
+Chests your group, guild and friends open sparkle for you too, if they share them. **Share My Finds** (on by default) sends the chests you open to your group or raid (dungeon-finder and battleground included), guild and friends who use Sparklescope 6000.
 
 A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. Share My Finds is one switch for all your characters; with it off, neither the finds nor the ID is sent.
 

@@ -15,13 +15,13 @@ function ns.InitSettings()
 				tooltip = L["Shows sparkles on herbs while you know %s, and on ore while you know %s."]:format(HERBALISM, MINING),
 				note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
-				tooltip = L["Shows sparkles on chests and crates."], note = INTERACT_NOTE },
+				tooltip = L["Shows sparkles on chests and crates, a new kind only after one is opened."], note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
 				tooltip = L["Shows sparkles on your fishing bobber."], note = INTERACT_NOTE },
 		} },
 		{ heading = L["Chest Finds"], place = "features", rows = {
 			toolkit:ShareRow(module, {
-				shareTooltip = L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."] }),
+				shareTooltip = L["Sends chests you open to your group or raid (dungeon-finder and battleground included), guild and friends."] }),
 			{ kind = "checkbox", key = "announceChests", label = L["Show Chat Alerts"], default = true,
 				tooltip = L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] },
 		} },

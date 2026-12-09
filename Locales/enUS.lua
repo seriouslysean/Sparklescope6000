@@ -7,12 +7,12 @@ local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L["Sparkles"] = true
 L["Chest Finds"] = true
-L["Sends the chests you open to party, guild and friends who use Sparklescope 6000."] = true
+L["Sends chests you open to your group or raid (dungeon-finder and battleground included), guild and friends."] = true
 L["Herbs and Ore"] = true
 L["Chests"] = true
 L["Fishing Bobber"] = true
 L["Shows sparkles on herbs while you know %s, and on ore while you know %s."] = true
-L["Shows sparkles on chests and crates."] = true
+L["Shows sparkles on chests and crates, a new kind only after one is opened."] = true
 L["Shows sparkles on your fishing bobber."] = true
 L["With keyboard and mouse, sparkles need %s on."] = true
 L["Lens array online! Glitter resonance monitored, marking objects in reach!"] = true
