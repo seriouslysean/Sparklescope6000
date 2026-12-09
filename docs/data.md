@@ -27,7 +27,7 @@
 
 ## Sharing
 
-- Prefixes `Sparkle1` and `Sparkle1D`: the addon's name is 16 characters, the most a prefix may have.
+- Prefixes `Sparkle1` and `Sparkle1D`: the addon's name is 16 characters, the kit's prefix limit (`Work.lua`, `MAX_PREFIX_LENGTH`; Blizzard's docs state none, `ChatInfoDocumentation.lua:469-482`).
 - A row is `{ k = "chest", o = objectID }`. A receiver keeps it only if `o` is a whole number.
 - Nothing else of a find is sent: no names, places or times.
 - The exchange carries one collection ID for the whole account, so others can tell its characters are one player. With Share My Finds off, it is not sent; the switch is one for the account (toolkit decision 0103).
@@ -36,11 +36,12 @@
 
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
+| A found chest a later chest list covers stays in `found.chests` and is still offered to peers | Saves from before bug 16's fix, and every list regeneration that adds an ID someone found. Harmless: a receiver drops listed IDs (`Finds.lua`, `merge`) | A share's size mattering. Then: a migration step at each regeneration; the kit's "Data" rules conflict on a load-time drop |
 | A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests off |
 
 ## Chest list
 
-`Data/Chests.lua` (`ns.chestList`) holds the object IDs of lootable world objects that are not herbs, ore or quest objects: 241 at Forever build 1.60.1.71139.
+`Data/Chests.lua` (`ns.chestList`) holds the object IDs of lootable world objects that are not herbs, ore or quest objects: 241 at Forever build 1.60.1.71346, whose `Lock` table is byte for byte 71139's.
 
 - Left out as quest objects, which keep the game's own sparkle:
   - loot that is only quest drops (a negative chance in `gameobject_loot_template`, no coins), such as Darkshire's Storage Chest (1560);

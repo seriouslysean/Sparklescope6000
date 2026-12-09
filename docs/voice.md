@@ -14,6 +14,5 @@ Every line lives in `Voice.lua`.
 ## Rules
 
 - Say a line only when the device has done something the player wants to know: two lines are said once, the Interact Key line at each login, and the chest line has its own checkbox.
-
 - Name settings and professions by Blizzard's global strings, so they are translated with the game.
-- Keep development lines plain and checkout-only.
+- Keep development chat lines plain, through the kit's `Debug`; releases print none.
