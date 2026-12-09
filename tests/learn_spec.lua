@@ -29,6 +29,8 @@
 --     though every copy ships the list.
 -- 17. Each event of a burst (the soft target's two for one change, a plate added for each player streaming in)
 --     read the picked object's cursor again.
+-- 18. In a city, with a mailbox or chair picked, every plate added read the pick's cursor again, though only a pick
+--     waiting for its plate can gain one.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -38,6 +40,7 @@ local BAG_ITEM_GUID = "Item-0-0-0-0-0-0000000002"
 local INTERACT_CURSOR = "Cursor Crosshair_Interact_64"
 local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
 local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
+local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 local HERBALISM_LINE = 182
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
@@ -313,12 +316,9 @@ describe("object plates", function()
 end)
 
 describe("a burst of events", function()
-	local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 	local cases = {
 		{ name = "reads the pick once for the soft target's two fires", event = "PLAYER_SOFT_INTERACT_CHANGED",
 			fires = 2, picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
-		{ name = "reads a pick that does not sparkle once for many plates added", event = "NAME_PLATE_UNIT_ADDED",
-			fires = 3, picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, shown = false },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
@@ -327,6 +327,31 @@ describe("a burst of events", function()
 			client.NextFrame()
 			assert.are.same({}, client.errors)
 			assert.are.equal(1, client.cursorReads)
+			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
+		end)
+	end
+end)
+
+describe("plates added after the pick is read", function()
+	local cases = {
+		{ name = "read a pick waiting for its plate again, once for many, and show it", picked = HERB_GUID,
+			cursor = HERB_CURSOR, plateLate = true, reads = 2, shown = true },
+		{ name = "do not read a pick that does not sparkle again", picked = MAILBOX_GUID, cursor = INTERACT_CURSOR,
+			reads = 1, shown = false },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = case.picked, cursor = case.cursor })
+			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
+			local plateFor = C_NamePlate.GetNamePlateForUnit
+			if case.plateLate then C_NamePlate.GetNamePlateForUnit = function() return nil end end
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			C_NamePlate.GetNamePlateForUnit = plateFor
+			for unit = 1, 3 do client.Fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. unit) end
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.reads, client.cursorReads)
 			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
 		end)
 	end

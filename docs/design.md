@@ -67,7 +67,7 @@ Chests:
 - It is made with no parent and parented after. With the gamepad interface on, the game hooks `CreateFrame`, and a frame made inside an open window taints it; `SetParent` is not hooked.
 - Parenting to a Blizzard frame goes against the kit's gamepad lesson; the working build's blocked-action log decides whether it stays.
 - It hides whenever a plate is removed, and the pick is read again: plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
-- The pick is read on the frame after a soft-target change or a plate added, once for a burst: the soft-target event fires twice for one change, and a plate is added for each player that streams in.
+- The pick is read on the frame after a soft-target change, or a plate added while a pick of a kind that is on has none yet, once for a burst: the soft-target event fires twice for one change, and a plate is added for each player that streams in.
 - Blizzard's frames are never written to.
 - No outline marks the pick. Outline mode covers quest objectives, mouseover and target only (`InterfaceOverrides.lua`). Tested on the Deck, 2026-11-27: every `Outline` value (0 to 3) and engine outline modes 1 and 2 left the pick unchanged.
 

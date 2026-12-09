@@ -52,6 +52,8 @@ local CLOSEST_ZOOM = 5
 local SETTLE_SECONDS = 0.3
 
 local sparkle, cursorTexture, known, plateHeld, zoomScale, shownPlate, shownLook
+-- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
+local awaitingPlate = false
 
 -- The value, or false where the client hides it.
 local function Read(value)
@@ -225,6 +227,7 @@ local function Update()
 	local started = ns.Perf and debugprofilestop()
 	local kind, why = Kind(PICK)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(PICK)
+	awaitingPlate = kind ~= nil and not plate
 	if kind and plate then
 		local new = plate ~= shownPlate
 		if new then toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", (ObjectID(PICK))) end
@@ -310,9 +313,9 @@ local events = {
 	-- Fires twice for one change, and a plate is added for each player that streams in: read the pick once,
 	-- on the next frame.
 	PLAYER_SOFT_INTERACT_CHANGED = updateLater,
-	-- With a sparkle shown, a new plate is not the pick's.
+	-- A plate is added for every unit that comes into view; only a pick still waiting for its plate is read again.
 	NAME_PLATE_UNIT_ADDED = function()
-		if not shownPlate then updateLater() end
+		if awaitingPlate then updateLater() end
 	end,
 	-- While this runs, the game still gives back the removed plate, for the pick too
 	-- (Blizzard_NamePlates.lua, OnNamePlateRemoved), so read the pick on the next frame. Zooming close
