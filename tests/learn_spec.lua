@@ -36,6 +36,7 @@
 -- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
 -- 21. The cursor's texture frame was made at the first object pick, which can come with a gamepad window open,
 --     where a frame made then taints it.
+-- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -74,6 +75,11 @@ local function Load(state)
 		return metadata(addon, field)
 	end
 	client.cursorReads = 0
+	-- Each global function the addon hooks, by name.
+	client.hooks = {}
+	hooksecurefunc = function(name, hook)
+		if type(name) == "string" then client.hooks[name] = hook end
+	end
 	SetUnitCursorTexture = function(texture)
 		client.cursorReads = client.cursorReads + 1
 		rawset(texture, "GetTexture", function() return state.cursor end)
@@ -457,6 +463,35 @@ describe("the sparkle's size", function()
 			CreateFrame = made
 			assert.are.same({}, client.errors)
 			assert.is_true(math.abs(scale - case.scale) < 1e-6, ("scale %s, want %s"):format(tostring(scale), case.scale))
+		end)
+	end
+end)
+
+describe("the sparkle's size while zooming", function()
+	local cases = {
+		{ name = "follows the mouse wheel in", hook = "CameraZoomIn" },
+		{ name = "follows the mouse wheel out", hook = "CameraZoomOut" },
+		{ name = "follows a zoom-in key from key down", hook = "MoveViewInStart" },
+		{ name = "follows a zoom-out key from key down", hook = "MoveViewOutStart" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			local follower
+			for _, frame in ipairs(client.frames) do
+				if frame.scripts.OnUpdate then follower = frame end
+			end
+			function follower:Show() self.running = true end
+			local scale
+			function client.sparkle:SetScale(value) scale = value end
+			GetCameraZoom = function() return 5.55 end
+			assert.is_function(client.hooks[case.hook])
+			client.hooks[case.hook]()
+			if follower.running then follower.scripts.OnUpdate(follower, 0.02) end
+			assert.are.same({}, client.errors)
+			assert.is_true(scale ~= nil and math.abs(scale - 2.0) < 1e-6, ("scale %s, want 2"):format(tostring(scale)))
 		end)
 	end
 end)

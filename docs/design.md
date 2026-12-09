@@ -115,8 +115,11 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - Why the hold: on the Mac, 2026-12-08 (a screen recording at 60 frames a second, a Khadgar's Whisker about 3 yards ahead), zooming from 5 to 0 grew the herb about 2.7 times and the sparkle 1.8 times, and the fireflies spread and climbed over the herb's top within half a second of the closest zoom.
 - Two objects and two characters; a character of another height moves the numbers a little.
 - Close in, below zoom 6 or so, the game removes the picked object's plate and adds it again a moment later (Mac, 2026-12-08, Khadgar's Whisker and Goldthorn: plate removed then added within a second, three times). The pick is read again on the next frame, not inside the removal, where the game still gives back the plate being removed.
-- The zoom has no event. The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`, which are hooked, and the size follows every frame until the camera holds still 0.3 seconds.
-- Any other zoom change, such as a gamepad zoom, is picked up the next time a sparkle shows. Not measured on the Deck.
+- The zoom has no event. Each call that starts a zoom is hooked, and the size follows every frame until the camera holds still 0.3 seconds:
+  - the mouse wheel calls `CameraZoomIn` and `CameraZoomOut`;
+  - a held zoom key calls `MoveViewInStart` or `MoveViewOutStart` on key down, and `CameraZoomIn` or `CameraZoomOut` only on key up (`Blizzard_FrameXML/Bindings_Standard.xml`, `CAMERAZOOMIN` and `CAMERAZOOMOUT`);
+  - the gamepad stick calls `CameraZoomIn` and `CameraZoomOut` each frame it is held (`Blizzard_GamepadTargeting/TargetLogic.lua`, `UpdateCameraZoom`). Unverified in game.
+- Any other zoom change is picked up the next time a sparkle shows.
 
 
 ## Known limits

@@ -198,6 +198,10 @@ local function ZoomStepped()
 end
 hooksecurefunc("CameraZoomIn", ZoomStepped)
 hooksecurefunc("CameraZoomOut", ZoomStepped)
+-- A held zoom key starts the move on key down and steps the zoom only on key up
+-- (Blizzard_FrameXML/Bindings_Standard.xml, CAMERAZOOMIN and CAMERAZOOMOUT).
+hooksecurefunc("MoveViewInStart", ZoomStepped)
+hooksecurefunc("MoveViewOutStart", ZoomStepped)
 
 local function Show(plate, kind)
 	Build()
