@@ -6,7 +6,6 @@ local _, ns = ...
 
 --@debug@
 local toolkit = ns.toolkit
-local Text = toolkit.Describe
 
 local PICK = "softinteract"
 local WATCHED = {
@@ -49,7 +48,7 @@ end
 
 local function SparkleScale()
 	local sparkle = ns.SparkleFrame()
-	return Text(sparkle and sparkle:GetScale())
+	return toolkit.Describe(sparkle and sparkle:GetScale())
 end
 
 -- question cursor timed: how long does the first cursor read of a session for an object take?
@@ -60,7 +59,7 @@ local function Cursor(unit)
 	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
 	toolkit:Trace(ns.module, "cursor timed", "unit", unit, "ms", debugprofilestop() - started)
-	return ok and Is(hasCursor) and Text(cursorTexture:GetTexture()) or "-"
+	return ok and Is(hasCursor) and toolkit.Describe(cursorTexture:GetTexture()) or "-"
 end
 
 local function Plate(unit)
@@ -70,18 +69,18 @@ local function Plate(unit)
 end
 
 -- The unit's facts as key, value pairs, last in a Trace call.
-local function Describe(unit)
+local function UnitFacts(unit)
 	if not Is(UnitExists(unit)) and not Is(UnitIsGameObject(unit)) then return "unit", "none" end
 	local kind, id = GUIDFields(UnitGUID(unit))
 	local plate, icon, plateScale = Plate(unit)
-	return "guid", kind .. ":" .. Text(id), "name", Text(UnitName(unit)),
-		"object", Text(UnitIsGameObject(unit)), "dead", Text(UnitIsDead(unit)),
-		"player", Text(UnitIsPlayer(unit)), "attackable", Text(UnitCanAttack("player", unit)),
+	return "guid", kind .. ":" .. toolkit.Describe(id), "name", toolkit.Describe(UnitName(unit)),
+		"object", toolkit.Describe(UnitIsGameObject(unit)), "dead", toolkit.Describe(UnitIsDead(unit)),
+		"player", toolkit.Describe(UnitIsPlayer(unit)), "attackable", toolkit.Describe(UnitCanAttack("player", unit)),
 		-- Objects only: a creature's first cursor read can take 36.1 ms (Deck, 2026-12-07, a flight master),
 		-- and a creature never sparkles.
-		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", Text(plate), "plate_icon", Text(icon),
+		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", toolkit.Describe(plate), "plate_icon", toolkit.Describe(icon),
 		-- question soft target plate_scale: does the plate, and so the sparkle, draw at one size on the Deck and the Mac?
-		"plate_scale", Text(plateScale)
+		"plate_scale", toolkit.Describe(plateScale)
 end
 
 -- To compare with the skill a node's tooltip asks for, at each change too: the kit's character line is
@@ -89,14 +88,14 @@ end
 local function Skills()
 	for _, index in pairs({ GetProfessions() }) do
 		local name, _, rank, maxRank, _, _, skillLine = GetProfessionInfo(index)
-		toolkit:Trace(ns.module, "skill", "id", Text(skillLine), "name", Text(name), "rank", Text(rank), "max", (Text(maxRank)))
+		toolkit:Trace(ns.module, "skill", "id", toolkit.Describe(skillLine), "name", toolkit.Describe(name), "rank", toolkit.Describe(rank), "max", (toolkit.Describe(maxRank)))
 	end
 end
 
 local handlers = {}
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
-	toolkit:Trace(ns.module, "world entered", "login", Text(isLogin), "reload", (Text(isReload)))
+	toolkit:Trace(ns.module, "world entered", "login", toolkit.Describe(isLogin), "reload", (toolkit.Describe(isReload)))
 	Skills()
 end
 
@@ -104,7 +103,7 @@ handlers.SKILL_LINES_CHANGED = Skills
 
 function handlers.PLAYER_SOFT_INTERACT_CHANGED()
 	local started = debugprofilestop()
-	toolkit:Trace(ns.module, "soft target", Describe(PICK))
+	toolkit:Trace(ns.module, "soft target", UnitFacts(PICK))
 	toolkit:Time(ns.module, "soft target read", started)
 end
 
@@ -116,7 +115,7 @@ end
 
 function handlers.NAME_PLATE_UNIT_ADDED(unit)
 	if not Ours(unit) then return end
-	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", Text(UnitIsUnit(unit, PICK)), Describe(unit))
+	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", toolkit.Describe(UnitIsUnit(unit, PICK)), UnitFacts(unit))
 end
 
 -- The unit still reads while its plate is removed (Blizzard_NamePlates.lua, OnNamePlateRemoved).
@@ -132,8 +131,8 @@ end
 
 -- question travel changed: does the game pick objects while mounted, flying or on a taxi?
 local function Travel()
-	toolkit:Trace(ns.module, "travel changed", "mounted", Text(IsMounted()), "flying", Text(IsFlying()),
-		"taxi", (Text(UnitOnTaxi("player"))))
+	toolkit:Trace(ns.module, "travel changed", "mounted", toolkit.Describe(IsMounted()), "flying", toolkit.Describe(IsFlying()),
+		"taxi", (toolkit.Describe(UnitOnTaxi("player"))))
 end
 handlers.PLAYER_MOUNT_DISPLAY_CHANGED = Travel
 handlers.UPDATE_SHAPESHIFT_FORM = Travel
@@ -143,11 +142,11 @@ handlers.PLAYER_CONTROL_GAINED = Travel
 
 function handlers.CVAR_UPDATE(name, value)
 	if type(name) ~= "string" or not watched[name:lower()] then return end
-	toolkit:Trace(ns.module, "cvar changed", "name", name, "value", (Text(value)))
+	toolkit:Trace(ns.module, "cvar changed", "name", name, "value", (toolkit.Describe(value)))
 end
 
 function handlers.PLAYER_REGEN_DISABLED()
-	toolkit:Trace(ns.module, "combat started", Describe(PICK))
+	toolkit:Trace(ns.module, "combat started", UnitFacts(PICK))
 end
 
 function handlers.PLAYER_REGEN_ENABLED()
@@ -156,13 +155,13 @@ end
 
 -- The object that would be learned: the Interact Key's target when loot opened.
 function handlers.LOOT_OPENED(autoLoot, isFromItem)
-	toolkit:Trace(ns.module, "loot opened", "auto", Text(autoLoot), "from_item", Text(isFromItem),
-		"source", Text(GetLootSourceInfo(1)), Describe(PICK))
+	toolkit:Trace(ns.module, "loot opened", "auto", toolkit.Describe(autoLoot), "from_item", toolkit.Describe(isFromItem),
+		"source", toolkit.Describe(GetLootSourceInfo(1)), UnitFacts(PICK))
 end
 
 -- question loot ready: with Auto Loot, does a chest's loot come with no LOOT_OPENED, so it is never learned?
 function handlers.LOOT_READY(autoLoot)
-	toolkit:Trace(ns.module, "loot ready", "auto", Text(autoLoot), "source", Text(GetLootSourceInfo(1)), Describe(PICK))
+	toolkit:Trace(ns.module, "loot ready", "auto", toolkit.Describe(autoLoot), "source", toolkit.Describe(GetLootSourceInfo(1)), UnitFacts(PICK))
 end
 
 -- Nameplates are restricted, so read the plate's and the object's places off the screenshot
@@ -170,14 +169,14 @@ end
 function handlers.SCREENSHOT_SUCCEEDED()
 	local plate = C_NamePlate.GetNamePlateForUnit(PICK)
 	local _, id = GUIDFields(UnitGUID(PICK))
-	toolkit:Trace(ns.module, "screenshot", "id", Text(id), "plate_scale", Text(plate and plate:GetEffectiveScale()),
-		"sparkle_scale", SparkleScale(), "zoom", Text(GetCameraZoom()),
+	toolkit:Trace(ns.module, "screenshot", "id", toolkit.Describe(id), "plate_scale", toolkit.Describe(plate and plate:GetEffectiveScale()),
+		"sparkle_scale", SparkleScale(), "zoom", toolkit.Describe(GetCameraZoom()),
 		"screen", (table.concat({ GetPhysicalScreenSize() }, "x")))
 end
 
 -- The zoom has no event: log it once the camera settles after a wheel step, so screen captures match it by time.
 local ZoomStep = toolkit:Coalesce(ns.module, function()
-	toolkit:Trace(ns.module, "camera zoomed", "zoom", Text(GetCameraZoom()), "sparkle_scale", (SparkleScale()))
+	toolkit:Trace(ns.module, "camera zoomed", "zoom", toolkit.Describe(GetCameraZoom()), "sparkle_scale", (SparkleScale()))
 end, 0.5, "zoom log")
 
 -- Core calls this once the saved data and the options are ready.
