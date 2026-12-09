@@ -3,12 +3,12 @@
 local addonName, ns = ...
 local L = ns.L
 
--- One table drives the chat help and the Commands rows; the kit adds the "open the options" entry and help.
+-- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
 ns.commands = {}
 
 function ns.InitSettings()
-	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes"). Blizzard's own names for
-	-- the setting and the professions, so they are translated with the game.
+	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes"). Use Blizzard's names for
+	-- the setting and the professions, so the game translates them.
 	local INTERACT_NOTE = L["With keyboard and mouse, sparkles need %s on."]:format(ENABLE_INTERACT_TEXT)
 	local toolkit = ns.toolkit
 	local module = toolkit:RegisterModule(addonName)
@@ -29,7 +29,8 @@ function ns.InitSettings()
 				tooltip = L["Prints a message in chat when you open a chest Sparklescope 6000 did not know yet."] },
 		} },
 	}
-	-- The kit's state line has the options only at world load.
+	-- The kit's state line has the options only at world load, so trace each change.
+
 	for _, section in ipairs(sections) do
 		for _, row in ipairs(section.rows) do
 			local own = row.onChange
