@@ -277,8 +277,6 @@ end)
 -- Keyboard and mouse, with the game settings in cvars: a temporary value replaces it, a removal brings back own.
 local function Keyboard(cvars, own)
 	InputUtil = { IsGamepadUIEnabled = function() return false end }
-	-- The game's bit library, which the stand-in client lacks: the flags here are 0 to 3.
-	bit = { band = function(a, b) return (a % 4 >= 2 and b % 4 >= 2) and 2 or 0 end }
 	GetCVar = function(name) return cvars[name] end
 	C_CVar = { SetTempCVar = function(name, value) cvars[name] = value end,
 		RemoveTempCVar = function(name) cvars[name] = (own or {})[name] end }

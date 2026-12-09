@@ -138,10 +138,11 @@ local function Kind(unit)
 	return nil, "other"
 end
 
--- With the Interact Key's keyboard part off, nothing is picked on keyboard.
+-- With the Interact Key's keyboard part off, nothing is picked on keyboard. Blizzard's own test of that part
+-- (Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua:7).
 local function InteractOn()
 	if toolkit.IsGamepadUI() then return true end
-	return bit.band(tonumber(GetCVar(INTERACT)) or 0, Enum.SoftTargetEnableFlags.Kbm) ~= 0
+	return (tonumber(GetCVar(INTERACT)) or 0) > Enum.SoftTargetEnableFlags.Gamepad
 end
 
 local function AnyKindOn()
