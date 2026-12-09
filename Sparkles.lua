@@ -70,8 +70,8 @@ end
 local function Build()
 	if sparkle then return end
 	local started = ns.Perf and debugprofilestop()
-	-- No parent: with the gamepad interface on, the game hooks CreateFrame, and a frame made inside an
-	-- open window taints it. SetParent is not hooked.
+	-- No parent: with the gamepad interface on, Blizzard's CreateFrame hook refreshes the navigation of the
+	-- parent passed and leaves a parentless frame alone (Blizzard_GamepadSmartNavigation/SmartNavigation.lua:260-264).
 	sparkle = CreateFrame("ModelScene")
 	-- A frame is made shown, and nothing hides it until a sparkle is shown and hidden.
 	sparkle:Hide()
@@ -90,7 +90,6 @@ local function Build()
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
 	if ns.Perf then ns.Perf("effect load", started) end
-	-- Made here, not at the first pick, which can come with a gamepad window open.
 	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
 

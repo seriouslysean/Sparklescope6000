@@ -34,8 +34,6 @@
 -- 19. On the gamepad interface, each Interact Key change the game makes at a target change or in a fight read the
 --     pick at once, several times in one frame.
 -- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
--- 21. The cursor's texture frame was made at the first object pick, which can come with a gamepad window open,
---     where a frame made then taints it.
 -- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
@@ -369,7 +367,6 @@ end)
 describe("after world entry", function()
 	local cases = {
 		{ name = "the sparkle is hidden until a pick sparkles", key = "shown", want = false },
-		{ name = "the first pick makes no frame", key = "framesMade", want = 0 },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
@@ -377,13 +374,12 @@ describe("after world entry", function()
 			local client = Load(state)
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
 			client.Fire("PLAYER_ENTERING_WORLD", true, false)
-			local framesBefore = #client.frames
 			-- A first pick that does not sparkle.
 			state.picked = MAILBOX_GUID
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
 			assert.are.same({}, client.errors)
-			local seen = { shown = client.sparkle.shown, framesMade = #client.frames - framesBefore }
+			local seen = { shown = client.sparkle.shown }
 			assert.are.equal(case.want, seen[case.key])
 		end)
 	end
