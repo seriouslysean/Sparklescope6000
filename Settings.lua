@@ -4,11 +4,11 @@ local addonName, ns = ...
 local L = ns.L
 
 function ns.InitSettings()
+	local toolkit = ns.toolkit
+	local module = toolkit:RegisterModule(addonName)
 	-- True of every sparkle row, so each carries it (kit docs/options.md, "Notes"). Use Blizzard's names for
 	-- the setting and the professions, so the game translates them.
 	local INTERACT_NOTE = L["With keyboard and mouse, sparkles need %s on."]:format(ENABLE_INTERACT_TEXT)
-	local toolkit = ns.toolkit
-	local module = toolkit:RegisterModule(addonName)
 	local sections = {
 		{ heading = L["Sparkles"], place = "features", rows = {
 			{ kind = "checkbox", key = "nodes", label = L["Herbs and Ore"], default = true, onChange = ns.Refresh,
@@ -27,7 +27,6 @@ function ns.InitSettings()
 		} },
 	}
 	-- The kit's state line has the options only at world load, so trace each change.
-
 	for _, section in ipairs(sections) do
 		for _, row in ipairs(section.rows) do
 			local own = row.onChange
