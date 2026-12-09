@@ -8,7 +8,7 @@
 | `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
 | `found.chests[objectID]` | Chests this account opened: `{ t = server time, rev = revision }`; never shipped |
-| `shared.chests[objectID]` | Chests party, guild and friends opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on |
+| `shared.chests[objectID]` | Chests a group, guild or friend opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on |
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
@@ -36,7 +36,7 @@
 
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
-| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests off |
+| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests off |
 
 ## Chest list
 
