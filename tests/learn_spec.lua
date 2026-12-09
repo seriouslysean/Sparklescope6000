@@ -2,12 +2,14 @@
 -- scripts/check (busted). Bugs guarded:
 -- 1. The sparkle errored before it first showed: it called actor:SetScript, which model scene actors lack
 --    in this client.
+-- 2. Loot from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so
+--    chairs sparkled.
 -- 3. A quest crate (Flintfire's Shipment), whose loot is only quest items, was learned as a chest, so
 --    quest objects sparkled.
--- 2. Loot from a bag item opened while the Interact Key had a chair picked taught the chair as a chest, so
---    chairs sparkled (fixed by reading isFromItem and the loot's own source).
 -- 4. Options were saved for the account, so turning Chests off on one character turned it off on all of them
 --    (toolkit decision 0090).
+-- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
+--    forgotten for holding only quest items was still sent to peers until the next login.
 -- 6. Share My Finds off in the new character's start turned the account's off at each new character's login (0103).
 -- 7. A quest object that drops ordinary loot beside its quest item (Mathystra Relic) was learned and announced as a
 --    chest, so it sparkled for players not on its quest, who cannot open it.
@@ -35,7 +37,7 @@ local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHa
 
 -- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
 local function Load(state)
-	-- A fresh save per case, as for a new player, unless the case brings the account's or the character's.
+	-- A fresh save per case, unless the case brings the account's or the character's.
 	rawset(_G, ADDON .. "DB", state.account)
 	rawset(_G, ADDON .. "CharDB", state.character)
 	local client = dofile("Libs/JigBoltgripToolkit/tests/stubs.lua")
@@ -98,7 +100,8 @@ describe("chest learning", function()
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT, source = case.source, loot = case.loot,
 				account = { found = { chests = {} } } })
-			ns.chestList[2852] = nil -- an object on no list, so learning it is news
+			ns.chestList[2852] = nil -- on no list, so learning it is news
+
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
@@ -119,8 +122,6 @@ describe("chest learning", function()
 	end)
 end)
 
--- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
---    forgotten for holding only quest items was still sent to peers until the next login.
 describe("chest forgetting", function()
 	local function Opened(source)
 		local state = { picked = CHEST_GUID, cursor = INTERACT, source = CHEST_GUID }
