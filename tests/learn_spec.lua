@@ -45,9 +45,11 @@
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
 -- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
+-- 30. Retired.
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
--- 32. A working build's loot ready line read the pick's cursor, so loot opened's cursor timed line measured a warm read.
+-- 32. A working build's loot ready line read the pick's cursor, though loot opened's line reads it again: one redundant
+--     cursor read per loot.
 -- 33. Where a plate's comparison with the pick was unreadable, each plate added read a waiting pick's cursor again,
 --     though the pick still had no plate.
 local it, describe, assert = it, describe, assert
@@ -189,8 +191,7 @@ describe("chest learning", function()
 		end)
 	end
 
-	-- A working build's loot ready line comes just before loot opened's own read, which the cursor timed
-	-- question wants cold.
+	-- A working build's loot ready line comes just before loot opened's, which reads the cursor itself.
 	it("logs the pick's object at loot ready in a working build, with no cursor read", function()
 		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
 			build = "working", account = { watch = true } })
@@ -198,7 +199,7 @@ describe("chest learning", function()
 		assert.are.same({}, client.errors)
 		if not testerBuild then return assert.is_nil(ns.account.devLog) end
 		local log = table.concat(ns.account.devLog or {}, "\n")
-		assert.is_truthy(log:match("loot ready[^\n]*2852"), log)
+		assert.is_truthy(log:match("loot ready[^\n]*"):find("guid=GameObject:2852", 1, true), log)
 		assert.is_nil(log:find("cursor timed", 1, true))
 	end)
 end)
@@ -395,7 +396,7 @@ describe("a burst of events", function()
 		Keyboard(cvars)
 		ns.chestList[2852] = nil -- on no list, so only the share makes it known
 		for _, id in ipairs({ 2852, 2853 }) do
-			if ns.share.spec.merge({ { o = id } }) then ns.share.spec.changed() end
+			if ns.share:Merge({ { k = "chest", o = id } }) then ns.share.spec.changed() end
 		end
 		assert.is_false(client.sparkle ~= nil and client.sparkle.shown == true)
 		client.NextFrame()
@@ -490,9 +491,9 @@ describe("plates added after the pick is read", function()
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
 			if case.compare then UnitIsUnit = case.compare end
 			if case.secret then
-				local hidden = {}
-				UnitIsUnit = function() return hidden end
-				issecretvalue = function(value) return value == hidden end
+				-- A secret reads as false to a plain test, which the old handler took for "not the pick".
+				UnitIsUnit = function() return false end
+				issecretvalue = function(value) return value == false end
 			end
 			local plateFor = C_NamePlate.GetNamePlateForUnit
 			if case.plateLate then C_NamePlate.GetNamePlateForUnit = function() return nil end end
