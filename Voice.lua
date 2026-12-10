@@ -7,7 +7,7 @@ ns.voice = {
 	-- Once per account: object plates turned on for a player whose own setting is off.
 	platesOn = { noise = L["flickers"], report = L["Lens array online! Sparkle resonance monitored, marking objects in reach!"] },
 	-- Once per account: the first sparkle ever shown.
-	firstSparkle = { noise = L["flickers"], report = L["Calibration complete! Hyper-radiant sparkle emitters online!"] },
+	firstSparkle = { noise = L["flickers"], report = L["Sparkle activated! Initializing F.I.R.E.F.L.Y.!"] },
 	-- Each login on keyboard with the Interact Key off: nothing is picked, and the setting stays the player's
 	-- own (toolkit decision 0072).
 	interactOff = { noise = L["sputters"],
