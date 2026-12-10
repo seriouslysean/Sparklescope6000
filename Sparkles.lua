@@ -26,18 +26,24 @@ local STAND = 0 -- the effect's own animation; Blizzard passes a literal 0 too (
 local WIDTH, HEIGHT = 200, 200
 local DROP = -28 -- the effect's middle below the plate's bottom, toward the object
 local LOOK = { drop = DROP, scale = 1 }
--- The bobber floats right under its plate; its 0.45 is set by eye (docs/design.md, "Camera").
-local LOOKS = { bobber = { drop = 0, scale = 0.45 } }
+-- The bobber's swarm sits a little below its plate, on the float; its drop and 0.45 are set by eye (docs/design.md,
+-- "Camera").
+-- An ore vein stands taller and wider than a herb under the same plate, so its swarm sits lower and larger, by eye.
+local LOOKS = { bobber = { drop = -25, scale = 0.45 }, ore = { drop = -22, scale = 1.25 } }
 -- The swarm's size in the window goes as 1 / (distance * tan(fov / 2)) (docs/design.md, "Camera"). This far
 -- back draws the swarm tight; the particle scale brings each firefly back to a size that reads.
-local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 9
-local PARTICLE_SCALE = 1.85
--- The effect has a fixed number of fireflies, so more come from copies, each turned so they do not overlap.
-local SWARMS = 2
+local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 12
+local PARTICLE_SCALE = 2.67
+-- The effect has a fixed number of fireflies, so more come from copies. Each is turned an equal share of a circle
+-- about the upright axis through the shared centre, so they surround the object evenly and stay centred on it.
+local SWARMS = 3
+-- A close, a middle and a far swarm, one entry per swarm: each sits that far toward the camera along its line of
+-- sight, so all three stay centred on the object, and its fireflies are drawn at that size, so depth reads.
+local SWARM_LAYERS = { { depth = 1.5, size = 1.25 }, { depth = 0, size = 1 }, { depth = -1.5, size = 0.75 } }
 -- Slower than the effect's own pace reads calmer. Each later swarm starts later and drifts slower still, so the
 -- copies never move in step.
-local BASE_SPEED = 0.67
-local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.4
+local BASE_SPEED = 0.5
+local SWARM_OFFSET_SECONDS, SWARM_SPEED_STEP = 1.7, 0.25
 
 -- An object's on-screen size goes as 1 / (zoom + its distance ahead), fitted on two objects whose distances came
 -- out at 3 and 15 yards (docs/design.md, "Zoom"). The distance cannot be read, so OBJECT_AHEAD is off by the
@@ -82,7 +88,9 @@ local function Build()
 	for swarm = 0, SWARMS - 1 do
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
-		actor:SetParticleOverrideScale(PARTICLE_SCALE)
+		local layer = SWARM_LAYERS[swarm + 1]
+		actor:SetPosition(-x * layer.depth, -y * layer.depth, -z * layer.depth)
+		actor:SetParticleOverrideScale(PARTICLE_SCALE * layer.size)
 		actor:SetYaw(swarm * 2 * math.pi / SWARMS)
 		actor:SetModelByFileID(EFFECT)
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
