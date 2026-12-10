@@ -2,9 +2,7 @@
 
 > The name's Jig Boltgrip! I make gadgets to make my life easier. Why, you ask? It's simple. I may be smart, but I'm a warrior at heart. Every second saved is another for smashing!
 
-The other day I was looking for ore in an extremely dark cave. Huge mistake, I found nothing and it was a monumental waste of time. Then I found a miner's helmet. Did I put it on? No! I took it apart and finagled together a Sparklescope that attunes the object to the same frequency as fireflies! Easy to see, nice to look at and it gets me back to what I love, smashing!
-
-Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
+The other day I was looking for ore in an extremely dark cave. Huge mistake, I found nothing and it was a monumental waste of time. Then I found a miner's helmet. Did I put it on? No! I took it apart and finagled together a Sparklescope that uses my patented F.I.R.E.F.L.Y. technology! Easy to see, nice to look at and it gets me back to what I love, smashing!
 
 F.I.R.E.F.L.Y.: Finely Integrated Resonance Emitters For Locating Yields.
 
