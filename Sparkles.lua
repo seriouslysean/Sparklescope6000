@@ -29,7 +29,7 @@ local LOOK = { drop = DROP, scale = 1 }
 -- The bobber's swarm sits a little below its plate, on the float; its drop and 0.45 are set by eye (docs/design.md,
 -- "Camera").
 -- An ore vein stands taller and wider than a herb under the same plate, so its swarm sits lower and larger, by eye.
-local LOOKS = { bobber = { drop = -25, scale = 0.45 }, ore = { drop = -22, scale = 1.25 } }
+local LOOKS = { bobber = { drop = -25, scale = 0.45 }, ore = { drop = -30, scale = 1.25 } }
 -- The swarm's size in the window goes as 1 / (distance * tan(fov / 2)) (docs/design.md, "Camera"). This far
 -- back draws the swarm tight; the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 12
@@ -223,6 +223,7 @@ local function Show(plate, kind)
 	toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", (InCombatLockdown()))
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, look.drop)
+	if ns.MarkDrop then ns.MarkDrop(look.drop) end
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
@@ -240,6 +241,49 @@ local function Hide()
 	toolkit:Trace(ns.module, "sparkle unparented", "combat", (InCombatLockdown()))
 	follower:Hide()
 end
+
+--@debug@
+-- Set the shown look's drop live, to find the right one by eye at each camera angle (docs/dev.md, "Positioning").
+-- A cross at the swarm's centre, and a dot at the plate's bottom it hangs from, to line the swarm up on the object.
+local function Mark(parent, r, g, b, size, thickness)
+	for _, wide in ipairs({ true, false }) do
+		local line = parent:CreateTexture(nil, "OVERLAY")
+		line:SetColorTexture(r, g, b)
+		line:SetSize(wide and size or thickness, wide and thickness or size)
+		line:SetPoint("CENTER")
+	end
+end
+
+local marks
+-- A working build marks every shown sparkle. A tester build keeps this block but shows no marks.
+function ns.MarkDrop(drop)
+	if toolkit.IsTester(ns.module) then return end
+	if not marks then
+		marks = CreateFrame("Frame", nil, sparkle)
+		marks:SetAllPoints()
+		Mark(marks, 1, 0.2, 0.2, 24, 2)
+		local hook = CreateFrame("Frame", nil, marks)
+		hook:SetSize(1, 1)
+		hook:SetPoint("CENTER", marks, "CENTER")
+		marks.hook = hook
+		Mark(hook, 0.2, 0.6, 1, 6, 6)
+	end
+	-- The sparkle's offset is in its own scale, as the marks are, so the plate's bottom sits the drop above.
+	marks.hook:SetPoint("CENTER", marks, "CENTER", 0, -drop)
+end
+
+function ns.SetDrop(drop)
+	if not shownPlate then return end
+	ns.MarkDrop(drop)
+	shownLook.drop = drop
+	sparkle:ClearAllPoints()
+	sparkle:SetPoint("CENTER", shownPlate, "BOTTOM", 0, drop)
+end
+
+function ns.ShownDrop()
+	return shownPlate and shownLook.drop
+end
+--@end-debug@
 
 local function Update()
 	local started = ns.Perf and debugprofilestop()

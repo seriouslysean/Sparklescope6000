@@ -160,13 +160,51 @@ end
 
 -- Nameplates are restricted, so read the plate's and the object's places off the screenshot
 -- (docs/dev.md, "Positioning").
+-- Settings that might follow the camera's angle. None is known to; each screenshot shows whether one moves.
+local CAMERA_CVARS = { "cameraSavedPitch", "cameraSavedDistance", "cameraSavedVehicleDistance", "cameraView",
+	"cameraPitchMoveSpeed", "cameraYawMoveSpeed", "cameraSmoothStyle", "cameraTerrainTilt", "cameraWaterCollision",
+	"cameraDistanceMaxZoomFactor", "cameraFov", "test_cameraDynamicPitch", "CameraKeepCharacterCentered",
+	"CameraFollowPitchStrength", "nameplateOtherAtBase", "nameplateMaxScale", "nameplateMinScale",
+	"nameplateLargerScale", "nameplateGlobalScale" }
+
+local function CameraFacts()
+	local facts = {}
+	for _, name in ipairs(CAMERA_CVARS) do
+		local ok, value = pcall(GetCVar, name)
+		table.insert(facts, name:lower())
+		table.insert(facts, toolkit.Describe(ok and value or "error"))
+	end
+	return unpack(facts)
+end
+
+-- Whether a frame anchored to the plate can be measured, where the plate itself cannot.
+local function SparkleCenter()
+	local sparkle = ns.SparkleFrame()
+	local ok, x, y = pcall(function() return sparkle:GetCenter() end)
+	return ok and x and ("%.1f,%.1f"):format(x, y) or "restricted"
+end
+
 function handlers.SCREENSHOT_SUCCEEDED()
 	local plate = C_NamePlate.GetNamePlateForUnit(PICK)
 	local _, id = GUIDFields(UnitGUID(PICK))
 	toolkit:Trace(ns.module, "screenshot", "id", toolkit.Describe(id), "plate_scale", toolkit.Describe(plate and plate:GetEffectiveScale()),
 		"sparkle_scale", SparkleScale(), "zoom", toolkit.Describe(GetCameraZoom()),
 		"screen", (table.concat({ GetPhysicalScreenSize() }, "x")))
+	toolkit:Trace(ns.module, "camera facts", "drop", toolkit.Describe(ns.ShownDrop()), "sparkle_center", SparkleCenter(),
+		"ui_scale", toolkit.Describe(UIParent:GetEffectiveScale()), "facing", toolkit.Describe(GetPlayerFacing()),
+		CameraFacts())
 end
+
+-- Set the drop by eye at each camera angle, then take a screenshot (docs/dev.md, "Positioning").
+ns.commands = ns.commands or {}
+table.insert(ns.commands, { action = "drop", usage = "<number>", troubleshooting = true,
+	description = "Move the shown sparkle to this drop below its plate",
+	run = function(arguments)
+		local drop = tonumber(arguments)
+		if not drop then return toolkit:Trace(ns.module, "drop rejected", "given", arguments) end
+		ns.SetDrop(drop)
+		toolkit:Trace(ns.module, "drop set", "drop", drop)
+	end })
 
 -- The zoom has no event: log it once the camera settles after a wheel step, so screen captures match it by time.
 local ZoomStep = toolkit:Coalesce(ns.module, function()

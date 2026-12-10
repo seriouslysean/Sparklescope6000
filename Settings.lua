@@ -37,6 +37,6 @@ function ns.InitSettings()
 	end
 	toolkit:BuildOptions(module, ns.db, sections)
 	-- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
-	toolkit:RegisterCommands(module, {})
+	toolkit:RegisterCommands(module, ns.commands or {})
 	toolkit:FinishModule(module)
 end
