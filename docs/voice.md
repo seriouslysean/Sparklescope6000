@@ -1,0 +1,18 @@
+# Voice
+
+Voiced lines show the Sparklescope at work. Each opens "Boltgrip's Sparklescope 6000", then its noise, then its report (kit `docs/rules.md`, "Voice").
+
+## Lines
+
+Every line lives in `Voice.lua`.
+
+- "flickers. Lens array online! Glitter resonance monitored, marking objects in reach!": object plates were turned on for a player whose own setting was off. Once per account.
+- "flickers. Calibration complete! Hyper-radiant sparkle emitters online!": the first sparkle ever shown. Once per account.
+- "sputters. Unable to augment object visual glitter factor! Please enable the "Enable Interact Key" setting!": login on keyboard with the Interact Key off and a sparkle kind on. Each login, since the setting stays the player's own (kit decision 0072) and a once-only line is missed. The setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
+- "flickers. Container of unknown origin detected! Glitter resonance harnessed in the lens array, sparkle emitters calibrated!": a chest on no list, found or shared, was opened and learned. Never for a quest object, whose loot holds a quest item: that is only logged. Said only with Chests on, since it promises a sparkle; the chest is learned and shared either way. Behind Show Chat Alerts (kit decision 0079).
+
+## Rules
+
+- Say a line only when the device has done something the player wants to know: two lines are said once, the Interact Key line at each login, and the chest line has its own checkbox.
+- Name settings and professions by Blizzard's global strings, so they are translated with the game.
+- Keep development chat lines plain, through the kit's `Debug`; releases print none.

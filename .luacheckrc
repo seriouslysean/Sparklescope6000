@@ -2,14 +2,18 @@
 -- `globals` lists the only globals the addon sets; add each game global it reads to `read_globals`.
 std = "lua51"
 exclude_files = { "Libs/JigBoltgripToolkit", "Libs/AceLocale-3.0", "Libs/AceComm-3.0", "Libs/CallbackHandler-1.0", "Libs/LibStub" }
-globals = { "Sparklescope6000DB", "SlashCmdList", "SLASH_BOLTGRIP1", "BINDING_HEADER_JIGBOLTGRIPTOOLKIT" }
+globals = { "Sparklescope6000DB", "Sparklescope6000CharDB" }
 max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
-	"bit", "ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "UnitPosition", "UnitDistanceSquared", "GetServerTime", "C_WorldLootObject", "CanLootUnit", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetCVar", "UIParent",
-	"C_AddOns", "C_CVar", "C_Map", "C_Minimap", "C_NamePlate", "C_Spell", "C_TooltipInfo", "C_VignetteInfo", "CreateFrame",
-	"debugprofilestop", "EventUtil", "GENERAL", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "InputUtil", "IsResting", "issecretvalue", "LibStub",
-	"RunNextFrame", "SetUnitCursorTexture", "Settings", "strsplit", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
-	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName",
+	"ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "hooksecurefunc", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
+	"C_CVar", "C_Item", "C_NamePlate", "CreateFrame",
+	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "LibStub",
+	"SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
+	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName", "IsMounted", "IsFlying", "UnitOnTaxi",
 }
 files["tests"] = { std = "+busted", ignore = { "111", "112", "113", "121", "122", "142", "143", "211" } }
+
+-- Natives the client's documentation and Blizzard's own code do not name (toolkit rules, "Tests").
+-- undocumented: GetCameraZoom, the camera zoom is read from it in play (Sparkles.lua; the "camera zoomed" log lines)
+-- undocumented: GetLootSourceInfo, an opened loot window's source is read from it in play (Sparkles.lua, which learns a chest only from its own loot; Troubleshooting.lua, the "loot opened" log lines)
