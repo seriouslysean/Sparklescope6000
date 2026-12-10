@@ -29,7 +29,7 @@ You'll find these under AddOns, in Jig Boltgrip's Toolkit.
 
 With a keyboard and mouse, turn on Enable Interact Key in the game's settings.
 
-Your finds carry one ID for your whole account, so friends can tell your characters are one player. Your log notes where you loot chests; it only leaves your computer if you send it.
+Your log notes where you loot chests; it only leaves your computer if you send it.
 
 ## Install
 
