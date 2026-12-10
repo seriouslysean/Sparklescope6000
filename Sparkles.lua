@@ -301,9 +301,17 @@ local function Settle(id, questItem)
 	return new and "learned" or "known"
 end
 
+-- Auto loot can raise LOOT_READY and no LOOT_OPENED, and a window that raises both is one loot
+-- (kit docs/game.md, "Names, loot and places"), so settle each source once until the window closes.
+local settledSource
+
 -- Settle loot opened while an object is picked: learn or forget a chest, and log the outcome.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
+	local source = Read(GetLootSourceInfo(1))
+	-- A bag item's loot is never the pick's; LOOT_READY does not say it came from an item.
+	if not source or source == settledSource or source:find("^Item%-") then return end
+	settledSource = source
 	local id = ObjectID(PICK)
 	if not id or id == BOBBER_ID then return end
 	local loot, questItem = Loot()
@@ -362,7 +370,11 @@ local events = {
 			updateLater()
 		end
 	end,
+	LOOT_READY = Learn,
 	LOOT_OPENED = Learn,
+	LOOT_CLOSED = function()
+		settledSource = nil
+	end,
 	-- Fires three times at each login (kit docs/game.md, "Professions and trainers").
 	SKILL_LINES_CHANGED = function()
 		known = nil
