@@ -29,7 +29,7 @@ Chests:
 - Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened again.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
-- Each loot opened with an object picked leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. That is every outcome but a picked herb's or ore's own loot: the chest outcomes and `other_cursor` (a picked object that is not a herb or ore), and `source_mismatch` (loot that is not the pick's, whatever is picked). Each line holds:
+- Each loot opened with an object picked leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. Loot from a bag item and loot with the bobber picked leave no line, and neither does a picked herb's or ore's own loot. Every other outcome does: the chest outcomes and `other_cursor` (a picked object that is not a herb or ore), and `source_mismatch` (loot that is not the pick's, whatever is picked). Each line holds:
   - `id` and `object_name`;
   - `loot`: each item's ID, `q` after a quest item, `x` and the count past one, `coin` for money;
   - `outcome`: `learned`, `known`, `quest_object`, `forgotten`, `other_cursor` or `source_mismatch`;
@@ -137,14 +137,14 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - What would let it go: a blocked action or taint traced to the parent in a working log, or an API that places an addon frame over a world object without the plate.
   - Approved 2026-12-09.
 - The `ModelScene` and its camera are built in Lua.
-  - Blizzard's way: a scene set from a database record (`ModelSceneMixin:SetFromModelSceneID`, `Blizzard_SharedXML/ModelSceneMixin.lua:30`).
+  - Blizzard's way: a scene set from a database record (`ModelSceneMixin:SetFromModelSceneID`, `Blizzard_SharedXML/ModelSceneMixin.lua`).
   - Why: the size is matched to the world's own fireflies, which needs the camera and particle scale set in code ("Camera").
   - Measurement: Deck, 2026-12-08, 7 to 9 pixels in the world, ours about 5 at scale 1.6 ("Zoom"); the build was not recorded.
   - Assumption, unchecked: no scene record frames this effect.
   - What would let it go: a scene record that frames this effect at the matched size.
   - Approved 2026-12-09.
 - `CameraZoomIn`, `CameraZoomOut`, `MoveViewInStart` and `MoveViewOutStart` are hooked, and the size follows each frame until the camera holds still 0.3 seconds.
-  - Blizzard's way: an event. The zoom has none, and no Blizzard UI code reads `GetCameraZoom` (client 1.60.1.71346).
+  - Blizzard's way: none: the zoom has no event and no UI code reads `GetCameraZoom` (client 1.60.1.71346).
   - Measurement: an object's width changed 3.7 times from zoom 15 to 2 (Mac, 2026-11-27, Earthroot, 40 to 147 pixels; the build was not recorded), and the camera eases to a new zoom over several frames ("Zoom").
   - What would let it go: a zoom event.
   - Approved 2026-12-09.

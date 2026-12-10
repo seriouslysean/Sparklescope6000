@@ -301,7 +301,7 @@ local function Settle(id, questItem)
 	return new and "learned" or "known"
 end
 
--- Settle what loot from the pick means: learn or forget a chest, and log the outcome.
+-- Settle loot opened while an object is picked: learn or forget a chest, and log the outcome.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local id = ObjectID(PICK)
