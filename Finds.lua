@@ -1,5 +1,3 @@
--- GPL-3.0 with additional terms under section 7: README.md, "License".
-
 -- The chests this account opened, shared through the toolkit (toolkit docs/sharing.md). Row shape:
 -- docs/data.md, "Sharing".
 local _, ns = ...
