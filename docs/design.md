@@ -90,7 +90,9 @@ Cost:
   - The object-to-display step is in the server's object template, which the client lacks; cmangos classic-db (`gameobject_template.displayId`) has it.
 - Measured (width x depth, height, yards): Fishing Bobber 0.6 x 0.8, 0.8; Peacebloom 2.4 x 2.3, 3.0; Mageroyal 5.3 x 4.9, 4.5; Copper Vein 3.5 x 4.6, 6.6; Solid Chest 1.3 x 1.7, 1.3.
 - The screen size still cannot be known, since the distance cannot; the proportions can.
-- An ore vein has its own look: a drop of 22 and 1.25 of the size, set by eye on the Deck, 2026-12-10: 50, 36 and 32 each sat below the vein looking down on it.
+- An ore vein has its own look: a drop of 30 and 1.25 of the size, set by eye, 2026-12-10.
+  - The Deck's camera wanted 22. The Mac's wanted 38. 30 is halfway.
+  - The plate floats a fixed height above the object, so its gap on screen changes with the camera's angle. No API reads that angle (`cameraSavedPitch` does not follow the camera). So one drop cannot sit right from every angle.
 - The bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.45 of the size, both set by eye ("Camera"). Its height against Peacebloom's gives about 0.27.
 - A shipped object-to-height table would be public data, opt-in only (kit rule 11), and needs its own decision first.
 
