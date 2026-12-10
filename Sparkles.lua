@@ -241,6 +241,20 @@ local function Hide()
 	follower:Hide()
 end
 
+--@debug@
+-- Set the shown look's drop live, to find the right one by eye at each camera angle (docs/dev.md, "Positioning").
+function ns.SetDrop(drop)
+	if not shownPlate then return end
+	shownLook.drop = drop
+	sparkle:ClearAllPoints()
+	sparkle:SetPoint("CENTER", shownPlate, "BOTTOM", 0, drop)
+end
+
+function ns.ShownDrop()
+	return shownPlate and shownLook.drop
+end
+--@end-debug@
+
 local function Update()
 	local started = ns.Perf and debugprofilestop()
 	local id = ObjectID(PICK)

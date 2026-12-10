@@ -26,7 +26,8 @@
 
 ## Development commands
 
-- `/sparklescope help` lists them; the module adds none of its own, and a tagged build has none.
+- `/sparklescope help` lists them. A tagged build has none.
+- `/sparklescope drop <number>` moves the shown sparkle to that drop below its plate, until `/reload`.
 - `/boltgrip log` shows each addon's run, `log all` every addon's lines, and `log clear` empties them. The log is written at `/reload` or logout.
 
 ## Positioning
@@ -34,6 +35,8 @@
 - The working build logs a `screenshot` line at each screenshot: the picked object's ID, the plate's scale, the sparkle's own scale and the camera zoom.
 - Nameplates are restricted frames (`GetRect` on one fails with "Can't measure restricted regions"), and the object has no readable position. So read the plate's and the object's places off the screenshot, and compare them with those numbers.
 - Several screenshots at different distances and zooms give the sparkle's drop and size as a fit, not a guess.
+- Each screenshot also logs a `camera facts` line: the shown drop, whether the sparkle's centre can be read, the UI scale, the facing, and camera and nameplate settings that might follow the camera's angle.
+- To fit the drop to the camera's angle, set it by eye with `drop` at a level, a middle and a steep angle, and take a screenshot at each.
 
 ## Tools
 
