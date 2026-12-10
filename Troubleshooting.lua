@@ -112,9 +112,11 @@ local function Ours(unit)
 	return Is(UnitIsGameObject(unit)) or Is(UnitIsUnit(unit, PICK))
 end
 
+-- question plate added: while a plate's own event runs, does the game already give back a plate for the pick?
 function handlers.NAME_PLATE_UNIT_ADDED(unit)
 	if not Ours(unit) then return end
-	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", toolkit.Describe(UnitIsUnit(unit, PICK)), UnitFacts(unit))
+	toolkit:Trace(ns.module, "plate added", "unit", unit, "is_soft", toolkit.Describe(UnitIsUnit(unit, PICK)),
+		"pick_plate", toolkit.Describe(C_NamePlate.GetNamePlateForUnit(PICK) ~= nil), UnitFacts(unit))
 end
 
 -- The unit still reads while its plate is removed (Blizzard_NamePlates.lua, OnNamePlateRemoved).
@@ -161,7 +163,7 @@ end
 -- question loot ready: with Auto Loot, does a chest's loot come with no LOOT_OPENED, so it is never learned?
 function handlers.LOOT_READY(autoLoot)
 	local kind, id = GUIDFields(UnitGUID(PICK))
-	-- No cursor here: LOOT_OPENED's line reads it next, so one read per loot is enough.
+	-- No cursor here: LOOT_OPENED's line reads it when it follows, so one read per loot is enough.
 	toolkit:Trace(ns.module, "loot ready", "auto", toolkit.Describe(autoLoot), "source", toolkit.Describe(GetLootSourceInfo(1)),
 		"guid", kind .. ":" .. id)
 end

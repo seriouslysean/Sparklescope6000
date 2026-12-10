@@ -199,8 +199,8 @@ describe("chest learning", function()
 		assert.are.same({}, client.errors)
 		if not testerBuild then return assert.is_nil(ns.account.devLog) end
 		local log = table.concat(ns.account.devLog or {}, "\n")
-		assert.is_truthy(log:match("loot ready[^\n]*"):find("guid=GameObject:2852", 1, true), log)
-		assert.is_nil(log:find("cursor timed", 1, true))
+		assert.is_truthy((log:match("loot ready[^\n]*") or ""):find("guid=GameObject:2852", 1, true), log)
+		assert.are.equal(0, client.cursorReads)
 	end)
 end)
 
@@ -491,7 +491,7 @@ describe("plates added after the pick is read", function()
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
 			if case.compare then UnitIsUnit = case.compare end
 			if case.secret then
-				-- A secret reads as false to a plain test, which the old handler took for "not the pick".
+				-- Stand-in: a value the old raw test reads as false; how the client treats a boolean test on a secret is not in the source.
 				UnitIsUnit = function() return false end
 				issecretvalue = function(value) return value == false end
 			end
