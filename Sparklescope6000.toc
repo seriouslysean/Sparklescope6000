@@ -8,7 +8,7 @@
 ## X-Website: https://github.com/seriouslysean/Sparklescope6000
 ## SavedVariables: Sparklescope6000DB
 ## SavedVariablesPerCharacter: Sparklescope6000CharDB
-## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
+## IconTexture: Interface\AddOns\Sparklescope6000\Art\Icon
 
 Libs\LibStub\LibStub.lua
 Libs\AceLocale-3.0\AceLocale-3.0.lua
