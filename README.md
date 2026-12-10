@@ -1,6 +1,6 @@
 # Sparklescope 6000
 
-A WoW Forever addon for sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked.
+The other day I was looking for ore in an extremely dark cave. Huge mistake, I found nothing and it was a monumental waste of time. Then I found a miner's helmet. Did I put it on? No! I took it apart and finagled together a Sparklescope that attunes the object to the same frequency as fireflies! Easy to see, nice to look at and it gets me back to what I love, smashing!
 
 Part of [Jig Boltgrip's Toolkit](https://github.com/seriouslysean/JigBoltgripToolkit), the main repository: the shared library, the standards and the list of addons. What it does and how to use it: [docs/using.md](docs/using.md).
 
