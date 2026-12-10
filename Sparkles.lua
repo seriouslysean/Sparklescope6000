@@ -255,9 +255,9 @@ local function Mark(parent, r, g, b, size, thickness)
 end
 
 local marks
--- A working build marks every shown sparkle. A tester build keeps this block but shows no marks.
-function ns.MarkDrop(drop)
-	if toolkit.IsTester(ns.module) then return end
+-- The marks start with the first drop command, then follow every shown sparkle until /reload.
+function ns.MarkDrop(drop, start)
+	if not marks and not start then return end
 	if not marks then
 		marks = CreateFrame("Frame", nil, sparkle)
 		marks:SetAllPoints()
@@ -274,7 +274,7 @@ end
 
 function ns.SetDrop(drop)
 	if not shownPlate then return end
-	ns.MarkDrop(drop)
+	ns.MarkDrop(drop, true)
 	shownLook.drop = drop
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", shownPlate, "BOTTOM", 0, drop)
