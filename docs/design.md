@@ -99,11 +99,11 @@ The scene's camera sits behind and above the swarm and looks at it, placed as Bl
 
 | Number | Value | Reason |
 |---|---|---|
-| Distance times tan(view / 2) | 9 x tan(0.39) = 3.70 | The framing: how large the swarm is in its window, fixed by eye on the Deck. Any distance and view with this product frame the swarm the same |
-| View | 0.78 | Set with distance 9 to keep that framing. No measurement stands behind the value itself |
+| Distance times tan(view / 2) | 12 x tan(0.39) = 4.93 | The framing: how large the swarm is in its window, fixed by eye on the Deck. Any distance and view with this product frame the swarm the same |
+| View | 0.78 | Set with distance 12 to keep that framing. No measurement stands behind the value itself |
 | Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye on the Mac with the mouse wheel |
 
-The drop below the plate (`DROP`), the bobber's 0.45 (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
+The drop below the plate (`DROP`), the bobber's 0.45 (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
 
 ## Zoom
 
