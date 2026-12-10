@@ -6,8 +6,17 @@
 
 Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
 
-![Sparkles on a herb at night](docs/media/1-herb.png)
-![Sparkles on a herb in a dark cave](docs/media/2-herb-night.png)
+![Sparkles on an ore vein, a herb, a chest and a fishing bobber](docs/media/main.png)
+
+<details>
+<summary>More images</summary>
+
+![Sparkles on an ore vein](docs/media/1-ore.png)
+![Sparkles on a herb](docs/media/2-herb.png)
+![Sparkles on a chest](docs/media/3-chest.png)
+![Sparkles on a fishing bobber](docs/media/4-bobber.png)
+
+</details>
 
 > The name's Jig Boltgrip! I make gadgets to make my life easier. Why, you ask? It's simple. I may be smart, but I'm a warrior at heart. Every second saved is another for smashing!
 >
