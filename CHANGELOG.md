@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.0-beta.3 (2026-12-10)
+
+### Changed
+
+- Sit the sparkle a little lower on ore veins
+
 ## v0.1.0-beta.2 (2026-12-10)
 
 ### Changed
