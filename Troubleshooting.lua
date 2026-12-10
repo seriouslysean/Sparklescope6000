@@ -1,5 +1,3 @@
--- GPL-3.0 with additional terms under section 7: README.md, "License".
-
 -- The log (docs/dev.md). A tester build, which every beta and release is, keeps only the toolkit's lines
 -- and what testerKeep lists.
 local _, ns = ...

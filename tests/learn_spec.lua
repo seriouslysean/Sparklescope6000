@@ -89,6 +89,7 @@ local function Load(state)
 	local metadata = C_AddOns.GetAddOnMetadata
 	C_AddOns.GetAddOnMetadata = function(addon, field)
 		if field == "X-Toolkit-Build" then return state.build end
+		if field == "Version" and state.version then return state.version end
 		return metadata(addon, field)
 	end
 	client.cursorReads = 0
@@ -199,7 +200,7 @@ describe("chest learning", function()
 	for _, case in ipairs(logged) do
 		it(case.name, function()
 			local client, ns = Load({ picked = case.picked, cursor = case.cursor, source = case.picked, loot = case.loot,
-				build = "tester", account = { watch = true } })
+				build = "tester", version = "v0.1.0-beta.1", account = { watch = true } })
 			client.Fire("LOOT_OPENED", false, false)
 			assert.are.same({}, client.errors)
 			if not testerBuild then return assert.is_nil(ns.account.devLog) end

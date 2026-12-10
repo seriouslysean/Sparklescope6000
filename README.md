@@ -1,13 +1,19 @@
 # Sparklescope 6000
 
-Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
+[![CurseForge](https://img.shields.io/badge/CurseForge-Sparklescope%206000-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/sparklescope-6000)
+[![Version](https://img.shields.io/github/v/tag/seriouslysean/Sparklescope6000?label=version&sort=semver)](https://github.com/seriouslysean/Sparklescope6000/releases)
+[![GitHub stars](https://img.shields.io/github/stars/seriouslysean/Sparklescope6000?style=social)](https://github.com/seriouslysean/Sparklescope6000)
 
-Part of [Jig Boltgrip's Toolkit](https://github.com/seriouslysean/JigBoltgripToolkit), the main repository: the shared library, the standards and the list of addons. What it does and how to use it: [docs/using.md](docs/using.md).
+Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
 
 ## Install
 
-No release yet. A copy of this repository in the game's `Interface/AddOns` folder, named `Sparklescope6000`, runs as a working build: it logs and shows Lua errors.
+Get it from [CurseForge](https://www.curseforge.com/wow/addons/sparklescope-6000), or download the latest [release](https://github.com/seriouslysean/Sparklescope6000/releases) and put the `Sparklescope6000` folder in the game's `Interface/AddOns` folder.
 
-## License
+## Bugs, Suggestions?
 
-GPL-3.0; the full text is in `LICENSE`. As section 7 of that license allows, three terms are added: a modified version must be marked as changed and must not be presented as the original (7c); the authors' names may not be used to publicize a modified version (7d); and no trademark right is granted to the name Jig Boltgrip's Toolkit or to the name of any of its addons (7e).
+Open an issue on [GitHub](https://github.com/seriouslysean/Sparklescope6000/issues) and attach your log.
+
+`_forever_\WTF\Account\<account>\SavedVariables\Sparklescope6000.lua`
+
+Part of [Jig Boltgrip's Toolkit](https://github.com/seriouslysean/JigBoltgripToolkit).
