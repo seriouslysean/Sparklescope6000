@@ -243,8 +243,31 @@ end
 
 --@debug@
 -- Set the shown look's drop live, to find the right one by eye at each camera angle (docs/dev.md, "Positioning").
+-- A cross at the swarm's centre, and a dot at the plate's bottom it hangs from, to line the swarm up on the object.
+local function Mark(parent, r, g, b, size, thickness)
+	for _, wide in ipairs({ true, false }) do
+		local line = parent:CreateTexture(nil, "OVERLAY")
+		line:SetColorTexture(r, g, b)
+		line:SetSize(wide and size or thickness, wide and thickness or size)
+		line:SetPoint("CENTER")
+	end
+end
+
+local marks
 function ns.SetDrop(drop)
 	if not shownPlate then return end
+	if not marks then
+		marks = CreateFrame("Frame", nil, sparkle)
+		marks:SetAllPoints()
+		Mark(marks, 1, 0.2, 0.2, 16, 2)
+		local hook = CreateFrame("Frame", nil, marks)
+		hook:SetSize(1, 1)
+		hook:SetPoint("CENTER", marks, "CENTER")
+		marks.hook = hook
+		Mark(hook, 0.2, 0.6, 1, 6, 6)
+	end
+	-- The sparkle's offset is in its own scale, as the marks are, so the plate's bottom sits the drop above.
+	marks.hook:SetPoint("CENTER", marks, "CENTER", 0, -drop)
 	shownLook.drop = drop
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", shownPlate, "BOTTOM", 0, drop)

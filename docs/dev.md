@@ -27,7 +27,7 @@
 ## Development commands
 
 - `/sparklescope help` lists them. A tagged build has none.
-- `/sparklescope drop <number>` moves the shown sparkle to that drop below its plate, until `/reload`.
+- `/sparklescope drop <number>` moves the shown sparkle to that drop below its plate, until `/reload`. It also marks the swarm's centre with a red cross, and the plate's bottom with a blue dot.
 - `/boltgrip log` shows each addon's run, `log all` every addon's lines, and `log clear` empties them. The log is written at `/reload` or logout.
 
 ## Positioning
