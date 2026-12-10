@@ -25,7 +25,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 Chests:
 
 - Chests show the same cursor as chairs and benches. The client has no list of them: they are server objects, and its `GameObjects` table holds none. Object tooltips return no lines, and no vignette marks them.
-- So a chest is learned the first time it is opened: the object the Interact Key picked when `LOOT_OPENED` fired, with the plain interact cursor.
+- So a chest is learned the first time it is opened: the object the Interact Key picked when `LOOT_READY` or `LOOT_OPENED` fired, once per loot window: auto loot can raise `LOOT_READY` alone (kit docs/game.md, "Names, loot and places"), with the plain interact cursor.
 - Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened again.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
@@ -176,4 +176,3 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
-| With Auto Loot, does a chest's loot come with no `LOOT_OPENED`, so it is never learned (kit docs/game.md, "Names, loot and places")? | A `loot ready` with `auto=true` and a chest's `source=`, and no `loot opened` beside it |

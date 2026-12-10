@@ -168,6 +168,24 @@ describe("chest learning", function()
 		end)
 	end
 
+	-- Auto loot can raise LOOT_READY with no LOOT_OPENED (kit docs/game.md, "Names, loot and places").
+	local windows = {
+		{ name = "auto loot with no loot opened teaches the chest", events = { "LOOT_READY" }, said = 1 },
+		{ name = "loot ready then loot opened teaches the chest once", events = { "LOOT_READY", "LOOT_OPENED" }, said = 1 },
+	}
+	for _, case in ipairs(windows) do
+		it(case.name, function()
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
+				account = { found = { chests = {} } } })
+			ns.chestList[2852] = nil -- on no list, so learning it is news
+			for _, event in ipairs(case.events) do client.Fire(event, false, false) end
+			assert.are.same({}, client.errors)
+			assert.is_truthy(ns.account.found.chests[2852])
+			local _, said = table.concat(client.chat, "\n"):gsub("Container of unknown origin", "")
+			assert.are.equal(case.said, said)
+		end)
+	end
+
 	-- A tester build keeps the debug blocks; the release build run of these specs has none, so it keeps no log.
 	local source = assert(io.open("Troubleshooting.lua"))
 	local testerBuild = source:read("*a"):find("--@debug@", 1, true) ~= nil
@@ -190,18 +208,6 @@ describe("chest learning", function()
 			for _, part in ipairs(case.kept) do assert.is_truthy(line and line:find(part, 1, true), part) end
 		end)
 	end
-
-	-- A working build's loot ready line comes just before loot opened's, which reads the cursor itself.
-	it("logs the pick's object at loot ready in a working build, with no cursor read", function()
-		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
-			build = "working", account = { watch = true } })
-		client.Fire("LOOT_READY", false)
-		assert.are.same({}, client.errors)
-		if not testerBuild then return assert.is_nil(ns.account.devLog) end
-		local log = table.concat(ns.account.devLog or {}, "\n")
-		assert.is_truthy((log:match("loot ready[^\n]*") or ""):find("guid=GameObject:2852", 1, true), log)
-		assert.are.equal(0, client.cursorReads)
-	end)
 end)
 
 describe("chest forgetting", function()
@@ -210,6 +216,7 @@ describe("chest forgetting", function()
 		local client, ns = Load(state)
 		ns.chestList[2852] = nil -- on no list, so opening it saves it
 		client.Fire("LOOT_OPENED", false, false)
+		client.Fire("LOOT_CLOSED")
 		state.source, state.loot = source, { true }
 		client.Fire("LOOT_OPENED", false, false)
 		assert.are.same({}, client.errors)
