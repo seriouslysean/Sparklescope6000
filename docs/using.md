@@ -6,6 +6,8 @@ The other day I was looking for ore in an extremely dark cave. Huge mistake, I f
 
 Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
 
+F.I.R.E.F.L.Y.: Finely Integrated Resonance Emitters For Locating Yields.
+
 ## Features
 
 Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked. Quest items and corpses keep the game's own sparkle.
