@@ -174,5 +174,6 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
+| Does the game resize plates by distance, and does the pick's plate follow a camera a wall pulls in (the sparkle sizes to `GetCameraZoom`, the zoom asked for)? | `plate scale` at `world entered`; `camera zoomed` `plate_scale=` beside `zoom=` |
 | How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
 | With Auto Loot, does a chest's loot come with no `LOOT_OPENED`, so it is never learned (kit docs/game.md, "Names, loot and places")? | A `loot ready` with `auto=true` and a chest's `source=`, and no `loot opened` beside it |
