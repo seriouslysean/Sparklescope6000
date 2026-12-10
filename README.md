@@ -12,23 +12,22 @@ Tired of searching around in the dark for the things you gather? The Sparklescop
 
 ## Features
 
-Sparkles on the herb, ore, chest or fishing bobber the Interact Key has picked. Quest items and corpses keep the game's own sparkle.
-
-- **Herbs and Ore**: herbs sparkle while you know Herbalism, ore while you know Mining.
-- **Chests**: chests and crates; a new kind sparkles once one is opened.
-- **Fishing Bobber**: your own bobber.
-
-With keyboard and mouse, sparkles need Enable Interact Key on. With a controller there is nothing to set, but the game turns the Interact Key off in a fight with a hostile target, so nothing sparkles then.
+- Sparkles on the herb or ore you're about to gather
+- Sparkles on chests and crates
+- Sparkles on your fishing bobber
+- Learns new kinds of chests as you open them
+- Shares chest finds with friends
+- Works with a controller
 
 ## Settings
 
-Chests your group, guild and friends open sparkle for you too, if they share them. **Share My Finds** (on by default) sends the chests you open to your group or raid (dungeon-finder and battleground included), guild and friends who use Sparklescope 6000.
+You'll find these under AddOns, in Jig Boltgrip's Toolkit.
 
-A shared chest is only the kind of chest, never where or when. What sharing does show them that the game does not: that your characters are one player, since your finds carry one ID for the whole account. Share My Finds is one switch for all your characters; with it off, neither the finds nor the ID is sent.
+- **Herbs and Ore**, **Chests** and **Fishing Bobber** turn each sparkle on or off
+- **Share My Finds** sends the chests you open to your group, guild and friends
+- **Show Chat Alerts** tells you in chat when you open a new kind of chest
 
-When loot opens from the world with an object picked by the Interact Key, the log holds the map and position, unless the loot is the picked herb's or ore's, or the pick is your bobber.
-
-`/sparklescope` (or `/boltgrip sparklescope`) opens the options. `/sparklescope help` lists every command.
+With a keyboard and mouse, turn on Enable Interact Key in the game's settings.
 
 ## Install
 
