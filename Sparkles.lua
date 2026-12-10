@@ -223,6 +223,7 @@ local function Show(plate, kind)
 	toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", (InCombatLockdown()))
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, look.drop)
+	if ns.MarkDrop then ns.MarkDrop(look.drop) end
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
@@ -254,12 +255,13 @@ local function Mark(parent, r, g, b, size, thickness)
 end
 
 local marks
-function ns.SetDrop(drop)
-	if not shownPlate then return end
+-- A working build marks every shown sparkle. A tester build keeps this block but shows no marks.
+function ns.MarkDrop(drop)
+	if toolkit.IsTester(ns.module) then return end
 	if not marks then
 		marks = CreateFrame("Frame", nil, sparkle)
 		marks:SetAllPoints()
-		Mark(marks, 1, 0.2, 0.2, 16, 2)
+		Mark(marks, 1, 0.2, 0.2, 24, 2)
 		local hook = CreateFrame("Frame", nil, marks)
 		hook:SetSize(1, 1)
 		hook:SetPoint("CENTER", marks, "CENTER")
@@ -268,6 +270,11 @@ function ns.SetDrop(drop)
 	end
 	-- The sparkle's offset is in its own scale, as the marks are, so the plate's bottom sits the drop above.
 	marks.hook:SetPoint("CENTER", marks, "CENTER", 0, -drop)
+end
+
+function ns.SetDrop(drop)
+	if not shownPlate then return end
+	ns.MarkDrop(drop)
 	shownLook.drop = drop
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", shownPlate, "BOTTOM", 0, drop)
