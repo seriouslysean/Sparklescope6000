@@ -48,6 +48,8 @@
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
 -- 32. A working build's loot ready line read the pick's cursor, so loot opened's cursor timed line measured a warm read.
+-- 33. Where a plate's comparison with the pick was unreadable, each plate added read a waiting pick's cursor again,
+--     though the pick still had no plate.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -478,6 +480,9 @@ describe("plates added after the pick is read", function()
 		-- Secret on an addon-restricted map (SecretPredicatesDocumentation.lua, SecretWhenUnitComparisonRestricted).
 		{ name = "read a waiting pick again when the comparison is secret", picked = HERB_GUID, cursor = HERB_CURSOR,
 			plateLate = true, secret = true, reads = 2, shown = true },
+		{ name = "do not read a waiting pick again when the comparison returns nothing and it still has no plate",
+			picked = HERB_GUID, cursor = HERB_CURSOR, plateLate = true, plateNever = true, compare = function() end,
+			reads = 1, shown = false },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
@@ -493,7 +498,7 @@ describe("plates added after the pick is read", function()
 			if case.plateLate then C_NamePlate.GetNamePlateForUnit = function() return nil end end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
-			C_NamePlate.GetNamePlateForUnit = plateFor
+			if not case.plateNever then C_NamePlate.GetNamePlateForUnit = plateFor end
 			for unit = 1, 3 do client.Fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. unit) end
 			client.NextFrame()
 			assert.are.same({}, client.errors)

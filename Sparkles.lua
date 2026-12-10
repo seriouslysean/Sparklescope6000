@@ -343,11 +343,15 @@ local events = {
 	-- A plate is added for every unit that comes into view; only the plate of a pick still waiting for one is read
 	-- again. Blizzard tells the pick's plate the same way (Blizzard_NamePlates/Blizzard_NamePlates.lua).
 	-- The comparison can be secret or return nothing (Blizzard_APIDocumentationGenerated/UnitDocumentation.lua,
-	-- UnitIsUnit): then the plate may be the pick's, so read it.
+	-- UnitIsUnit): then the pick is read again only once the game gives back a plate for it.
 	NAME_PLATE_UNIT_ADDED = function(unit)
 		if not awaitingPlate then return end
 		local same = UnitIsUnit(unit, PICK)
-		if not toolkit.Readable(same) or same then updateLater() end
+		if toolkit.Readable(same) then
+			if same then updateLater() end
+		elseif C_NamePlate.GetNamePlateForUnit(PICK) then
+			updateLater()
+		end
 	end,
 	-- While this runs, the game still gives back the removed plate, for the pick too
 	-- (Blizzard_NamePlates.lua, OnNamePlateRemoved), so read the pick on the next frame. Zooming close
