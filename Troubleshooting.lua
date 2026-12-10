@@ -95,12 +95,6 @@ local handlers = {}
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	toolkit:Trace(ns.module, "world entered", "login", toolkit.Describe(isLogin), "reload", (toolkit.Describe(isReload)))
-	-- question plate scale: does the game resize plates by distance? Blizzard's spectator mode sets min and max equal
-	-- to stop it (Blizzard_Commentator.lua); the distances may not exist on this client.
-	toolkit:Trace(ns.module, "plate scale", "min", toolkit.Describe(GetCVar("nameplateMinScale")),
-		"max", toolkit.Describe(GetCVar("nameplateMaxScale")),
-		"min_distance", toolkit.Describe(GetCVar("nameplateMinScaleDistance")),
-		"max_distance", (toolkit.Describe(GetCVar("nameplateMaxScaleDistance"))))
 	Skills()
 end
 
@@ -186,9 +180,7 @@ end
 
 -- The zoom has no event: log it once the camera settles after a wheel step, so screen captures match it by time.
 local ZoomStep = toolkit:Coalesce(ns.module, function()
-	-- question plate scale: does the pick's plate follow the camera when a wall pulls it in?
-	toolkit:Trace(ns.module, "camera zoomed", "zoom", toolkit.Describe(GetCameraZoom()), "sparkle_scale", SparkleScale(),
-		"plate_scale", (toolkit.Describe(select(3, Plate(PICK)))))
+	toolkit:Trace(ns.module, "camera zoomed", "zoom", toolkit.Describe(GetCameraZoom()), "sparkle_scale", (SparkleScale()))
 end, 0.5, "zoom log")
 
 -- Core calls this once the saved data and the options are ready.
