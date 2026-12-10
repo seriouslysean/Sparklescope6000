@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.0-beta.2 (2026-12-10)
+
+### Changed
+
+- Show sparkles as three swarms at three depths, tighter and slower, with fireflies of mixed sizes
+- Fit the sparkle to ore veins and to the fishing bobber
+
 ## v0.1.0-beta.1 (2026-12-10)
 
 ### Added
