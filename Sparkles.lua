@@ -28,7 +28,8 @@ local DROP = -28 -- the effect's middle below the plate's bottom, toward the obj
 local LOOK = { drop = DROP, scale = 1 }
 -- The bobber's swarm sits a little below its plate, on the float; its drop and 0.45 are set by eye (docs/design.md,
 -- "Camera").
-local LOOKS = { bobber = { drop = -25, scale = 0.45 } }
+-- An ore vein stands taller and wider than a herb under the same plate, so its swarm sits lower and larger, by eye.
+local LOOKS = { bobber = { drop = -25, scale = 0.45 }, ore = { drop = -22, scale = 1.25 } }
 -- The swarm's size in the window goes as 1 / (distance * tan(fov / 2)) (docs/design.md, "Camera"). This far
 -- back draws the swarm tight; the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 12

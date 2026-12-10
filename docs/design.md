@@ -90,7 +90,8 @@ Cost:
   - The object-to-display step is in the server's object template, which the client lacks; cmangos classic-db (`gameobject_template.displayId`) has it.
 - Measured (width x depth, height, yards): Fishing Bobber 0.6 x 0.8, 0.8; Peacebloom 2.4 x 2.3, 3.0; Mageroyal 5.3 x 4.9, 4.5; Copper Vein 3.5 x 4.6, 6.6; Solid Chest 1.3 x 1.7, 1.3.
 - The screen size still cannot be known, since the distance cannot; the proportions can.
-- Only the bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.45 of the size, both set by eye ("Camera"). Its height against Peacebloom's gives about 0.27.
+- An ore vein has its own look: a drop of 22 and 1.25 of the size, set by eye on the Deck, 2026-12-10: 50, 36 and 32 each sat below the vein looking down on it.
+- The bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.45 of the size, both set by eye ("Camera"). Its height against Peacebloom's gives about 0.27.
 - A shipped object-to-height table would be public data, opt-in only (kit rule 11), and needs its own decision first.
 
 ## Camera
@@ -103,7 +104,7 @@ The scene's camera sits behind and above the swarm and looks at it, placed as Bl
 | View | 0.78 | Set with distance 12 to keep that framing. No measurement stands behind the value itself |
 | Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye on the Mac with the mouse wheel |
 
-The drop below the plate (`DROP`), the bobber's drop and 0.45 (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
+The drop below the plate (`DROP`), the ore's and the bobber's looks (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
 
 ## Zoom
 
