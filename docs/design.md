@@ -157,6 +157,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - On keyboard, the interact range is held at 20, the gamepad interface's value, above the keyboard's 10.
   - Blizzard's way: 10 on keyboard, 20 with the gamepad interface on (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
   - Why: objects sparkle from as far as on gamepad. The range only picks the target. Deck, 2026-12-11: out of reach, the interact button is greyed and a press does nothing, and the nearest object still takes the pick.
+  - The game still ends a herb's pick short of 20. Mac, 2026-12-11, Mageroyal: picked with a plate out to 16.1 yards, none from 17.4 (distance from `UnitPosition`).
   - It goes no higher than the gamepad's 20, and never lowers a player's own higher value.
   - What would let it go: a keyboard case where the farther pick makes the Interact Key act on the wrong object.
   - Approved 2026-12-11 (`cairn:4bpdf`).
