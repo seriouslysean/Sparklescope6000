@@ -22,6 +22,7 @@
 |---|---|
 | `schema` | The same layout number, kept per character |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
+| `holdInteract` | Turn On Interact Key: hold Enable Interact Key on with keyboard and mouse while any kind is on |
 | `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned, only while Chests is on |
 | `character` | Tester build: this character's number on the account |
 

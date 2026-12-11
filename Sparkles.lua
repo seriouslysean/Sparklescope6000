@@ -19,9 +19,11 @@ local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw o
 local INTERACT = "SoftTargetInteract"
 local INTERACT_LOWER = INTERACT:lower()
 -- What the keyboard holds while any kind is on. Each is held only above the player's own value.
+-- The Interact Key is held only with its option on, and comes first, so the others see it held.
 -- The range is the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
 -- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
 local HOLDS = {
+	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract" },
 	{ cvar = PLATES, value = 1, name = "plates" },
 	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
 }
@@ -169,8 +171,9 @@ end
 -- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Never force them lower (kit docs/rules.md, "Game settings").
 local function UpdateHolds()
 	local gamepad = toolkit.IsGamepadUI()
-	local want = InteractOn() and AnyKindOn() and not gamepad
+	local keyboard = AnyKindOn() and not gamepad
 	for _, hold in ipairs(HOLDS) do
+		local want = keyboard and (hold.option and ns.db[hold.option] == true or not hold.option and InteractOn())
 		local own = tonumber(GetCVar(hold.cvar)) or 0
 		if want and own < hold.value then
 			C_CVar.SetTempCVar(hold.cvar, tostring(hold.value))
@@ -448,7 +451,7 @@ local events = {
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
 		name = type(name) == "string" and name:lower()
-		if HOLD_BY_LOWER[name] then UpdateHolds() elseif name == INTERACT_LOWER then refreshLater() end
+		if name == INTERACT_LOWER then refreshLater() elseif HOLD_BY_LOWER[name] then UpdateHolds() end
 	end,
 	-- Say the Interact Key line at each login: the setting stays the player's own (toolkit decision 0072),
 	-- and a once-only line is missed.
@@ -473,6 +476,15 @@ local events = {
 	INPUT_DEVICE_INTERFACE_TRANSITION = refreshLater,
 }
 
+-- Blizzard's checkbox writes only the saved value under a held one, so its untick would not show (docs/design.md).
+-- Take an untick as the player's: the option goes off, which lets go and leaves their own value.
+local function InteractBoxChanged(_, _, value)
+	if value or not held[HOLDS[1]] then return end
+	toolkit:Trace(ns.module, "interact unticked")
+	ns.settings.holdInteract:SetValue(false)
+end
+
 function ns.StartSparkles()
 	toolkit:EventFrame(ns.module, events)
+	Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT", InteractBoxChanged)
 end
