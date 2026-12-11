@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.0-beta.4 (2026-12-11)
+
+### Changed
+
+- Spot herbs, ore, chests and the fishing bobber from farther away with a keyboard and mouse, as far as with a controller
+
 ## v0.1.0-beta.3 (2026-12-10)
 
 ### Changed
