@@ -19,7 +19,7 @@
 
 ## Working build
 
-- `Troubleshooting.lua` sits in debug blocks. A checkout runs all of it.
+- `Troubleshooting.lua` sits in debug blocks, and so do the drop marks in `Sparkles.lua`. A checkout runs all of it.
 - A tagged build is a tester build (toolkit `docs/rules.md`, "Tester build"). It keeps the blocks but runs no watch handlers (`module.testerWatch` lists none) and no camera hooks. It keeps the lines in `module.testerKeep` and the kit's `state` line.
 - `Sparkles.lua` traces each decision: sparkle shown, sparkle hidden and why, plates on or released, each object looted and what it meant. It times each update.
 - `Settings.lua` traces each setting a player changes.
@@ -27,7 +27,7 @@
 ## Development commands
 
 - `/sparklescope help` lists them. A tagged build has none.
-- `/sparklescope drop <number>` moves the shown sparkle to that drop below its plate, until `/reload`.
+- `/sparklescope drop <number>` sets the shown sparkle's look to that drop below its plate, until `/reload`. Herbs and chests share one look, so a drop set on one moves the other.
 - `/boltgrip log` shows each addon's run, `log all` every addon's lines, and `log clear` empties them. The log is written at `/reload` or logout.
 
 ## Positioning

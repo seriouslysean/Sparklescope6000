@@ -172,7 +172,7 @@ local function CameraFacts()
 	for _, name in ipairs(CAMERA_CVARS) do
 		local ok, value = pcall(GetCVar, name)
 		table.insert(facts, name:lower())
-		table.insert(facts, toolkit.Describe(ok and value or "error"))
+		table.insert(facts, ok and toolkit.Describe(value or "unset") or "error")
 	end
 	return unpack(facts)
 end
@@ -180,8 +180,10 @@ end
 -- Whether a frame anchored to the plate can be measured, where the plate itself cannot.
 local function SparkleCenter()
 	local sparkle = ns.SparkleFrame()
-	local ok, x, y = pcall(function() return sparkle:GetCenter() end)
-	return ok and x and ("%.1f,%.1f"):format(x, y) or "restricted"
+	if not (sparkle and sparkle:IsShown()) then return "none" end
+	local ok, x, y = pcall(sparkle.GetCenter, sparkle)
+	if not ok then return "restricted" end
+	return x and ("%.1f,%.1f"):format(x, y) or "unset"
 end
 
 function handlers.SCREENSHOT_SUCCEEDED()
