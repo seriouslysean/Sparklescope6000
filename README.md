@@ -38,8 +38,9 @@ You'll find these under AddOns, in Jig Boltgrip's Toolkit.
 - **Herbs and Ore**, **Chests** and **Fishing Bobber** turn each sparkle on or off
 - **Share My Finds** sends the chests you open to your group, guild and friends
 - **Show Chat Alerts** tells you in chat when you open a new kind of chest
+- **Turn On Interact Key** turns on Enable Interact Key for you while sparkles are on
 
-With a keyboard and mouse, turn on Enable Interact Key in the game's settings.
+With a keyboard and mouse, turn on Enable Interact Key in the game's settings, or check **Turn On Interact Key**.
 
 ## Install
 

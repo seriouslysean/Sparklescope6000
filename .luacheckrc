@@ -6,6 +6,7 @@ globals = { "Sparklescope6000DB", "Sparklescope6000CharDB" }
 max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
+	"Settings",
 	"ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "GetPlayerFacing", "hooksecurefunc", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
 	"C_CVar", "C_Item", "C_NamePlate", "CreateFrame",
 	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "LibStub",

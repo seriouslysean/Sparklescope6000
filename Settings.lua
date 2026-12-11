@@ -16,6 +16,9 @@ function ns.InitSettings()
 				tooltip = L["Shows sparkles on chests and crates, and on a new kind once one is opened."], note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
 				tooltip = L["Shows sparkles on your fishing bobber."], note = INTERACT_NOTE },
+			{ kind = "checkbox", key = "holdInteract", label = L["Turn On Interact Key"], default = false, onChange = ns.Refresh,
+				tooltip = L["Turns on %s while sparkles are on, with keyboard and mouse."]:format(ENABLE_INTERACT_TEXT),
+				note = L["Unchecking %s turns this off."]:format(ENABLE_INTERACT_TEXT) },
 		} },
 		{ heading = L["Chest Finds"], place = "features", rows = {
 			toolkit:ShareRow(module, {
@@ -35,7 +38,7 @@ function ns.InitSettings()
 			end
 		end
 	end
-	toolkit:BuildOptions(module, ns.db, sections)
+	ns.settings = toolkit:BuildOptions(module, ns.db, sections)
 	-- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
 	toolkit:RegisterCommands(module, ns.commands or {})
 	toolkit:FinishModule(module)
