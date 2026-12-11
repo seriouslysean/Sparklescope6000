@@ -42,8 +42,10 @@ Chests:
 
 ## Game settings
 
-- On keyboard, it holds object plates (`SoftTargetIconGameObject 1`) as a temporary value while any kind is on, so the picked object has a plate to draw on.
-  - It sets the value again if another addon sets it to 0 (`CVAR_UPDATE`) or removes it, and releases it when every kind is off.
+- On keyboard, it holds two temporary values while any kind is on. Each is held only when the player's own value is lower.
+  - Object plates (`SoftTargetIconGameObject 1`), so the picked object has a plate to draw on.
+  - The interact range at the gamepad's 20 (`SoftTargetInteractRange 20`), so objects sparkle from as far as on gamepad ("Departs from Blizzard").
+  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases both when every kind is off.
   - A reload keeps a temporary value but not the note that it is held, so it is released at `PLAYER_LOGOUT`, which a reload fires too, and held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
   - A removal raises no event (the toolkit's game notes, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
   - The first time it turns plates on for a player whose own value is off, one line says so.
@@ -53,7 +55,7 @@ Chests:
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
-- Which object the Interact Key picks is the game's own: its range and arc are left at the player's or the game's values, because they also decide what the interact button acts on.
+- Which object the Interact Key picks is the game's own. The arc is left at the player's or the game's value.
   - With the gamepad interface on, the game holds `SoftTargetInteractArc 1` (in front) and `SoftTargetInteractRange 20` (`Blizzard_Gamepad/Core.lua`); every Deck log shows arc 1.
   - An object off to the side sparkles only once it is picked. Hold a wider arc only on a measured case where the default fails.
 
@@ -151,6 +153,13 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - Measurement: an object's width changed 3.7 times from zoom 15 to 2 (Mac, 2026-11-27, Earthroot, 40 to 147 pixels; the build was not recorded), and the camera eases to a new zoom over several frames ("Zoom").
   - What would let it go: a zoom event.
   - Approved 2026-12-09.
+
+- On keyboard, the interact range is held at 20, the gamepad interface's value, above the keyboard's 10.
+  - Blizzard's way: 10 on keyboard, 20 with the gamepad interface on (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
+  - Why: objects sparkle from as far as on gamepad. The range only picks the target. Deck, 2026-12-11: out of reach, the interact button is greyed and a press does nothing, and the nearest object still takes the pick.
+  - It goes no higher than the gamepad's 20, and never lowers a player's own higher value.
+  - What would let it go: a keyboard case where the farther pick makes the Interact Key act on the wrong object.
+  - Approved 2026-12-11 (`cairn:4bpdf`).
 
 ## Known limits
 
