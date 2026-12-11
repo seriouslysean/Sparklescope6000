@@ -17,7 +17,16 @@ local CURSOR_KIND = {
 
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
-local PLATES_LOWER, INTERACT_LOWER = PLATES:lower(), INTERACT:lower()
+local INTERACT_LOWER = INTERACT:lower()
+-- What the keyboard holds while any kind is on. Each is held only above the player's own value.
+-- The range is the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
+-- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
+local HOLDS = {
+	{ cvar = PLATES, value = 1, name = "plates" },
+	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
+}
+local HOLD_BY_LOWER = {}
+for _, hold in ipairs(HOLDS) do HOLD_BY_LOWER[hold.cvar:lower()] = hold end
 
 -- The world's own fireflies: small points of light look right at any distance, and the distance cannot be read.
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2
@@ -56,7 +65,8 @@ local CLOSEST_ZOOM = 5
 -- until it holds still this long.
 local SETTLE_SECONDS = 0.3
 
-local sparkle, cursorTexture, known, plateHeld, zoomScale, shownPlate, shownLook
+local held = {}
+local sparkle, cursorTexture, known, zoomScale, shownPlate, shownLook
 -- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
 local awaitingPlate = false
 
@@ -155,21 +165,25 @@ local function AnyKindOn()
 	return ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false
 end
 
--- Hold object plates only on keyboard: with the gamepad interface on, the game holds them itself
--- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Never force them off (kit docs/rules.md, "Game settings").
-local function UpdatePlates()
+-- Hold only on keyboard: with the gamepad interface on, the game holds the same values itself
+-- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Never force them lower (kit docs/rules.md, "Game settings").
+local function UpdateHolds()
 	local gamepad = toolkit.IsGamepadUI()
 	local want = InteractOn() and AnyKindOn() and not gamepad
-	local own = GetCVar(PLATES)
-	if want and own ~= "1" then
-		C_CVar.SetTempCVar(PLATES, "1")
-		plateHeld = true
-		toolkit:Trace(ns.module, "plates on", "own", own)
-		if own == "0" then toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn) end
-	elseif not want and plateHeld then
-		plateHeld = false
-		if not gamepad then C_CVar.RemoveTempCVar(PLATES) end
-		toolkit:Trace(ns.module, "plates released", "reason", gamepad and "gamepad_ui" or "nothing_wanted")
+	for _, hold in ipairs(HOLDS) do
+		local own = tonumber(GetCVar(hold.cvar)) or 0
+		if want and own < hold.value then
+			C_CVar.SetTempCVar(hold.cvar, tostring(hold.value))
+			held[hold] = true
+			toolkit:Trace(ns.module, "setting held", "setting", hold.name, "own", own)
+			if hold.cvar == PLATES and own == 0 then
+				toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn)
+			end
+		elseif not want and held[hold] then
+			held[hold] = nil
+			if not gamepad then C_CVar.RemoveTempCVar(hold.cvar) end
+			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", gamepad and "gamepad_ui" or "nothing_wanted")
+		end
 	end
 end
 
@@ -299,8 +313,8 @@ local function Update()
 	else
 		if shownPlate then toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
-		-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the value.
-		if kind then UpdatePlates() end
+		-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the values.
+		if kind then UpdateHolds() end
 	end
 	if ns.Perf then ns.Perf("sparkle update", started) end
 end
@@ -386,7 +400,7 @@ function ns.SparkleFrame()
 end
 
 function ns.Refresh()
-	UpdatePlates()
+	UpdateHolds()
 	Update()
 end
 
@@ -434,7 +448,7 @@ local events = {
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
 		name = type(name) == "string" and name:lower()
-		if name == PLATES_LOWER then UpdatePlates() elseif name == INTERACT_LOWER then refreshLater() end
+		if HOLD_BY_LOWER[name] then UpdateHolds() elseif name == INTERACT_LOWER then refreshLater() end
 	end,
 	-- Say the Interact Key line at each login: the setting stays the player's own (toolkit decision 0072),
 	-- and a once-only line is missed.
@@ -446,12 +460,14 @@ local events = {
 			if isLogin and AnyKindOn() then toolkit:Say(ns.module, ns.voice.interactOff) end
 		end
 	end,
-	-- A reload keeps a temporary value but not plateHeld, so let go first; world entry holds it again.
+	-- A reload keeps a temporary value but not what is held, so let go first; world entry holds it again.
 	PLAYER_LOGOUT = function()
-		if not plateHeld or toolkit.IsGamepadUI() then return end
-		plateHeld = false
-		C_CVar.RemoveTempCVar(PLATES)
-		toolkit:Trace(ns.module, "plates released", "reason", "logout")
+		if toolkit.IsGamepadUI() then return end
+		for hold in pairs(held) do
+			C_CVar.RemoveTempCVar(hold.cvar)
+			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", "logout")
+		end
+		held = {}
 	end,
 	-- Next frame, after the game's own handler sets or removes its gamepad temporaries.
 	INPUT_DEVICE_INTERFACE_TRANSITION = refreshLater,
