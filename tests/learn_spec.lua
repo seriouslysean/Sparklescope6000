@@ -92,6 +92,9 @@ local function Load(state)
 		if field == "Version" and state.version then return state.version end
 		return metadata(addon, field)
 	end
+	-- What the addon listens to in Blizzard's own settings, by variable.
+	client.settingChanged = {}
+	Settings.SetOnValueChangedCallback = function(variable, callback) client.settingChanged[variable] = callback end
 	client.cursorReads = 0
 	-- Each global function the addon hooks, by name.
 	client.hooks = {}
@@ -384,8 +387,8 @@ describe("the Interact Key and range in combat", function()
 			during = "1", after = "3", afterRange = "20" },
 		{ name = "are let go once it ends, after the option goes off in it", option = true, entered = true, off = true,
 			login = true, start = "1", startRange = "10", during = "3", after = "1", afterRange = "10" },
-		{ name = "are let go once it ends, after a reload in it kept them", option = false, login = false, start = "3",
-			startRange = "20", during = "3", after = "1", afterRange = "10" },
+		{ name = "are let go once it ends, after a reload in it kept them", option = true, entered = true, off = true,
+			reload = true, login = true, start = "1", startRange = "10", during = "3", after = "1", afterRange = "10" },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
@@ -397,11 +400,16 @@ describe("the Interact Key and range in combat", function()
 			for _, name in ipairs({ "SetTempCVar", "RemoveTempCVar" }) do
 				local change = C_CVar[name]
 				C_CVar[name] = function(cvar, value)
-					if not (combat and SECURE[cvar]) then change(cvar, value) end
+					assert(not (combat and SECURE[cvar]), "refused in combat")
+					change(cvar, value)
 				end
 			end
 			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
 			combat = true
+			if case.reload then
+				client.Fire("PLAYER_LOGOUT")
+				client.Fire("PLAYER_ENTERING_WORLD", false, true)
+			end
 			if case.off then
 				ns.db.holdInteract = false
 				ns.Refresh()
@@ -413,6 +421,32 @@ describe("the Interact Key and range in combat", function()
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.after, cvars.SoftTargetInteract)
 			assert.are.equal(case.afterRange, cvars.SoftTargetInteractRange)
+		end)
+	end
+end)
+
+describe("unchecking Blizzard's Enable Interact Key", function()
+	local cases = {
+		{ name = "turns the option off and leaves the key off while held", own = "1" },
+		{ name = "turns the option off and leaves the key off with the player's own key on", own = "3" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ character = { schema = 7, holdInteract = true } })
+			local cvars, own = { SoftTargetInteract = case.own }, { SoftTargetInteract = case.own }
+			Keyboard(cvars, own)
+			InCombatLockdown = function() return false end
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			assert.are.equal("3", cvars.SoftTargetInteract)
+			-- The box saves 1. Only with no temporary value over it does the setting itself read 1 at once.
+			own.SoftTargetInteract = "1"
+			if case.own == "3" then cvars.SoftTargetInteract = "1" end
+			client.settingChanged.PROXY_ENABLE_INTERACT(nil, nil, false)
+			client.Fire("CVAR_UPDATE", "softTargetInteract", "1")
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.is_false(ns.db.holdInteract)
+			assert.are.equal("1", cvars.SoftTargetInteract)
 		end)
 	end
 end)

@@ -494,9 +494,10 @@ local events = {
 }
 
 -- Blizzard's checkbox writes only the saved value under a held one, so its untick would not show (docs/design.md).
--- Take an untick as the player's: the option goes off, which lets go and leaves their own value.
+-- Take an untick as the player's: the option goes off, which lets go and leaves their own value. Nothing is held
+-- when the player's own key is on, so ask the option: left on, it would turn the key straight back on.
 local function InteractBoxChanged(_, _, value)
-	if value or not held[HOLDS[1]] then return end
+	if value or ns.db.holdInteract ~= true then return end
 	toolkit:Trace(ns.module, "interact unticked")
 	ns.settings.holdInteract:SetValue(false)
 end

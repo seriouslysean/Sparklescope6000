@@ -54,7 +54,7 @@ Chests:
 - It turns the Interact Key on only with Auto Enable Interact Key checked, which is off by default.
   - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the others, so they follow it.
   - Blizzard's checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
-  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it while held turns Auto Enable Interact Key off, which lets go and leaves the player's own value.
+  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value.
   - Untested in game: whether that callback taints the settings window.
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
@@ -99,6 +99,13 @@ Cost:
 - The effect loads at world entry, behind the loading screen.
 - Deck, build a375cf5, 24 session starts: the load took 1.4 to 3.5 ms at world entry, 7.1 ms once. The sparkle's own work was at most 0.4 ms. The addon's CPU peak was at most 4.4 ms, with no frame over 5 ms.
 - The log counts the addon's CPU time, not the time the game takes to draw.
+
+- The first read of each cursor picture in a session is slow, and every later read of it is not. `SetUnitCursorTexture` gives the picture that tells a herb from ore.
+  - Deck, 2026-12-09 to 2026-12-12: 73 first reads took up to 37.5 ms, three of them over 36 ms and the rest under 7 ms. 730 later reads took at most 0.7 ms.
+  - Mac, same days: 27 first reads took up to 3.0 ms, and 168 later reads at most 0.02 ms.
+  - A release makes the same read, so it pays the same. The working build's `soft target` line only makes it first.
+  - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates/Blizzard_NamePlates.lua:202`, `Blizzard_GamepadActionBars/MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
+- Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame: 6.9 and 9.9 ms on the Deck, 2026-12-11 and 12. It happens once for each change.
 - Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit's memory line makes 10 seconds after login, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). Its cost on the Deck is for the game ("Open questions").
 
 ## Sizes
@@ -217,5 +224,5 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
-| How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
+| Does loading the cursor pictures at world entry, behind the loading screen, remove the first read's stall? | `cursor timed` on the first pick of each picture, in a build that loads them first |
 | Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
