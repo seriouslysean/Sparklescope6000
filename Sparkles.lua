@@ -16,9 +16,6 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
 
--- One picture from each sheet the cursors above are cut from (interface/cursor/crosshair).
-local CURSOR_SHEETS = { "Crosshair_GatherHerbs_64", "Crosshair_Mine_64", "Crosshair_interact_64" }
-
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
 -- What the keyboard holds while any kind is on. Each is held only above the player's own value.
@@ -114,19 +111,7 @@ local function Build()
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
 	if ns.Perf then ns.Perf("effect load", started) end
-	local holder = CreateFrame("Frame")
-	cursorTexture = holder:CreateTexture()
-	-- The first pick from a sheet not yet loaded stalls its frame, 37.5 ms at most on the Deck (docs/design.md, "Cost").
-	-- Without a blocking load the game puts the file off, and the pick still pays for it.
-	for _, atlas in ipairs(CURSOR_SHEETS) do
-		started = ns.Perf and debugprofilestop()
-		local texture = holder:CreateTexture()
-		texture:SetBlockingLoadsRequested(true)
-		texture:SetAtlas(atlas)
-		if ns.Perf then
-			toolkit:Trace(ns.module, "cursor sheet", "atlas", atlas, "ms", debugprofilestop() - started, "loaded", (texture:IsObjectLoaded()))
-		end
-	end
+	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
 
 local function Cursor(unit)
