@@ -42,26 +42,27 @@ Chests:
 
 ## Game settings
 
-- On keyboard, it holds two temporary values while any kind is on. Each is held only when the player's own value is lower.
+- On keyboard, it holds three temporary values while any kind is on. Each is held only when the player's own value is lower.
   - Object plates (`SoftTargetIconGameObject 1`), so the picked object has a plate to draw on.
   - The interact range at the gamepad's 20 (`SoftTargetInteractRange 20`), so objects sparkle from as far as on gamepad ("Departs from Blizzard").
-  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases both when every kind is off.
+  - The interact arc at the gamepad's 1 (`SoftTargetInteractArc 1`), so objects a little to the side sparkle as on gamepad ("Departs from Blizzard").
+  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases them when every kind is off.
   - A reload keeps a temporary value but not the note that it is held, so it is released at `PLAYER_LOGOUT`, which a reload fires too, and held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
   - A removal raises no event (the toolkit's game notes, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
-- It turns the Interact Key on only with Turn On Interact Key checked, which is off by default.
+- It turns the Interact Key on only with Auto Enable Interact Key checked, which is off by default.
   - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the other two, so they follow it.
   - Blizzard's checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
-  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it while held turns Turn On Interact Key off, which lets go and leaves the player's own value.
+  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it while held turns Auto Enable Interact Key off, which lets go and leaves the player's own value.
   - Untested in game: whether that callback taints the settings window.
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
-- Which object the Interact Key picks is the game's own. The arc is left at the player's or the game's value.
+- Which object the Interact Key picks is the game's own.
   - With the gamepad interface on, the game holds `SoftTargetInteractArc 1` (in front) and `SoftTargetInteractRange 20` (`Blizzard_Gamepad/Core.lua`); every Deck log shows arc 1.
-  - An object off to the side sparkles only once it is picked. Hold a wider arc only on a measured case where the default fails.
+  - On keyboard it holds the same arc 1, as it holds the range. Mac, 2026-12-11, arc 0 (the keyboard's own): an ore vein off to the side was not picked until faced.
 
 ## Drawing
 
@@ -165,8 +166,14 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - It goes no higher than the gamepad's 20, and never lowers a player's own higher value.
   - What would let it go: a keyboard case where the farther pick makes the Interact Key act on the wrong object.
   - Approved 2026-12-11 (`cairn:4bpdf`).
+- On keyboard, the interact arc is held at 1, the gamepad interface's value, above the keyboard's 0.
+  - Blizzard's way: 0 on keyboard, straight ahead only, and 1 with the gamepad interface on (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
+  - Why: Mac, 2026-12-11, arc 0: an ore vein off to the side was not picked, so did not sparkle, until faced.
+  - It goes no wider than the gamepad's 1, and never narrows a player's own wider value.
+  - What would let it go: a keyboard case where the wider arc makes the Interact Key act on the wrong object.
+  - Approved 2026-12-11 (`cairn:4bpdf`).
 
-- With Turn On Interact Key checked, it turns the Interact Key on as a temporary value on keyboard.
+- With Auto Enable Interact Key checked, it turns the Interact Key on as a temporary value on keyboard.
   - Blizzard's way: the keyboard part is the player's own checkbox, off by default (`Blizzard_SettingsDefinitions_Frame/Controls.lua`). Blizzard's own temporary values set only 0 or 1 (`Blizzard_Gamepad/Core.lua`, `Blizzard_GamepadTargeting/TargetLogic.lua`).
   - Why: Enable Interact Key kept ending up off on the Mac, and nothing sparkles on keyboard with it off. The temporary value is never saved, so it never syncs to another machine.
   - It is off by default, and unchecking Blizzard's box turns it off.
