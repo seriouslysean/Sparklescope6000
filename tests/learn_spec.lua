@@ -32,7 +32,7 @@
 -- 18. In a city, with a mailbox or chair picked, every plate added read the pick's cursor again, though only a pick
 --     waiting for its plate can gain one.
 -- 19. On the gamepad interface, each Interact Key change the game makes at a target change or in a fight read the
---     pick at once, several times in one frame.
+--     pick, though a pick that changes raises its own event.
 -- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
 -- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
 -- 23. A sparkle shown, or put back on a re-added plate, while the camera still eased kept the size of the zoom
@@ -44,7 +44,8 @@
 -- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
--- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
+-- 29. With Herbs and Ore and Chests both off, or no gathering profession and an object on no chest list, each pick
+--     still read the object's cursor.
 -- 30. Retired.
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
@@ -495,10 +496,14 @@ describe("a pick", function()
 		{ name = "reads no cursor with Herbs and Ore and Chests off", character = { schema = 7, nodes = false, chests = false },
 			reads = 0 },
 		{ name = "reads the cursor with Chests still on", character = { schema = 7, nodes = false }, reads = 1 },
+		{ name = "reads no cursor for an object no known chest is, with no gathering profession", picked = MAILBOX_GUID,
+			noProfession = true, reads = 0 },
+		{ name = "reads the cursor of a known chest with no gathering profession", noProfession = true, reads = 1 },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, character = case.character })
+			local client = Load({ picked = case.picked or CHEST_GUID, cursor = INTERACT_CURSOR, character = case.character })
+			if case.noProfession then GetProfessions = function() end end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
 			assert.are.same({}, client.errors)
@@ -507,11 +512,11 @@ describe("a pick", function()
 	end
 end)
 
-describe("Interact Key changes in one frame", function()
+describe("Interact Key changes on the gamepad interface", function()
 	local cases = {
-		{ name = "read the pick once, on the next frame, for three changes", events = { "CVAR_UPDATE", "CVAR_UPDATE",
+		{ name = "read no pick", events = { "CVAR_UPDATE", "CVAR_UPDATE",
 			"CVAR_UPDATE" } },
-		{ name = "read the pick once for a change beside an input switch", events = { "CVAR_UPDATE",
+		{ name = "read no pick beside an input switch", events = { "CVAR_UPDATE",
 			"INPUT_DEVICE_INTERFACE_TRANSITION" } },
 	}
 	for _, case in ipairs(cases) do
@@ -520,10 +525,9 @@ describe("Interact Key changes in one frame", function()
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
 			InputUtil = { IsGamepadUIEnabled = function() return true end }
 			for _, event in ipairs(case.events) do client.Fire(event, "softTargetInteract", "1") end
-			assert.are.equal(0, client.cursorReads)
 			client.NextFrame()
 			assert.are.same({}, client.errors)
-			assert.are.equal(1, client.cursorReads)
+			assert.are.equal(0, client.cursorReads)
 		end)
 	end
 end)

@@ -5,7 +5,7 @@ local _, ns = ...
 --@debug@
 local toolkit = ns.toolkit
 
-local PICK = "softinteract"
+local PICK = ns.PICK
 local WATCHED = {
 	"SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetInteractOnlyInRange",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
@@ -50,14 +50,11 @@ local function SparkleScale()
 end
 
 -- question cursor timed: how long does the first cursor read of a session for an object take?
-local cursorTexture
 local function Cursor(unit)
-	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
 	local started = debugprofilestop()
-	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
-	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
+	local cursor = ns.Cursor(unit)
 	toolkit:Trace(ns.module, "cursor timed", "unit", unit, "ms", debugprofilestop() - started)
-	return ok and Is(hasCursor) and toolkit.Describe(cursorTexture:GetTexture()) or "-"
+	return cursor or "-"
 end
 
 local function Plate(unit)
