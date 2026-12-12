@@ -66,7 +66,7 @@ local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interac
 local HERBALISM_LINE = 182
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
-	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua",
+	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua", "Libs/JigBoltgripToolkit/Share.lua",
 	"Locales/enUS.lua", "Core.lua", "Voice.lua", "Data/Chests.lua", "Finds.lua", "Sparkles.lua", "Settings.lua" }
 
 -- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
@@ -473,7 +473,7 @@ describe("a burst of events", function()
 		end)
 	end
 
-	-- The kit merges each batch and calls changed after it (Work.lua, Share:TakePassive and Share:FinishRequest).
+	-- The kit merges each batch and calls changed after it (Share.lua, Share:TakePassive and Share:FinishRequest).
 	it("sparkles a shared chest on the next frame, read once for two batches, plates left alone", function()
 		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR })
 		local cvars = { SoftTargetInteract = "3", SoftTargetIconGameObject = "0" }
