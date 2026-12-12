@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.1.0-beta.5 (2026-12-12)
+
+### Added
+
+- Auto Enable Interact Key, a new option: keep the game's Enable Interact Key on with a keyboard and mouse while any sparkle is on. Off by default
+
+### Changed
+
+- Spot objects off to your side with a keyboard and mouse, as with a controller
+- Say more plainly at login when the Interact Key is off, and how to turn it on
+- Reword the option tooltips
+- Do less work while you play, most of all with a controller
+
+### Fixed
+
+- Change the game's Interact Key settings only out of combat, where the game allows it
+- Keep chest sharing moving when a player logs out partway through
+
 ## v0.1.0-beta.4 (2026-12-11)
 
 ### Changed
