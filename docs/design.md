@@ -58,10 +58,20 @@ Chests:
   - Untested in game: whether that callback taints the settings window.
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
+  - Blizzard's checkbox is checked only at 3, and unchecking it writes 1 (client 1.60.1.71346, `Blizzard_SettingsDefinitions_Frame/Controls.lua:73-80`).
+  - The saved value is account-wide ([BlizzardInterfaceResources, `forever`](https://github.com/Ketho/BlizzardInterfaceResources/blob/forever/Resources/CVars.lua)), and account settings sync through the server while `synchronizeConfig` is on, its default ([Console variables](https://warcraft.wiki.gg/wiki/Console_variables)).
+  - Not confirmed: that a 1 written on one machine is what unchecks the box on another ("Open questions").
+  - The game can show its "no interact key" tip while 3 is held, for a player with no key bound to it. The tip needs a value above 1, no binding, and `interactKeyWarningTutorial` unset, and closing it sets that (`Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua:94-111`). Not seen in game.
+- In combat the game refuses an addon's change to two of the held values.
+  - `SoftTargetInteract` and `SoftTargetInteractRange` are secure settings. `SoftTargetInteractArc` and `SoftTargetIconGameObject` are not (BlizzardInterfaceResources, `forever`).
+  - `C_CVar.SetTempCVar` and `C_CVar.RemoveTempCVar` are both marked `RequiresNonSecureCVar`, as `SetCVar` is, and return nothing (`Blizzard_APIDocumentationGenerated/CVarDocumentation.lua`). `SetCVar` on a secure setting does nothing in combat ([SetCVar](https://warcraft.wiki.gg/wiki/API_C_CVar.SetCVar)).
+  - Known gap: `UpdateHolds` does not check for combat. A login, a reload or an option changed in combat can leave the Interact Key and range unheld, or held after their option is off, while the log says otherwise.
+  - Not measured: whether the refusal is silent or raises a blocked-action error.
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
 - Which object the Interact Key picks is the game's own.
   - With the gamepad interface on, the game holds `SoftTargetInteractArc 1` (in front) and `SoftTargetInteractRange 20` (`Blizzard_Gamepad/Core.lua`); every Deck log shows arc 1.
+  - The game's own help for the arc: "0 = No yaw arc allowance, must be directly in front. 1 = Must be in front yaw arc. 2 = Can be anywhere in targeting area." (BlizzardInterfaceResources, `forever`). No source gives degrees.
   - On keyboard it holds the same arc 1, as it holds the range. Mac, 2026-12-11, arc 0 (the keyboard's own): an ore vein off to the side was not picked until faced.
 
 ## Drawing
@@ -207,3 +217,5 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
+| Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` at login on both machines, after a change on one; `synchronizeConfig` is not logged yet |
+| Is a hold refused in combat silently, or with a blocked-action error? | `setting held` in combat, beside the value read back; that value is not logged yet |
