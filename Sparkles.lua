@@ -4,6 +4,7 @@ local toolkit = ns.toolkit
 -- One sparkle on the object the Interact Key has picked, when its kind is on (docs/design.md).
 
 local PICK = "softinteract"
+ns.PICK = PICK
 local BOBBER_ID = 35591 -- the Fishing Bobber's game object ID
 local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 -- Herbs and ore share one checkbox: each shows only with its profession.
@@ -17,18 +18,19 @@ local CURSOR_KIND = {
 
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
-local INTERACT_LOWER = INTERACT:lower()
 -- What the keyboard holds while any kind is on. Each is held only above the player's own value.
 -- The Interact Key is held only with its option on, and comes first, so the others see it held.
--- The range is the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
+-- The range and arc are the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
 -- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
+-- The client refuses an addon's change to a secure setting in combat (docs/design.md, "Game settings").
 local HOLDS = {
-	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract" },
+	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract", secure = true },
 	{ cvar = PLATES, value = 1, name = "plates" },
-	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
+	{ cvar = "SoftTargetInteractRange", value = 20, name = "range", secure = true },
+	{ cvar = "SoftTargetInteractArc", value = 1, name = "arc" },
 }
-local HOLD_BY_LOWER = {}
-for _, hold in ipairs(HOLDS) do HOLD_BY_LOWER[hold.cvar:lower()] = hold end
+local HELD_LOWER = {}
+for _, hold in ipairs(HOLDS) do HELD_LOWER[hold.cvar:lower()] = true end
 
 -- The world's own fireflies: small points of light look right at any distance, and the distance cannot be read.
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2
@@ -121,6 +123,8 @@ local function Cursor(unit)
 	if not (ok and Read(hasCursor)) then return nil end
 	return Read(cursorTexture:GetTexture()) or nil
 end
+-- For the working build's measurements: the same read a release makes.
+ns.Cursor = Cursor
 
 -- GetProfessions leaves an empty slot nil, so pairs, not ipairs, which stops at the first gap. Every update
 -- asks, so keep the answers until SKILL_LINES_CHANGED.
@@ -142,18 +146,14 @@ local function Kind(unit, id)
 		if ns.db.bobber == false then return nil, "bobber_off" end
 		return "bobber"
 	end
-	-- Only these two kinds need the cursor, the costliest read here.
-	if ns.db.nodes == false and ns.db.chests == false then return nil, "kinds_off" end
+	-- The cursor is the costliest read here, so read it only for an object that could sparkle.
+	local gathers = ns.db.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
+	local chest = ns.db.chests ~= false and ns.KnownChest(id)
+	if not gathers and not chest then return nil, "not_wanted" end
 	local kind = CURSOR_KIND[Cursor(unit)]
-	if NEEDS[kind] then
-		if ns.db.nodes == false then return nil, "nodes_off" end
-		if not Knows(NEEDS[kind]) then return nil, "no_profession" end
-		return kind
-	elseif kind == "interact" and ns.KnownChest(id) then
-		if ns.db.chests == false then return nil, "chests_off" end
-		return "chest"
-	end
-	return nil, "other"
+	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind end
+	if chest and kind == "interact" then return "chest" end
+	return nil, "other_cursor"
 end
 
 -- With the Interact Key's keyboard part off, nothing is picked on keyboard. Blizzard's own test of that part
@@ -167,27 +167,36 @@ local function AnyKindOn()
 	return ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false
 end
 
+-- A change the client would refuse now is made at PLAYER_REGEN_ENABLED.
+local function Locked(hold)
+	return hold.secure and InCombatLockdown()
+end
+
 -- Hold only on keyboard: with the gamepad interface on, the game holds the same values itself
 -- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Never force them lower (kit docs/rules.md, "Game settings").
 local function UpdateHolds()
+	local started = ns.Perf and debugprofilestop()
 	local gamepad = toolkit.IsGamepadUI()
 	local keyboard = AnyKindOn() and not gamepad
 	for _, hold in ipairs(HOLDS) do
 		local want = keyboard and (hold.option and ns.db[hold.option] == true or not hold.option and InteractOn())
-		local own = tonumber(GetCVar(hold.cvar)) or 0
-		if want and own < hold.value then
-			C_CVar.SetTempCVar(hold.cvar, tostring(hold.value))
-			held[hold] = true
-			toolkit:Trace(ns.module, "setting held", "setting", hold.name, "own", own)
-			if hold.cvar == PLATES and own == 0 then
-				toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn)
+		if want then
+			local own = tonumber(GetCVar(hold.cvar)) or 0
+			if own < hold.value and not Locked(hold) then
+				C_CVar.SetTempCVar(hold.cvar, tostring(hold.value))
+				held[hold] = true
+				toolkit:Trace(ns.module, "setting held", "setting", hold.name, "own", own)
+				if hold.cvar == PLATES and own == 0 then
+					toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn)
+				end
 			end
-		elseif not want and held[hold] then
+		elseif held[hold] and (gamepad or not Locked(hold)) then
 			held[hold] = nil
 			if not gamepad then C_CVar.RemoveTempCVar(hold.cvar) end
 			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", gamepad and "gamepad_ui" or "nothing_wanted")
 		end
 	end
+	if ns.Perf then ns.Perf("holds", started) end
 end
 
 local function ZoomScale()
@@ -209,7 +218,6 @@ local follower = CreateFrame("Frame")
 follower:Hide()
 local stillFor = 0
 follower:SetScript("OnUpdate", function(self, elapsed)
-	if not shownPlate then return self:Hide() end
 	local started = ns.Perf and debugprofilestop()
 	stillFor = FollowZoom() and 0 or stillFor + elapsed
 	if ns.Perf then ns.Perf("zoom follow", started) end
@@ -407,10 +415,10 @@ function ns.Refresh()
 	Update()
 end
 
--- On the gamepad interface the game sets the Interact Key again at every target change and combat start and end
--- (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract), each with its own CVAR_UPDATE: refresh
--- once, on the next frame.
-local refreshLater = toolkit:Coalesce(ns.module, ns.Refresh, nil, "refresh")
+-- Every hold raises its own CVAR_UPDATE, and on the gamepad interface the game sets the Interact Key again at every
+-- target change (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract): check once, on the next frame.
+-- The pick is not read here: one that changes or goes away with a setting raises its own event.
+local updateHoldsLater = toolkit:Coalesce(ns.module, UpdateHolds, nil, "holds check")
 
 local events = {
 	-- Fires twice for one change: read the pick once, on the next frame.
@@ -450,36 +458,46 @@ local events = {
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
-		name = type(name) == "string" and name:lower()
-		if name == INTERACT_LOWER then refreshLater() elseif HOLD_BY_LOWER[name] then UpdateHolds() end
+		if type(name) == "string" and HELD_LOWER[name:lower()] then updateHoldsLater() end
 	end,
-	-- Say the Interact Key line at each login: the setting stays the player's own (toolkit decision 0072),
-	-- and a once-only line is missed.
-	PLAYER_ENTERING_WORLD = function(isLogin)
+	PLAYER_REGEN_ENABLED = UpdateHolds,
+	-- Say the Interact Key line at each login: a once-only line is missed.
+	PLAYER_ENTERING_WORLD = function(isLogin, isReload)
 		Build()
+		-- A reload in combat could not let go of the secure values. Take them as held, so they are let go when
+		-- nothing wants them. Removing a temporary value that is not there leaves the player's own.
+		if isReload and not toolkit.IsGamepadUI() then
+			for _, hold in ipairs(HOLDS) do
+				if hold.secure and tonumber(GetCVar(hold.cvar)) == hold.value then held[hold] = true end
+			end
+		end
 		ns.Refresh()
 		if not InteractOn() then
 			toolkit:Trace(ns.module, "interact key off", "device", "keyboard")
-			if isLogin and AnyKindOn() then toolkit:Say(ns.module, ns.voice.interactOff) end
+			-- With the option on, the key is only waiting for combat to end.
+			if isLogin and AnyKindOn() and ns.db.holdInteract ~= true then toolkit:Say(ns.module, ns.voice.interactOff) end
 		end
 	end,
 	-- A reload keeps a temporary value but not what is held, so let go first; world entry holds it again.
 	PLAYER_LOGOUT = function()
 		if toolkit.IsGamepadUI() then return end
 		for hold in pairs(held) do
-			C_CVar.RemoveTempCVar(hold.cvar)
-			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", "logout")
+			if not Locked(hold) then
+				C_CVar.RemoveTempCVar(hold.cvar)
+				toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", "logout")
+			end
 		end
 		held = {}
 	end,
 	-- Next frame, after the game's own handler sets or removes its gamepad temporaries.
-	INPUT_DEVICE_INTERFACE_TRANSITION = refreshLater,
+	INPUT_DEVICE_INTERFACE_TRANSITION = updateHoldsLater,
 }
 
 -- Blizzard's checkbox writes only the saved value under a held one, so its untick would not show (docs/design.md).
--- Take an untick as the player's: the option goes off, which lets go and leaves their own value.
+-- Take an untick as the player's: the option goes off, which lets go and leaves their own value. Nothing is held
+-- when the player's own key is on, so ask the option: left on, it would turn the key straight back on.
 local function InteractBoxChanged(_, _, value)
-	if value or not held[HOLDS[1]] then return end
+	if value or ns.db.holdInteract ~= true then return end
 	toolkit:Trace(ns.module, "interact unticked")
 	ns.settings.holdInteract:SetValue(false)
 end

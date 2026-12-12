@@ -32,7 +32,7 @@
 -- 18. In a city, with a mailbox or chair picked, every plate added read the pick's cursor again, though only a pick
 --     waiting for its plate can gain one.
 -- 19. On the gamepad interface, each Interact Key change the game makes at a target change or in a fight read the
---     pick at once, several times in one frame.
+--     pick, though a pick that changes raises its own event.
 -- 20. The sparkle's model scene was made shown at world entry and stayed shown, empty, until the first sparkle.
 -- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
 -- 23. A sparkle shown, or put back on a re-added plate, while the camera still eased kept the size of the zoom
@@ -44,7 +44,8 @@
 -- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
--- 29. With Herbs and Ore and Chests both off, each pick still read the object's cursor.
+-- 29. With Herbs and Ore and Chests both off, or no gathering profession and an object on no chest list, each pick
+--     still read the object's cursor.
 -- 30. Retired.
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
@@ -92,6 +93,9 @@ local function Load(state)
 		if field == "Version" and state.version then return state.version end
 		return metadata(addon, field)
 	end
+	-- What the addon listens to in Blizzard's own settings, by variable.
+	client.settingChanged = {}
+	Settings.SetOnValueChangedCallback = function(variable, callback) client.settingChanged[variable] = callback end
 	client.cursorReads = 0
 	-- Each global function the addon hooks, by name.
 	client.hooks = {}
@@ -312,7 +316,7 @@ local function Keyboard(cvars, own)
 end
 
 describe("the Interact Key line", function()
-	local OFF = "sparkle factor"
+	local OFF = "Lens array offline"
 	local cases = {
 		{ name = "is said at login with the key off", interact = "0", login = true, said = true },
 		{ name = "is said again at a later login, though said before", interact = "0", login = true, said = true,
@@ -376,6 +380,78 @@ describe("object plates", function()
 	end
 end)
 
+-- The client refuses an addon's change to a secure setting in combat (docs/design.md, "Game settings").
+describe("the Interact Key and range in combat", function()
+	local SECURE = { SoftTargetInteract = true, SoftTargetInteractRange = true }
+	local cases = {
+		{ name = "are held once it ends, after a login in it", option = true, login = true, start = "1", startRange = "10",
+			during = "1", after = "3", afterRange = "20" },
+		{ name = "are let go once it ends, after the option goes off in it", option = true, entered = true, off = true,
+			login = true, start = "1", startRange = "10", during = "3", after = "1", afterRange = "10" },
+		{ name = "are let go once it ends, after a reload in it kept them", option = true, entered = true, off = true,
+			reload = true, login = true, start = "1", startRange = "10", during = "3", after = "1", afterRange = "10" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ character = { schema = 7, holdInteract = case.option } })
+			local cvars = { SoftTargetInteract = case.start, SoftTargetInteractRange = case.startRange }
+			Keyboard(cvars, { SoftTargetInteract = "1", SoftTargetInteractRange = "10" })
+			local combat = not case.entered
+			InCombatLockdown = function() return combat end
+			for _, name in ipairs({ "SetTempCVar", "RemoveTempCVar" }) do
+				local change = C_CVar[name]
+				C_CVar[name] = function(cvar, value)
+					assert(not (combat and SECURE[cvar]), "refused in combat")
+					change(cvar, value)
+				end
+			end
+			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
+			combat = true
+			if case.reload then
+				client.Fire("PLAYER_LOGOUT")
+				client.Fire("PLAYER_ENTERING_WORLD", false, true)
+			end
+			if case.off then
+				ns.db.holdInteract = false
+				ns.Refresh()
+			end
+			assert.are.equal(case.during, cvars.SoftTargetInteract)
+			assert.is_nil(table.concat(client.chat, "\n"):find("Lens array offline", 1, true))
+			combat = false
+			client.Fire("PLAYER_REGEN_ENABLED")
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.after, cvars.SoftTargetInteract)
+			assert.are.equal(case.afterRange, cvars.SoftTargetInteractRange)
+		end)
+	end
+end)
+
+describe("unchecking Blizzard's Enable Interact Key", function()
+	local cases = {
+		{ name = "turns the option off and leaves the key off while held", own = "1" },
+		{ name = "turns the option off and leaves the key off with the player's own key on", own = "3" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ character = { schema = 7, holdInteract = true } })
+			local cvars, own = { SoftTargetInteract = case.own }, { SoftTargetInteract = case.own }
+			Keyboard(cvars, own)
+			InCombatLockdown = function() return false end
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			assert.are.equal("3", cvars.SoftTargetInteract)
+			-- The box saves 1. Only with no temporary value over it does the setting itself read 1 at once.
+			own.SoftTargetInteract = "1"
+			if case.own == "3" then cvars.SoftTargetInteract = "1" end
+			client.settingChanged.PROXY_ENABLE_INTERACT(nil, nil, false)
+			client.Fire("CVAR_UPDATE", "softTargetInteract", "1")
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.is_false(ns.db.holdInteract)
+			assert.are.equal("1", cvars.SoftTargetInteract)
+		end)
+	end
+end)
+
 describe("a burst of events", function()
 	local function Fire(event)
 		return function(client, fire) client.Fire(event, "nameplate" .. fire) end
@@ -420,10 +496,14 @@ describe("a pick", function()
 		{ name = "reads no cursor with Herbs and Ore and Chests off", character = { schema = 7, nodes = false, chests = false },
 			reads = 0 },
 		{ name = "reads the cursor with Chests still on", character = { schema = 7, nodes = false }, reads = 1 },
+		{ name = "reads no cursor for an object no known chest is, with no gathering profession", picked = MAILBOX_GUID,
+			noProfession = true, reads = 0 },
+		{ name = "reads the cursor of a known chest with no gathering profession", noProfession = true, reads = 1 },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, character = case.character })
+			local client = Load({ picked = case.picked or CHEST_GUID, cursor = INTERACT_CURSOR, character = case.character })
+			if case.noProfession then GetProfessions = function() end end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
 			assert.are.same({}, client.errors)
@@ -432,11 +512,11 @@ describe("a pick", function()
 	end
 end)
 
-describe("Interact Key changes in one frame", function()
+describe("Interact Key changes on the gamepad interface", function()
 	local cases = {
-		{ name = "read the pick once, on the next frame, for three changes", events = { "CVAR_UPDATE", "CVAR_UPDATE",
+		{ name = "read no pick", events = { "CVAR_UPDATE", "CVAR_UPDATE",
 			"CVAR_UPDATE" } },
-		{ name = "read the pick once for a change beside an input switch", events = { "CVAR_UPDATE",
+		{ name = "read no pick beside an input switch", events = { "CVAR_UPDATE",
 			"INPUT_DEVICE_INTERFACE_TRANSITION" } },
 	}
 	for _, case in ipairs(cases) do
@@ -445,10 +525,9 @@ describe("Interact Key changes in one frame", function()
 			Keyboard({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1" })
 			InputUtil = { IsGamepadUIEnabled = function() return true end }
 			for _, event in ipairs(case.events) do client.Fire(event, "softTargetInteract", "1") end
-			assert.are.equal(0, client.cursorReads)
 			client.NextFrame()
 			assert.are.same({}, client.errors)
-			assert.are.equal(1, client.cursorReads)
+			assert.are.equal(0, client.cursorReads)
 		end)
 	end
 end)

@@ -5,7 +5,7 @@ local _, ns = ...
 --@debug@
 local toolkit = ns.toolkit
 
-local PICK = "softinteract"
+local PICK = ns.PICK
 local WATCHED = {
 	"SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetInteractOnlyInRange",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
@@ -18,7 +18,7 @@ for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
 
 -- What a report of a missing or wrong sparkle needs (toolkit docs/rules.md, "Tester build").
 ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
-	"SoftTargetIconGameObject", "SoftTargetIconInteract" }
+	"SoftTargetIconGameObject", "SoftTargetIconInteract", "synchronizeConfig" }
 function ns.module.state()
 	local db = ns.db
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
@@ -29,7 +29,7 @@ ns.module.testerFacts = { place = true, position = true }
 -- A setting changed answers "why did sparkles stop?" between two state lines.
 ns.module.testerKeep = { ["object looted"] = true, ["setting changed"] = true }
 
--- Timing for the module's per-event work, in working and tester builds.
+-- Timing for the module's per-event work, in a working build and a beta.
 function ns.Perf(name, started)
 	toolkit:Time(ns.module, name, started)
 end
@@ -50,14 +50,11 @@ local function SparkleScale()
 end
 
 -- question cursor timed: how long does the first cursor read of a session for an object take?
-local cursorTexture
 local function Cursor(unit)
-	cursorTexture = cursorTexture or CreateFrame("Frame"):CreateTexture()
 	local started = debugprofilestop()
-	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
-	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
+	local cursor = ns.Cursor(unit)
 	toolkit:Trace(ns.module, "cursor timed", "unit", unit, "ms", debugprofilestop() - started)
-	return ok and Is(hasCursor) and toolkit.Describe(cursorTexture:GetTexture()) or "-"
+	return cursor or "-"
 end
 
 local function Plate(unit)
@@ -213,11 +210,34 @@ local ZoomStep = toolkit:Coalesce(ns.module, function()
 	toolkit:Trace(ns.module, "camera zoomed", "zoom", toolkit.Describe(GetCameraZoom()), "sparkle_scale", (SparkleScale()))
 end, 0.5, "zoom log")
 
+-- question sparkle frames: does drawing the sparkle make the game's frames longer? The frames just after it hides
+-- show the same scene without it.
+local AFTER_SECONDS = 2
+local shown, after = { count = 0, seconds = 0 }, { count = 0, seconds = 0 }
+local function CountFrame(_, elapsed)
+	local sparkle = ns.SparkleFrame()
+	local visible = sparkle and sparkle:IsVisible()
+	if not visible and shown.count == 0 then return end
+	if (visible and after.count > 0) or after.seconds >= AFTER_SECONDS then
+		if after.count > 0 then
+			toolkit:Trace(ns.module, "sparkle frames", "shown", shown.count, "shown_ms", shown.seconds / shown.count * 1000,
+				"after", after.count, "after_ms", after.seconds / after.count * 1000)
+		end
+		shown.count, shown.seconds, after.count, after.seconds = 0, 0, 0, 0
+		if not visible then return end
+	end
+	local frames = visible and shown or after
+	frames.count, frames.seconds = frames.count + 1, frames.seconds + elapsed
+end
+
 -- Core calls this once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	toolkit:StartLog(ns.module, ns.account, handlers)
+	-- The kit keeps no timings in a release (Work.lua, TimeMs), so take none.
+	if ns.module.release then ns.Perf = nil end
 	-- A tester build keeps no zoom line, so it has no camera hooks.
 	if toolkit.IsTester(ns.module) then return end
+	CreateFrame("Frame"):SetScript("OnUpdate", CountFrame)
 	hooksecurefunc("CameraZoomIn", ZoomStep)
 	hooksecurefunc("CameraZoomOut", ZoomStep)
 end

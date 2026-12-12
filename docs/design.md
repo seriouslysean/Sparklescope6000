@@ -42,26 +42,38 @@ Chests:
 
 ## Game settings
 
-- On keyboard, it holds two temporary values while any kind is on. Each is held only when the player's own value is lower.
+- On keyboard, it holds three temporary values while any kind is on. Each is held only when the player's own value is lower.
   - Object plates (`SoftTargetIconGameObject 1`), so the picked object has a plate to draw on.
   - The interact range at the gamepad's 20 (`SoftTargetInteractRange 20`), so objects sparkle from as far as on gamepad ("Departs from Blizzard").
-  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases both when every kind is off.
+  - The interact arc at the gamepad's 1 (`SoftTargetInteractArc 1`), so objects a little to the side sparkle as on gamepad ("Departs from Blizzard").
+  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases them when every kind is off.
   - A reload keeps a temporary value but not the note that it is held, so it is released at `PLAYER_LOGOUT`, which a reload fires too, and held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
   - A removal raises no event (the toolkit's game notes, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
-- It turns the Interact Key on only with Turn On Interact Key checked, which is off by default.
-  - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the other two, so they follow it.
+- It turns the Interact Key on only with Auto Enable Interact Key checked, which is off by default.
+  - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the others, so they follow it.
   - Blizzard's checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
-  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it while held turns Turn On Interact Key off, which lets go and leaves the player's own value.
+  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value.
   - Untested in game: whether that callback taints the settings window.
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
+  - Blizzard's checkbox is checked only at 3, and unchecking it writes 1 (client 1.60.1.71346, `Blizzard_SettingsDefinitions_Frame/Controls.lua:73-80`).
+  - The saved value is account-wide ([BlizzardInterfaceResources, `forever`](https://github.com/Ketho/BlizzardInterfaceResources/blob/forever/Resources/CVars.lua)), and account settings sync through the server while `synchronizeConfig` is on, its default ([Console variables](https://warcraft.wiki.gg/wiki/Console_variables)).
+  - Not confirmed: that a 1 written on one machine is what unchecks the box on another ("Open questions").
+  - The game can show its "no interact key" tip while 3 is held, for a player with no key bound to it. The tip needs a value above 1, no binding, and `interactKeyWarningTutorial` unset, and closing it sets that (`Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua:94-111`). Not seen in game.
+- In combat the game refuses an addon's change to two of the held values.
+  - `SoftTargetInteract` and `SoftTargetInteractRange` are secure settings. `SoftTargetInteractArc` and `SoftTargetIconGameObject` are not (BlizzardInterfaceResources, `forever`).
+  - `C_CVar.SetTempCVar` and `C_CVar.RemoveTempCVar` are both marked `RequiresNonSecureCVar`, as `SetCVar` is, and return nothing (`Blizzard_APIDocumentationGenerated/CVarDocumentation.lua`). `SetCVar` on a secure setting does nothing in combat ([SetCVar](https://warcraft.wiki.gg/wiki/API_C_CVar.SetCVar)).
+  - So a change to those two waits for the end of combat (`PLAYER_REGEN_ENABLED`). The other two change at once.
+  - A reload in combat cannot let them go, so world entry takes them as held, and lets them go once nothing wants them.
+  - Not seen in game: a login, a reload or an option changed in combat.
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
-- Which object the Interact Key picks is the game's own. The arc is left at the player's or the game's value.
+- Which object the Interact Key picks is the game's own.
   - With the gamepad interface on, the game holds `SoftTargetInteractArc 1` (in front) and `SoftTargetInteractRange 20` (`Blizzard_Gamepad/Core.lua`); every Deck log shows arc 1.
-  - An object off to the side sparkles only once it is picked. Hold a wider arc only on a measured case where the default fails.
+  - The game's own help for the arc: "0 = No yaw arc allowance, must be directly in front. 1 = Must be in front yaw arc. 2 = Can be anywhere in targeting area." (BlizzardInterfaceResources, `forever`). No source gives degrees.
+  - On keyboard it holds the same arc 1, as it holds the range. Mac, 2026-12-11, arc 0 (the keyboard's own): an ore vein off to the side was not picked until faced.
 
 ## Drawing
 
@@ -87,6 +99,14 @@ Cost:
 - The effect loads at world entry, behind the loading screen.
 - Deck, build a375cf5, 24 session starts: the load took 1.4 to 3.5 ms at world entry, 7.1 ms once. The sparkle's own work was at most 0.4 ms. The addon's CPU peak was at most 4.4 ms, with no frame over 5 ms.
 - The log counts the addon's CPU time, not the time the game takes to draw.
+
+- The first read of each cursor picture in a session is slow, and every later read of it is not. `SetUnitCursorTexture` gives the picture that tells a herb from ore.
+  - Deck, 2026-12-09 to 2026-12-12: 73 first reads took up to 37.5 ms, three of them over 36 ms and the rest under 7 ms. 730 later reads took at most 0.7 ms.
+  - Mac, same days: 27 first reads took up to 3.0 ms, and 168 later reads at most 0.02 ms.
+  - A release makes the same read, so it pays the same. The working build's `soft target` line only makes it first.
+  - Loading the pictures first does not work (Deck, 2026-12-12). After `SetAtlas` at world entry, with `SetBlockingLoadsRequested(true)` too, `IsObjectLoaded` was false, and after a full game restart the first reads still took 2.0 and 4.6 ms.
+  - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates/Blizzard_NamePlates.lua:202`, `Blizzard_GamepadActionBars/MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
+- Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame: 6.9 and 9.9 ms on the Deck, 2026-12-11 and 12. It happens once for each change.
 - Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit's memory line makes 10 seconds after login, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). Its cost on the Deck is for the game ("Open questions").
 
 ## Sizes
@@ -165,8 +185,14 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - It goes no higher than the gamepad's 20, and never lowers a player's own higher value.
   - What would let it go: a keyboard case where the farther pick makes the Interact Key act on the wrong object.
   - Approved 2026-12-11 (`cairn:4bpdf`).
+- On keyboard, the interact arc is held at 1, the gamepad interface's value, above the keyboard's 0.
+  - Blizzard's way: 0 on keyboard, straight ahead only, and 1 with the gamepad interface on (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
+  - Why: Mac, 2026-12-11, arc 0: an ore vein off to the side was not picked, so did not sparkle, until faced.
+  - It goes no wider than the gamepad's 1, and never narrows a player's own wider value.
+  - What would let it go: a keyboard case where the wider arc makes the Interact Key act on the wrong object.
+  - Approved 2026-12-11 (`cairn:4bpdf`).
 
-- With Turn On Interact Key checked, it turns the Interact Key on as a temporary value on keyboard.
+- With Auto Enable Interact Key checked, it turns the Interact Key on as a temporary value on keyboard.
   - Blizzard's way: the keyboard part is the player's own checkbox, off by default (`Blizzard_SettingsDefinitions_Frame/Controls.lua`). Blizzard's own temporary values set only 0 or 1 (`Blizzard_Gamepad/Core.lua`, `Blizzard_GamepadTargeting/TargetLogic.lua`).
   - Why: Enable Interact Key kept ending up off on the Mac, and nothing sparkles on keyboard with it off. The temporary value is never saved, so it never syncs to another machine.
   - It is off by default, and unchecking Blizzard's box turns it off.
@@ -199,4 +225,5 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
-| How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
+| Does drawing the sparkle make the game's frames longer? | `sparkle frames` `shown_ms=` against `after_ms=` |
+| Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
