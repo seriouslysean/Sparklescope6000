@@ -20,12 +20,13 @@ local INTERACT = "SoftTargetInteract"
 local INTERACT_LOWER = INTERACT:lower()
 -- What the keyboard holds while any kind is on. Each is held only above the player's own value.
 -- The Interact Key is held only with its option on, and comes first, so the others see it held.
--- The range is the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
+-- The range and arc are the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
 -- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
 local HOLDS = {
 	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract" },
 	{ cvar = PLATES, value = 1, name = "plates" },
 	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
+	{ cvar = "SoftTargetInteractArc", value = 1, name = "arc" },
 }
 local HOLD_BY_LOWER = {}
 for _, hold in ipairs(HOLDS) do HOLD_BY_LOWER[hold.cvar:lower()] = hold end

@@ -13,8 +13,8 @@ do
 	for _, text in ipairs({
 		"%s commands:", "Troubleshooting", "List these commands",
 		"Prints these commands in your chat window, with what each one does.",
-		"Commands", "Type these in chat, or run them here. /%s help lists them all.", "Run", "Working Build",
-		"Links", "Copy Link", "Website", "CurseForge", "Find it in Options, then %s, %s, %s.",
+		"Commands", "Type these in chat, or run them here. /%s help lists them all.", "Run",
+		"Find it in Options, then %s, %s, %s.",
 		"Open the options", "Saved data is from a newer version of %s; it was left unchanged.",
 		"Saved data for %s could not be read; it was set aside and started again.",
 		"Self Found", "Public", "Short range.", "Medium range.", "Long range.", "Solo Self Found", "Close range.", "Share My Finds",
@@ -27,19 +27,6 @@ do
 end
 
 work.records = {} -- module records made by NewModule, by addon name, before settings load
-
--- Links from the standard TOC fields X-Website and X-Curse-Project-ID. LaunchURL and CopyToClipboard
--- are restricted, so a button opens the copy window with the address selected.
-local CURSEFORGE_PROJECT_URL = "https://www.curseforge.com/projects/"
-
-local function ModuleLinks(addonName)
-	local links = {}
-	local website = C_AddOns.GetAddOnMetadata(addonName, "X-Website")
-	if website then table.insert(links, { L["Website"], website }) end
-	local curse = C_AddOns.GetAddOnMetadata(addonName, "X-Curse-Project-ID")
-	if curse then table.insert(links, { L["CurseForge"], CURSEFORGE_PROJECT_URL .. curse }) end
-	return links
-end
 
 local ALIGN = "|TInterface\\Common\\spacer:0|t " -- Blizzard's inline spacer, so a sub-heading's rows sit one step in
 local NAME_LINE_MIX = 0.25 -- share of the line color in a device's name, so the names sit together
@@ -133,15 +120,6 @@ end
 
 function work.IsGamepadUI()
 	return core.IsGamepadUI()
-end
-
--- A copy window is of no use without a keyboard, so under the gamepad interface the address goes to chat.
-local function ShowLink(title, url)
-	if core.IsGamepadUI() then
-		core:Print(url)
-	else
-		core:ShowText(title, url)
-	end
 end
 
 function work.Readable(value)
@@ -1204,20 +1182,8 @@ function work:BuildOptions(module, db, sections)
 	return settings
 end
 
--- A module's own development commands get buttons on its page, since a gamepad has no keyboard.
-local function AddWorkingRows(module)
-	local command, working = work.commands[module.command or ""], {}
-	for _, entry in ipairs(command and command.entries or {}) do
-		if entry.troubleshooting then table.insert(working, entry) end
-	end
-	if #working == 0 then return end
-	module.layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["Working Build"]))
-	for _, entry in ipairs(working) do
-		module.layout:AddInitializer(CreateSettingsButtonInitializer(entry.label or ("/" .. command.name .. " " .. entry.action),
-			entry.button or L["Run"], function() entry.run("") end, entry.description, false))
-	end
-end
-
+-- A working build turns on the toolkit page's Working Build rows. Its own development commands are typed in chat
+-- (`/command help` lists them), with no rows on its page.
 function work:AddWorkingSection(module)
 	if module.workingSection or not module.finished then return end
 	local command = self.commands[module.command or ""]
@@ -1228,16 +1194,6 @@ function work:AddWorkingSection(module)
 	if not (hasCommands or core:IsLogging(module)) then return end
 	module.workingSection = true
 	core:ShowBuilds()
-	if self.workingBuilt then return AddWorkingRows(module) end
-	self.workingQueue = self.workingQueue or {}
-	table.insert(self.workingQueue, module)
-	if not self.workingWaiter then
-		self.workingWaiter = true
-		EventUtil.ContinueOnPlayerLogin(function()
-			work.workingBuilt = true
-			for _, queued in ipairs(work.workingQueue) do AddWorkingRows(queued) end
-		end)
-	end
 end
 
 function work:FinishModule(module)
@@ -1245,7 +1201,8 @@ function work:FinishModule(module)
 	if command then
 		local rows = {}
 		for _, entry in ipairs(command.entries) do
-			if entry.action ~= "" and not entry.troubleshooting then
+			-- help has no row: a row never shows a slash command, and typing it still works.
+			if entry.action ~= "" and entry.action ~= "help" and not entry.troubleshooting then
 				table.insert(rows, entry)
 			end
 		end
@@ -1262,15 +1219,6 @@ function work:FinishModule(module)
 	end
 	module.finished = true
 	work:AddWorkingSection(module)
-	local links = ModuleLinks(module.addon)
-	if #links > 0 then
-		module.layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["Links"]))
-		for _, link in ipairs(links) do
-			module.layout:AddInitializer(CreateSettingsButtonInitializer(link[1], L["Copy Link"], function()
-				ShowLink(module.title .. ": " .. link[1], link[2])
-			end, link[2], false))
-		end
-	end
 end
 
 -- One table of entries drives the chat help and the Commands rows; troubleshooting entries show in chat help only. Full
@@ -1366,7 +1314,7 @@ local RECEIVE_LIMIT = 6000 -- larger replies are rejected before decoding
 local MAX_ROWS = 64
 local REQUEST_TIMEOUT = 30
 local REQUEST_RETRIES = 2 -- re-asks after a timeout
-local MAX_CHAIN_REPLIES = 64 -- replies taken for one request, by every released kit; then it waits for a probe
+local MAX_CHAIN_REPLIES = 64 -- replies taken for one request; then the peer waits its turn again (a probe, before MINOR 134)
 local NO_COLLECTION_ID = "0-0" -- what a player who does not share sends in place of their collection's ID
 local MAX_COLLECTION_ID_LENGTH = 32
 local COLLECTION_ID_RANGE = 1000000000 -- a collection ID is its creation time and a random number below this
@@ -1875,7 +1823,7 @@ function Share:Ready()
 end
 
 -- A whisper to someone the game cannot reach is answered with the system line ERR_CHAT_PLAYER_NOT_FOUND_S;
--- it is only read, so a failed name is not whispered again until it has been offline.
+-- it is only read, so a failed name is not whispered again until it comes online or is heard from.
 function Share:WhisperSent(target)
 	self.whispered[target] = GetTime()
 end
@@ -2339,7 +2287,14 @@ end
 -- One request at a time; the rest wait.
 function Share:NextPeer()
 	if self.active or not self:Ready() then return end
-	for sender, peer in pairs(self.waiting) do
+	-- The longest waiting first: a sender queued again at its cap goes behind every player already waiting, so two long
+	-- syncs cannot keep a third out.
+	while true do
+		local sender, peer
+		for name, waiting in pairs(self.waiting) do
+			if not peer or waiting.order < peer.order then sender, peer = name, waiting end
+		end
+		if not peer then return end
 		self.waiting[sender] = nil
 		local position = self:Position(peer.id, peer.generation)
 		peer.after, peer.validate = position or 0, position == nil or nil
@@ -2379,7 +2334,9 @@ function Share:QueuePeer(sender, id, generation, tip, repair)
 		peer.tip = math.max(peer.tip, tip)
 		return self:NextPeer()
 	end
-	self.waiting[sender] = { sender = sender, id = id, generation = generation, tip = tip, retries = REQUEST_RETRIES, repair = repair }
+	self.queued = (self.queued or 0) + 1
+	self.waiting[sender] = { sender = sender, id = id, generation = generation, tip = tip, retries = REQUEST_RETRIES, repair = repair,
+		order = self.queued }
 	Trace(self, "peer queued", "name", sender, "collection", id, "generation", generation, "tip", tip, "have", position,
 		"behind_request", active and true or false)
 	-- A request open under the sender's earlier generation can only be refused now.
@@ -2412,8 +2369,15 @@ function Share:Dropped()
 	if self.enabled then Count(self, "dropped") end
 end
 
+-- A message from a player shows they are playing, which ends a pause on whispers to them.
+-- The pause is kept under the name as it was whispered, which is the sender as chat gave it or its short form.
+function Share:Heard(sender)
+	self.unreachable[sender], self.unreachable[Ambiguate(sender, "none")] = nil, nil
+end
+
 function Share:OnProbe(message, channel, sender)
 	if not self:Ready() or issecretvalue(sender) or issecretvalue(message) then return self:Dropped() end
+	self:Heard(sender)
 	if channel == "WHISPER" then
 		if not self:IsTrusted(sender) then
 			Ignored(self, "probe ignored", "not_friend_guild_or_group", "name", sender)
@@ -2464,6 +2428,7 @@ end
 
 function Share:OnData(message, channel, sender)
 	if not self:Ready() or issecretvalue(sender) or issecretvalue(message) then return self:Dropped() end
+	self:Heard(sender)
 	local started = debugprofilestop()
 	self:HandleData(message, channel, sender)
 	work:Time(self.module, "share data", started)
@@ -2627,6 +2592,11 @@ function Share:TakeReply(peer, sender, way, channel, id, after, rest)
 				self:CatchUp(sender, id, peer.generation, peer.tip)
 				return
 			end
+			-- The sender's next offer may never come: it counts its replies from before a reload of ours, so the offer
+			-- can arrive while this request is open, and a steady group sends no other. The peer waits its turn again
+			-- behind anyone already waiting.
+			self:FinishRequest()
+			return self:QueuePeer(sender, id, peer.generation, peer.tip)
 		end
 		self:FinishRequest()
 	end
@@ -2863,22 +2833,41 @@ function Share:RefreshChannels(force)
 end
 
 -- BN_FRIEND_INFO_CHANGED also fires for zone or status changes, so reachable character names are compared before the roster is rebuilt.
--- `realms` counts the characters of this game, and how many give realm 0 or ours, for the log.
+-- This client gives realm 0 for the player, so realm IDs cannot be compared. Blizzard's friends tooltip asks the client
+-- instead, for a character of this game (Blizzard_FriendsFrame/Camelot/FriendsFrame.lua:2062-2063). The call is not yet
+-- seen from an addon, so an error or a secret answer counts as another realm and the refresh goes on. Returns whether
+-- the character is on our realm, and whether the call failed.
+local function SameRealm(game)
+	local id = game.gameAccountID
+	if type(C_BattleNet.IsGameAccountOnSameRealm) ~= "function" or issecretvalue(id) or type(id) ~= "number" then return false, true end
+	local ok, same = pcall(C_BattleNet.IsGameAccountOnSameRealm, id)
+	if not ok or issecretvalue(same) then return false, true end
+	return same == true, false
+end
+
+-- `realms` counts the characters of this game, and how many give realm 0, ours, or the client's same-realm answer, for
+-- the log.
 local function BattleNetCharacters(index, online, realms)
 	local names = ""
 	local own = realms and GetRealmID()
 	for j = 1, C_BattleNet.GetFriendNumGameAccounts(index) do
 		local game = C_BattleNet.GetFriendGameAccountInfo(index, j)
+		local same, failed = false, false
+		if game and game.isOnline and game.clientProgram == BNET_CLIENT_WOW and game.wowProjectID == WOW_PROJECT_ID then
+			same, failed = SameRealm(game)
+		end
 		if realms and game and game.isOnline and game.clientProgram == BNET_CLIENT_WOW and game.wowProjectID == WOW_PROJECT_ID
 			and not issecretvalue(game.realmID) and not issecretvalue(own) then
 			realms.accounts = realms.accounts + 1
 			if game.realmID == 0 then realms.zero = realms.zero + 1 end
 			if game.realmID == own then realms.equal = realms.equal + 1 end
+			if same then realms.same = realms.same + 1 end
+			if failed then realms.failed = realms.failed + 1 end
 		end
 		-- A whisper only goes to a character it can reach: online in this game, on this realm, same faction.
 		if game and game.isOnline and game.isInCurrentRegion and game.clientProgram == BNET_CLIENT_WOW
 			and game.wowProjectID == WOW_PROJECT_ID and game.characterName and game.characterName ~= ""
-			and game.realmID == GetRealmID() and game.factionName == UnitFactionGroup("player") then
+			and same and game.factionName == UnitFactionGroup("player") then
 			local name = Ambiguate(game.characterName, "none")
 			names = names .. "\n" .. name
 			if online then online[name] = true end
@@ -2888,14 +2877,16 @@ local function BattleNetCharacters(index, online, realms)
 end
 
 -- Once a session, and once more when a Battle.net friend is first seen in this game: whether the client gives realm 0
--- for us and for them (game.md, "Names, loot and places"). The friends test compares the two. Counts only, no name.
+-- for us and for them, and for how many the client says same realm (game.md, "Names, loot and places"). The friends
+-- test goes by the last. Counts only, no name.
 function Share:TraceRealm(realms)
 	local seen = realms.accounts > 0 and "accounts" or "none"
 	if self.realmTraced == "accounts" or self.realmTraced == seen or not work:IsLogging(self.module) then return end
 	self.realmTraced = seen
 	local own = Reading(GetRealmID)
 	Trace(self, "realm", "own_zero", own == "n/a" and own or own == 0, "accounts", realms.accounts,
-		"account_zero", realms.zero, "account_equal", realms.equal)
+		"account_zero", realms.zero, "account_equal", realms.equal, "account_same", realms.same,
+		"same_failed", realms.failed)
 end
 
 function Share:RefreshFriends(force)
@@ -2905,12 +2896,13 @@ function Share:RefreshFriends(force)
 		if info and info.connected then online[Ambiguate(info.name, "none")] = true end
 	end
 	wipe(self.bnetPresence)
-	local realms = { accounts = 0, zero = 0, equal = 0 }
+	local realms = { accounts = 0, zero = 0, equal = 0, same = 0, failed = 0 }
 	for i = 1, BNGetNumFriends() do self.bnetPresence[i] = BattleNetCharacters(i, online, realms) end
 	self:TraceRealm(realms)
-	-- A name the game could not reach is tried again once it has been offline.
+	-- A friend the game could not reach is tried again when the list shows them come online. Anyone else, and a friend
+	-- the list never showed offline, is tried again once they are heard from (Share:Heard).
 	for name in pairs(self.unreachable) do
-		if not online[name] then self.unreachable[name], self.whispered[name] = nil, nil end
+		if online[name] and not self.friends[name] then self.unreachable[name], self.whispered[name] = nil, nil end
 	end
 	local probe = self:Offer(KIND.HELLO)
 	local previous = self.friends
