@@ -117,9 +117,16 @@ local function Build()
 	local holder = CreateFrame("Frame")
 	cursorTexture = holder:CreateTexture()
 	-- The first pick from a sheet not yet loaded stalls its frame, 37.5 ms at most on the Deck (docs/design.md, "Cost").
-	started = ns.Perf and debugprofilestop()
-	for _, atlas in ipairs(CURSOR_SHEETS) do holder:CreateTexture():SetAtlas(atlas) end
-	if ns.Perf then ns.Perf("cursor sheets load", started) end
+	-- Without a blocking load the game puts the file off, and the pick still pays for it.
+	for _, atlas in ipairs(CURSOR_SHEETS) do
+		started = ns.Perf and debugprofilestop()
+		local texture = holder:CreateTexture()
+		texture:SetBlockingLoadsRequested(true)
+		texture:SetAtlas(atlas)
+		if ns.Perf then
+			toolkit:Trace(ns.module, "cursor sheet", "atlas", atlas, "ms", debugprofilestop() - started, "loaded", (texture:IsObjectLoaded()))
+		end
+	end
 end
 
 local function Cursor(unit)

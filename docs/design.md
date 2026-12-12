@@ -225,5 +225,5 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | Does drawing the sparkle make the game's frames longer? | `sparkle frames` `shown_ms=` against `after_ms=` |
-| Does loading the cursor pictures at world entry, behind the loading screen, remove the first read's stall? | `cursor timed` on the first pick of each picture, in a build that loads them first |
+| Does loading the cursor pictures at world entry, behind the loading screen, remove the first read's stall? | `cursor sheet` `loaded=` at world entry, then `cursor timed` on the first pick of each picture after a full game restart |
 | Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
