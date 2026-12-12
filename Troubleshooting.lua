@@ -29,7 +29,7 @@ ns.module.testerFacts = { place = true, position = true }
 -- A setting changed answers "why did sparkles stop?" between two state lines.
 ns.module.testerKeep = { ["object looted"] = true, ["setting changed"] = true }
 
--- Timing for the module's per-event work, in working and tester builds.
+-- Timing for the module's per-event work, in a working build and a beta.
 function ns.Perf(name, started)
 	toolkit:Time(ns.module, name, started)
 end
@@ -233,6 +233,8 @@ end
 -- Core calls this once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	toolkit:StartLog(ns.module, ns.account, handlers)
+	-- The kit keeps no timings in a release (Work.lua, TimeMs), so take none.
+	if ns.module.release then ns.Perf = nil end
 	-- A tester build keeps no zoom line, so it has no camera hooks.
 	if toolkit.IsTester(ns.module) then return end
 	CreateFrame("Frame"):SetScript("OnUpdate", CountFrame)
