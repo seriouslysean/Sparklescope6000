@@ -15,6 +15,9 @@ local CURSOR_KIND = {
 	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
 }
 
+-- One picture from each sheet the cursors above are cut from (interface/cursor/crosshair).
+local CURSOR_SHEETS = { "Crosshair_GatherHerbs_64", "Crosshair_Mine_64", "Crosshair_interact_64" }
+
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
 local INTERACT_LOWER = INTERACT:lower()
@@ -111,7 +114,12 @@ local function Build()
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
 	if ns.Perf then ns.Perf("effect load", started) end
-	cursorTexture = CreateFrame("Frame"):CreateTexture()
+	local holder = CreateFrame("Frame")
+	cursorTexture = holder:CreateTexture()
+	-- The first pick from a sheet not yet loaded stalls its frame, 37.5 ms at most on the Deck (docs/design.md, "Cost").
+	started = ns.Perf and debugprofilestop()
+	for _, atlas in ipairs(CURSOR_SHEETS) do holder:CreateTexture():SetAtlas(atlas) end
+	if ns.Perf then ns.Perf("cursor sheets load", started) end
 end
 
 local function Cursor(unit)
