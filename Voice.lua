@@ -8,10 +8,10 @@ ns.voice = {
 	platesOn = { noise = L["flickers"], report = L["Lens array online! Sparkle resonance monitored, marking objects in reach!"] },
 	-- Once per account: the first sparkle ever shown.
 	firstSparkle = { noise = L["flickers"], report = L["Sparkle activated! Initializing F.I.R.E.F.L.Y.!"] },
-	-- Each login on keyboard with the Interact Key off: nothing is picked, and the setting stays the player's
-	-- own (toolkit decision 0072).
+	-- Each login on keyboard with both the Interact Key and Auto Enable Interact Key off: nothing is picked.
 	interactOff = { noise = L["sputters"],
-		report = L["Unable to augment object visual sparkle factor! Please enable the \"%s\" setting!"]:format(ENABLE_INTERACT_TEXT) },
+		report = L["Lens array offline! \"%s\" disabled! Activate \"%s\" or Sparklescope setting \"%s\"!"]:format(
+			ENABLE_INTERACT_TEXT, ENABLE_INTERACT_TEXT, L["Auto Enable Interact Key"]) },
 	-- A chest on no list, found or shared, was opened and learned. Only with Chests on, behind Show Chat Alerts.
 	chestLearned = { noise = L["flickers"], report = L["Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!"] },
 }

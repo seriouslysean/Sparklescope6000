@@ -52,7 +52,7 @@ Chests:
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
 - It turns the Interact Key on only with Auto Enable Interact Key checked, which is off by default.
-  - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the other two, so they follow it.
+  - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the others, so they follow it.
   - Blizzard's checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
   - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it while held turns Auto Enable Interact Key off, which lets go and leaves the player's own value.
   - Untested in game: whether that callback taints the settings window.

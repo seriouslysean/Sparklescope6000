@@ -312,7 +312,7 @@ local function Keyboard(cvars, own)
 end
 
 describe("the Interact Key line", function()
-	local OFF = "sparkle factor"
+	local OFF = "Lens array offline"
 	local cases = {
 		{ name = "is said at login with the key off", interact = "0", login = true, said = true },
 		{ name = "is said again at a later login, though said before", interact = "0", login = true, said = true,

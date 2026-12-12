@@ -8,7 +8,7 @@ Every line lives in `Voice.lua`.
 
 - "flickers. Lens array online! Sparkle resonance monitored, marking objects in reach!": object plates were turned on for a player whose own setting was off. Once per account.
 - "flickers. Sparkle activated! Initializing F.I.R.E.F.L.Y.!": the first sparkle ever shown. Once per account.
-- "sputters. Unable to augment object visual sparkle factor! Please enable the "Enable Interact Key" setting!": login on keyboard with the Interact Key off and a sparkle kind on. Each login, since a once-only line is missed. Never with Auto Enable Interact Key checked, since the key is held on then. The setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
+- "sputters. Lens array offline! "Enable Interact Key" disabled! Activate "Enable Interact Key" or Sparklescope setting "Auto Enable Interact Key"!": login on keyboard with the Interact Key off and a sparkle kind on. Each login, since a once-only line is missed. Never with Auto Enable Interact Key checked, since the key is held on then. The game setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
 - "flickers. Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!": a chest on no list, found or shared, was opened and learned. Never for a quest object, whose loot holds a quest item: that is only logged. Said only with Chests on, since it promises a sparkle; the chest is learned and shared either way. Behind Show Chat Alerts (kit decision 0079).
 
 ## Rules
