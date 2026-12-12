@@ -18,7 +18,7 @@ for _, name in ipairs(WATCHED) do watched[name:lower()] = true end
 
 -- What a report of a missing or wrong sparkle needs (toolkit docs/rules.md, "Tester build").
 ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
-	"SoftTargetIconGameObject", "SoftTargetIconInteract" }
+	"SoftTargetIconGameObject", "SoftTargetIconInteract", "synchronizeConfig" }
 function ns.module.state()
 	local db = ns.db
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,

@@ -22,10 +22,11 @@ local INTERACT_LOWER = INTERACT:lower()
 -- The Interact Key is held only with its option on, and comes first, so the others see it held.
 -- The range and arc are the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
 -- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
+-- The client refuses an addon's change to a secure setting in combat (docs/design.md, "Game settings").
 local HOLDS = {
-	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract" },
+	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract", secure = true },
 	{ cvar = PLATES, value = 1, name = "plates" },
-	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
+	{ cvar = "SoftTargetInteractRange", value = 20, name = "range", secure = true },
 	{ cvar = "SoftTargetInteractArc", value = 1, name = "arc" },
 }
 local HOLD_BY_LOWER = {}
@@ -170,20 +171,25 @@ end
 
 -- Hold only on keyboard: with the gamepad interface on, the game holds the same values itself
 -- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Never force them lower (kit docs/rules.md, "Game settings").
+local function Locked(hold)
+	return hold.secure and InCombatLockdown()
+end
+
+-- A change the client would refuse now is made at PLAYER_REGEN_ENABLED.
 local function UpdateHolds()
 	local gamepad = toolkit.IsGamepadUI()
 	local keyboard = AnyKindOn() and not gamepad
 	for _, hold in ipairs(HOLDS) do
 		local want = keyboard and (hold.option and ns.db[hold.option] == true or not hold.option and InteractOn())
 		local own = tonumber(GetCVar(hold.cvar)) or 0
-		if want and own < hold.value then
+		if want and own < hold.value and not Locked(hold) then
 			C_CVar.SetTempCVar(hold.cvar, tostring(hold.value))
 			held[hold] = true
 			toolkit:Trace(ns.module, "setting held", "setting", hold.name, "own", own)
 			if hold.cvar == PLATES and own == 0 then
 				toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn)
 			end
-		elseif not want and held[hold] then
+		elseif not want and held[hold] and (gamepad or not Locked(hold)) then
 			held[hold] = nil
 			if not gamepad then C_CVar.RemoveTempCVar(hold.cvar) end
 			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", gamepad and "gamepad_ui" or "nothing_wanted")
@@ -454,22 +460,32 @@ local events = {
 		name = type(name) == "string" and name:lower()
 		if name == INTERACT_LOWER then refreshLater() elseif HOLD_BY_LOWER[name] then UpdateHolds() end
 	end,
-	-- Say the Interact Key line at each login: the setting stays the player's own (toolkit decision 0072),
-	-- and a once-only line is missed.
-	PLAYER_ENTERING_WORLD = function(isLogin)
+	PLAYER_REGEN_ENABLED = function() UpdateHolds() end,
+	-- Say the Interact Key line at each login: a once-only line is missed.
+	PLAYER_ENTERING_WORLD = function(isLogin, isReload)
 		Build()
+		-- A reload in combat could not let go of the secure values. Take them as held, so they are let go when
+		-- nothing wants them. Removing a temporary value that is not there leaves the player's own.
+		if isReload and not toolkit.IsGamepadUI() then
+			for _, hold in ipairs(HOLDS) do
+				if hold.secure and tonumber(GetCVar(hold.cvar)) == hold.value then held[hold] = true end
+			end
+		end
 		ns.Refresh()
 		if not InteractOn() then
 			toolkit:Trace(ns.module, "interact key off", "device", "keyboard")
-			if isLogin and AnyKindOn() then toolkit:Say(ns.module, ns.voice.interactOff) end
+			-- With the option on, the key is only waiting for combat to end.
+			if isLogin and AnyKindOn() and ns.db.holdInteract ~= true then toolkit:Say(ns.module, ns.voice.interactOff) end
 		end
 	end,
 	-- A reload keeps a temporary value but not what is held, so let go first; world entry holds it again.
 	PLAYER_LOGOUT = function()
 		if toolkit.IsGamepadUI() then return end
 		for hold in pairs(held) do
-			C_CVar.RemoveTempCVar(hold.cvar)
-			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", "logout")
+			if not Locked(hold) then
+				C_CVar.RemoveTempCVar(hold.cvar)
+				toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", "logout")
+			end
 		end
 		held = {}
 	end,

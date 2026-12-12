@@ -65,8 +65,9 @@ Chests:
 - In combat the game refuses an addon's change to two of the held values.
   - `SoftTargetInteract` and `SoftTargetInteractRange` are secure settings. `SoftTargetInteractArc` and `SoftTargetIconGameObject` are not (BlizzardInterfaceResources, `forever`).
   - `C_CVar.SetTempCVar` and `C_CVar.RemoveTempCVar` are both marked `RequiresNonSecureCVar`, as `SetCVar` is, and return nothing (`Blizzard_APIDocumentationGenerated/CVarDocumentation.lua`). `SetCVar` on a secure setting does nothing in combat ([SetCVar](https://warcraft.wiki.gg/wiki/API_C_CVar.SetCVar)).
-  - Known gap: `UpdateHolds` does not check for combat. A login, a reload or an option changed in combat can leave the Interact Key and range unheld, or held after their option is off, while the log says otherwise.
-  - Not measured: whether the refusal is silent or raises a blocked-action error.
+  - So a change to those two waits for the end of combat (`PLAYER_REGEN_ENABLED`). The other two change at once.
+  - A reload in combat cannot let them go, so world entry takes them as held, and lets them go once nothing wants them.
+  - Not seen in game: a login, a reload or an option changed in combat.
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
 - Which object the Interact Key picks is the game's own.
@@ -217,5 +218,4 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | How long does the first cursor read of a session for an object take? | The session's first `cursor timed` |
-| Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` at login on both machines, after a change on one; `synchronizeConfig` is not logged yet |
-| Is a hold refused in combat silently, or with a blocked-action error? | `setting held` in combat, beside the value read back; that value is not logged yet |
+| Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |

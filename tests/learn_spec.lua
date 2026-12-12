@@ -376,6 +376,47 @@ describe("object plates", function()
 	end
 end)
 
+-- The client refuses an addon's change to a secure setting in combat (docs/design.md, "Game settings").
+describe("the Interact Key and range in combat", function()
+	local SECURE = { SoftTargetInteract = true, SoftTargetInteractRange = true }
+	local cases = {
+		{ name = "are held once it ends, after a login in it", option = true, login = true, start = "1", startRange = "10",
+			during = "1", after = "3", afterRange = "20" },
+		{ name = "are let go once it ends, after the option goes off in it", option = true, entered = true, off = true,
+			login = true, start = "1", startRange = "10", during = "3", after = "1", afterRange = "10" },
+		{ name = "are let go once it ends, after a reload in it kept them", option = false, login = false, start = "3",
+			startRange = "20", during = "3", after = "1", afterRange = "10" },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ character = { schema = 7, holdInteract = case.option } })
+			local cvars = { SoftTargetInteract = case.start, SoftTargetInteractRange = case.startRange }
+			Keyboard(cvars, { SoftTargetInteract = "1", SoftTargetInteractRange = "10" })
+			local combat = not case.entered
+			InCombatLockdown = function() return combat end
+			for _, name in ipairs({ "SetTempCVar", "RemoveTempCVar" }) do
+				local change = C_CVar[name]
+				C_CVar[name] = function(cvar, value)
+					if not (combat and SECURE[cvar]) then change(cvar, value) end
+				end
+			end
+			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
+			combat = true
+			if case.off then
+				ns.db.holdInteract = false
+				ns.Refresh()
+			end
+			assert.are.equal(case.during, cvars.SoftTargetInteract)
+			assert.is_nil(table.concat(client.chat, "\n"):find("Lens array offline", 1, true))
+			combat = false
+			client.Fire("PLAYER_REGEN_ENABLED")
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.after, cvars.SoftTargetInteract)
+			assert.are.equal(case.afterRange, cvars.SoftTargetInteractRange)
+		end)
+	end
+end)
+
 describe("a burst of events", function()
 	local function Fire(event)
 		return function(client, fire) client.Fire(event, "nameplate" .. fire) end
