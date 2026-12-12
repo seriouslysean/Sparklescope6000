@@ -185,6 +185,7 @@ end
 
 -- A change the client would refuse now is made at PLAYER_REGEN_ENABLED.
 local function UpdateHolds()
+	local started = ns.Perf and debugprofilestop()
 	local gamepad = toolkit.IsGamepadUI()
 	local keyboard = AnyKindOn() and not gamepad
 	for _, hold in ipairs(HOLDS) do
@@ -203,6 +204,7 @@ local function UpdateHolds()
 			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", gamepad and "gamepad_ui" or "nothing_wanted")
 		end
 	end
+	if ns.Perf then ns.Perf("holds", started) end
 end
 
 local function ZoomScale()
