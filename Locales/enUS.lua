@@ -21,6 +21,6 @@ L["Sparkle activated! Initializing F.I.R.E.F.L.Y.!"] = true
 L["sputters"] = true
 L["Lens array offline! \"%s\" disabled! Activate \"%s\" or Sparklescope setting \"%s\"!"] = true
 L["Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!"] = true
-L["Hostile area detected, F.I.R.E.F.L.Y. performance degraded! Lens array scrambled and unable to attune chests!"] = true
+L["Hostile area detected, F.I.R.E.F.L.Y. performance degraded! Lens array scrambled and unable to attune containers!"] = true
 L["Show Chat Alerts"] = true
 L["Shows a message in chat when you open a new kind of chest."] = true

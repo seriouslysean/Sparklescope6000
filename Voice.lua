@@ -13,7 +13,7 @@ ns.voice = {
 		report = L["Lens array offline! \"%s\" disabled! Activate \"%s\" or Sparklescope setting \"%s\"!"]:format(
 			ENABLE_INTERACT_TEXT, ENABLE_INTERACT_TEXT, L["Auto Enable Interact Key"]) },
 	-- Once per account: the first dungeon entered with Chests on, where no chest sparkles.
-	chestsHidden = { noise = L["sputters"], report = L["Hostile area detected, F.I.R.E.F.L.Y. performance degraded! Lens array scrambled and unable to attune chests!"] },
+	chestsHidden = { noise = L["sputters"], report = L["Hostile area detected, F.I.R.E.F.L.Y. performance degraded! Lens array scrambled and unable to attune containers!"] },
 	-- A chest on no list, found or shared, was opened and learned. Only with Chests on, behind Show Chat Alerts.
 	chestLearned = { noise = L["flickers"], report = L["Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!"] },
 }

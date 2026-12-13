@@ -365,7 +365,7 @@ describe("the line that chests do not sparkle in a dungeon", function()
 			IsInInstance = function() return case.place ~= "none", case.place end
 			for _ = 1, 2 do client.Fire("PLAYER_ENTERING_WORLD", false, false) end
 			assert.are.same({}, client.errors)
-			local _, said = table.concat(client.chat, "\n"):gsub("unable to attune chests", "")
+			local _, said = table.concat(client.chat, "\n"):gsub("unable to attune containers", "")
 			assert.are.equal(case.said, said)
 		end)
 	end
