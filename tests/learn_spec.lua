@@ -53,6 +53,7 @@
 --     cursor read per loot.
 -- 33. Where a plate's comparison with the pick was unreadable, each plate added read a waiting pick's cursor again,
 --     though the pick still had no plate.
+-- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -64,6 +65,7 @@ local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
 local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
 local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 local HERBALISM_LINE = 182
+local HIDDEN_GUID = "hidden" -- stands in for a secret value
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
 	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua", "Libs/JigBoltgripToolkit/Share.lua",
@@ -268,11 +270,17 @@ describe("the sparkle", function()
 		{ name = "stays off a herb with Herbs and Ore off", picked = HERB_GUID, cursor = HERB_CURSOR, off = "nodes" },
 		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT_CURSOR, shown = true },
 		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT_CURSOR, off = "chests" },
+		{ name = "shows on a herb whose ID the game hides, as in a dungeon", picked = HIDDEN_GUID, cursor = HERB_CURSOR,
+			object = true, shown = true },
+		{ name = "stays off an unknown object with the plain interact cursor", picked = HIDDEN_GUID,
+			cursor = INTERACT_CURSOR, object = true },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local character = case.off and { schema = 6, [case.off] = false } or nil
 			local client = Load({ picked = case.picked, cursor = case.cursor, character = character })
+			UnitIsGameObject = function() return case.object == true end
+			issecretvalue = function(value) return value == HIDDEN_GUID end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
 			assert.are.same({}, client.errors)

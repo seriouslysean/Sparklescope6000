@@ -141,14 +141,15 @@ end
 
 -- The kind to sparkle, or nil and why.
 local function Kind(unit, id)
-	if not id then return nil, "not_object" end
+	-- In a dungeon the game hides the object's ID (docs/design.md, "Known limits"). A herb or ore needs only its cursor.
+	if not id and not Read(UnitIsGameObject(unit)) then return nil, "not_object" end
 	if id == BOBBER_ID then
 		if ns.db.bobber == false then return nil, "bobber_off" end
 		return "bobber"
 	end
 	-- The cursor is the costliest read here, so read it only for an object that could sparkle.
 	local gathers = ns.db.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
-	local chest = ns.db.chests ~= false and ns.KnownChest(id)
+	local chest = id and ns.db.chests ~= false and ns.KnownChest(id)
 	if not gathers and not chest then return nil, "not_wanted" end
 	local kind = CURSOR_KIND[Cursor(unit)]
 	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind end
