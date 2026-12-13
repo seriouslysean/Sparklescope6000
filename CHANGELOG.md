@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.0-beta.6 (2026-12-13)
+
+### Changed
+
+- Say who Share My Finds shares with in fewer words
+
+### Fixed
+
+- Remove a short hitch about ten seconds after login
+
 ## v0.1.0-beta.5 (2026-12-12)
 
 ### Added
