@@ -107,7 +107,7 @@ Cost:
   - Loading the pictures first does not work (Deck, 2026-12-12). After `SetAtlas` at world entry, with `SetBlockingLoadsRequested(true)` too, `IsObjectLoaded` was false, and after a full game restart the first reads still took 2.0 and 4.6 ms.
   - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates/Blizzard_NamePlates.lua:202`, `Blizzard_GamepadActionBars/MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
 - Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame: 6.9 and 9.9 ms on the Deck, 2026-12-11 and 12. It happens once for each change.
-- Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit's memory line makes 10 seconds after login, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). Its cost on the Deck is for the game ("Open questions").
+- Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit makes at logout, and in a working build 10 seconds after login too, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). Its cost on the Deck is for the game ("Open questions").
 
 ## Sizes
 
@@ -223,7 +223,7 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | Does a refused parent, or the anchor after it, raise an error? | `sparkle parented` `to_plate=false`, and any error line with Sparkles.lua `Show` in its stack |
 | What cursor does a locked chest show, and should it count as a chest? | `object looted` `outcome=other_cursor` on a locked chest, beside `soft target` `cursor=` |
 | Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
-| What does the kit's memory walk 10 seconds after login cost on the Deck? | The `cpu` line 10 seconds in, against the session header's, only if the profiler counts the walk to the addon; a sure number needs the kit to time it |
+| What does the kit's memory walk 10 seconds after login cost on the Deck? | `timing` `name="memory reading"`, kept by the one module that made the walk |
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | Does drawing the sparkle make the game's frames longer? | `sparkle frames` `shown_ms=` against `after_ms=` |
 | Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
