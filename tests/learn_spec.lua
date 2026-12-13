@@ -112,25 +112,31 @@ local function Load(state)
 	C_Timer = setmetatable({ After = function(delay, fn)
 		if delay == 0 then queued[#queued + 1] = fn end
 	end }, { __index = timers })
+	-- A frame of the game: its timers, then each shown frame's OnUpdate, where the kit runs coalesced work.
+	local drawn = {}
 	function client.NextFrame()
 		local now = queued
 		queued = {}
 		for _, fn in ipairs(now) do fn() end
+		for _, frame in ipairs(drawn) do
+			if frame.shown and frame.scripts.OnUpdate then frame.scripts.OnUpdate(frame, 0.02) end
+		end
 	end
 	GetCameraZoom = function() return 15 end -- the size follows a number, not a stand-in table
 	GetProfessions = function() return 1 end
 	GetProfessionInfo = function() return nil, nil, nil, nil, nil, nil, HERBALISM_LINE end
 	local plate = CreateFrame("Frame")
 	C_NamePlate = { GetNamePlateForUnit = function(unit) return unit == "softinteract" and state.picked and plate or nil end }
-	-- The sparkle is the only model scene; its Show and Hide are what the player sees, and it is made shown.
+	-- Every frame is made shown. The sparkle is the only model scene; its Show and Hide are what the player sees.
 	local made = CreateFrame
 	CreateFrame = function(kind, ...)
 		local frame = made(kind, ...)
+		drawn[#drawn + 1] = frame
+		frame.shown = true
+		function frame:Show() self.shown = true end
+		function frame:Hide() self.shown = false end
 		if kind == "ModelScene" then
 			client.sparkle = frame
-			frame.shown = true
-			function frame:Show() self.shown = true end
-			function frame:Hide() self.shown = false end
 			function frame:GetCameraForward() return 1, 0, 0 end
 		end
 		return frame
