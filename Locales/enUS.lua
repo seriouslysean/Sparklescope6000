@@ -4,13 +4,13 @@ local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L["Sparkles"] = true
-L["Chest Finds"] = true
-L["Shares chests you open with your group, raid, guild and friends."] = true
+L["Container Finds"] = true
+L["Shares containers you open with your group, raid, guild and friends."] = true
 L["Herbs and Ore"] = true
-L["Chests"] = true
+L["Chests and Containers"] = true
 L["Fishing Bobber"] = true
 L["Shows sparkles on herbs when you know %s, and on ore when you know %s."] = true
-L["Shows sparkles on chests and crates. Opening a new kind adds it."] = true
+L["Shows sparkles on chests and containers. Opening a new kind adds it."] = true
 L["Shows sparkles on your fishing bobber."] = true
 L["With keyboard and mouse, sparkles need \"%s\" on."] = true
 L["Auto Enable Interact Key"] = true
@@ -23,4 +23,4 @@ L["Lens array offline! \"%s\" disabled! Activate \"%s\" or Sparklescope setting 
 L["Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!"] = true
 L["Hostile area detected, F.I.R.E.F.L.Y. performance degraded! Lens array scrambled and unable to attune containers!"] = true
 L["Show Chat Alerts"] = true
-L["Shows a message in chat when you open a new kind of chest."] = true
+L["Shows a message in chat when a new container is found."] = true

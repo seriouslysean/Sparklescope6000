@@ -24,7 +24,7 @@
 | `schema` | The same layout number, kept per character |
 | `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
 | `holdInteract` | Auto Enable Interact Key: hold Enable Interact Key on with keyboard and mouse while any kind is on |
-| `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned, only while Chests is on |
+| `announceChests` | Show Chat Alerts: say a line when a chest not on the list, found or shared is opened and learned, only while Chests and Containers is on |
 | `character` | Tester build: this character's number on the account |
 
 ## Sharing
@@ -39,7 +39,7 @@
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
 | A found chest a later chest list covers stays in `found.chests` and is still offered to peers | Saves that hold a found ID the shipped list also has. Harmless: a receiver drops listed IDs (`Finds.lua`, `merge`) | A share's size mattering. Then: a migration step at each regeneration; the kit's "Data" rules conflict on a load-time drop |
-| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests off |
+| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests and Containers off |
 
 ## Chest list
 
