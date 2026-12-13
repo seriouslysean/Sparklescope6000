@@ -22,7 +22,7 @@ function ns.InitSettings()
 		} },
 		{ heading = L["Chest Finds"], place = "features", rows = {
 			toolkit:ShareRow(module, {
-				shareTooltip = L["Shares chests you open with your group, raid, guild and friends. This includes Dungeon Finder and battleground groups."] }),
+				shareTooltip = L["Shares chests you open with your group, raid, guild and friends."] }),
 			{ kind = "checkbox", key = "announceChests", label = L["Show Chat Alerts"], default = true,
 				tooltip = L["Shows a message in chat when you open a new kind of chest."] },
 		} },
