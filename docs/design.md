@@ -2,7 +2,7 @@
 
 One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key has picked.
 
-- Three checkboxes: Herbs and Ore, Chests, Fishing Bobber.
+- Three checkboxes: Herbs and Ore, Chests and Containers, Fishing Bobber.
 - Herbs show only with Herbalism and ore only with Mining, so one box serves herbalists and miners alike.
 - Quest items and corpses keep the game's own sparkle.
 - Decisions are in the toolkit's docs/decisions.
