@@ -230,3 +230,6 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | Does drawing the sparkle make the game's frames longer? | `sparkle frames` `shown_ms=` against `after_ms=` |
 | Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
+| When in a login does that 1 arrive? | `interact settings` `stage=` (`variables_loaded`, `world_entered`, `settled` ten seconds later) and `key=`, on keyboard with Auto Enable Interact Key off |
+| Do the game's two other reach settings change what is picked? | `interact settings` `only_in_range=` and `range_is_hard=` |
+| Does anything readable in a dungeon tell a chest from a chair or a door? | `soft target` `interactable=`, `highlight=`, `widgets_only=` and `widget_set=`, each on a chest and on a chair |
