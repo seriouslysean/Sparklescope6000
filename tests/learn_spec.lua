@@ -352,6 +352,25 @@ describe("the Interact Key line", function()
 	end
 end)
 
+describe("the line that chests do not sparkle in a dungeon", function()
+	local cases = {
+		{ name = "is said once, at the first dungeon", place = "party", said = 1 },
+		{ name = "is not said in the open world", place = "none", said = 0 },
+		{ name = "is not said with Chests off", place = "party", said = 0, character = { schema = 7, chests = false } },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ character = case.character })
+			Keyboard({ SoftTargetInteract = "3" })
+			IsInInstance = function() return case.place ~= "none", case.place end
+			for _ = 1, 2 do client.Fire("PLAYER_ENTERING_WORLD", false, false) end
+			assert.are.same({}, client.errors)
+			local _, said = table.concat(client.chat, "\n"):gsub("unable to attune chests", "")
+			assert.are.equal(case.said, said)
+		end)
+	end
+end)
+
 describe("object plates", function()
 	local cases = {
 		{ name = "are held again when another addon removes them while a herb is picked", picked = HERB_GUID,
