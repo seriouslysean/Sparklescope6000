@@ -10,7 +10,7 @@
 --    (toolkit decision 0090).
 -- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
 --    forgotten for holding only quest items was still sent to peers until the next login.
--- 6. Share My Finds off in the new character's start turned the account's off at each new character's login (0103).
+-- 6. Retired.
 -- 7. A quest object that drops ordinary loot beside its quest item (Mathystra Relic) was learned and announced as a
 --    chest, so it sparkled for players not on its quest, who cannot open it.
 -- 8. Opening an object left no line in a tester build's log that said what it dropped and what that meant.
@@ -57,6 +57,8 @@
 -- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
 -- 36. A quest crate a friend had shared as a chest kept sparkling after the player's own loot showed what it was.
 -- 37. A tester's log could not say why an object did not sparkle.
+-- 38. Putting a fishing pole away let go of the Interact Key value Tackletron shared with this addon, so sparkles stopped
+--     on keyboard with Auto Enable Interact Key still checked.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -79,6 +81,8 @@ local function Load(state)
 	-- A fresh save per case, unless the case brings the account's or the character's.
 	rawset(_G, ADDON .. "DB", state.account)
 	rawset(_G, ADDON .. "CharDB", state.character)
+	-- The libraries stay loaded through their first copy, whose frames belong to an earlier case's client.
+	rawset(_G, "LibStub", nil)
 	local client = dofile("Libs/JigBoltgripToolkit/tests/stubs.lua")
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = state.account == nil, state.character == nil
 	client.unset.ChatThrottleLib = true
@@ -331,7 +335,7 @@ end)
 
 describe("saved options", function()
 	local function oldAccount()
-		return { schema = 3, chests = false, shareFinds = false, found = { chests = { [2852] = { t = 1 } } },
+		return { schema = 3, chests = false, found = { chests = { [2852] = { t = 1 } } },
 			platesTold = true }
 	end
 
@@ -339,7 +343,6 @@ describe("saved options", function()
 		local account = oldAccount()
 		local _, ns = Load({ account = account })
 		assert.is_false(ns.db.chests)
-		assert.is_false(account.shareFinds)
 		assert.is_nil(account.chests)
 		assert.is_not_nil(ns.account.found.chests[2852])
 		assert.is_true(ns.account.platesTold)
@@ -349,23 +352,19 @@ describe("saved options", function()
 		local _, ns = Load({ account = oldAccount(), character = { schema = 4, chests = true } })
 		assert.is_true(ns.db.chests)
 	end)
-
-	it("do not turn Share My Finds off again at a new character's first login", function()
-		local account = { schema = 5, newCharacter = { chests = false, shareFinds = false } }
-		local _, ns = Load({ account = account })
-		assert.is_false(ns.toolkit:SharesFinds(ns.module))
-		account.shareFinds = true
-		_, ns = Load({ account = account })
-		assert.is_true(ns.toolkit:SharesFinds(ns.module))
-	end)
 end)
+
+-- The client refuses an addon's change to these in combat (docs/design.md, "Game settings").
+local SECURE = { SoftTargetInteract = true, SoftTargetInteractRange = true }
 
 -- Keyboard and mouse, with the game settings in cvars: a temporary value replaces it, a removal brings back own.
 local function Keyboard(cvars, own)
 	InputUtil = { IsGamepadUIEnabled = function() return false end }
 	GetCVar = function(name) return cvars[name] end
 	C_CVar = { SetTempCVar = function(name, value) cvars[name] = value end,
-		RemoveTempCVar = function(name) cvars[name] = (own or {})[name] end }
+		RemoveTempCVar = function(name) cvars[name] = (own or {})[name] end,
+		GetCVar = function(name) return cvars[name] end,
+		GetCVarInfo = function(name) return cvars[name], nil, nil, nil, nil, SECURE[name] == true end }
 end
 
 describe("the Interact Key line", function()
@@ -452,9 +451,7 @@ describe("object plates", function()
 	end
 end)
 
--- The client refuses an addon's change to a secure setting in combat (docs/design.md, "Game settings").
 describe("the Interact Key and range in combat", function()
-	local SECURE = { SoftTargetInteract = true, SoftTargetInteractRange = true }
 	local cases = {
 		{ name = "are held once it ends, after a login in it", option = true, login = true, start = "1", startRange = "10",
 			during = "1", after = "3", afterRange = "20" },
@@ -491,11 +488,30 @@ describe("the Interact Key and range in combat", function()
 			assert.is_nil(table.concat(client.chat, "\n"):find("Lens array offline", 1, true))
 			combat = false
 			client.Fire("PLAYER_REGEN_ENABLED")
+			client.NextFrame()
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.after, cvars.SoftTargetInteract)
 			assert.are.equal(case.afterRange, cvars.SoftTargetInteractRange)
 		end)
 	end
+end)
+
+describe("the Interact Key value another of the toolkit's addons holds too", function()
+	it("stays when the other addon lets go, and goes when the option does", function()
+		local client, ns = Load({ character = { schema = 7, holdInteract = true } })
+		local cvars = { SoftTargetInteract = "1" }
+		Keyboard(cvars, { SoftTargetInteract = "1" })
+		InCombatLockdown = function() return false end
+		local other = { addon = "Tackletron" }
+		ns.toolkit:HoldCVar(other, "SoftTargetInteract", 3)
+		client.Fire("PLAYER_ENTERING_WORLD", true, false)
+		ns.toolkit:ReleaseCVar(other, "SoftTargetInteract")
+		assert.are.same({}, client.errors)
+		assert.are.equal("3", cvars.SoftTargetInteract)
+		ns.db.holdInteract = false
+		ns.Refresh()
+		assert.are.equal("1", cvars.SoftTargetInteract)
+	end)
 end)
 
 describe("unchecking Blizzard's Enable Interact Key", function()

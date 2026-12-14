@@ -24,7 +24,7 @@ function ns.module.state()
 	local db = ns.db
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
 		"bobber", db.bobber ~= false, "hold_interact", db.holdInteract == true,
-		"announce", db.announceChests ~= false, "share", toolkit:SharesFinds(ns.module)
+		"announce", db.announceChests ~= false
 end
 -- The chest list needs each looted object's spot. No watch handler runs: shipped code traces what is kept.
 ns.module.testerFacts = { place = true, position = true }

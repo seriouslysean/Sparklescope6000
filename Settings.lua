@@ -21,9 +21,6 @@ function ns.InitSettings()
 					ENABLE_INTERACT_TEXT, ENABLE_INTERACT_TEXT) },
 		} },
 		{ heading = L["Container Finds"], place = "features", rows = {
-			toolkit:ShareRow(module, {
-				shareTooltip = L["Shares containers you open with your group, raid, guild and friends."],
-				shareNote = L["Others can tell your characters are one player."] }),
 			{ kind = "checkbox", key = "announceChests", label = L["Show Chat Alerts"], default = true,
 				tooltip = L["Shows a message in chat when a new container is found."] },
 		} },

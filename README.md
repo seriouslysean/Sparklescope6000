@@ -36,7 +36,6 @@ Tired of searching around in the dark for the things you gather? The Sparklescop
 You'll find these under AddOns, in Jig Boltgrip's Toolkit.
 
 - **Herbs and Ore**, **Chests and Containers** and **Fishing Bobber** turn each sparkle on or off
-- **Share My Finds** sends the containers you open to your group, guild and friends
 - **Show Chat Alerts** tells you in chat when a new container is found
 - **Auto Enable Interact Key** turns on Enable Interact Key for you while sparkles are on
 

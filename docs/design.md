@@ -46,8 +46,9 @@ Chests:
   - Object plates (`SoftTargetIconGameObject 1`), so the picked object has a plate to draw on.
   - The interact range at the gamepad's 20 (`SoftTargetInteractRange 20`), so objects sparkle from as far as on gamepad ("Departs from Blizzard").
   - The interact arc at the gamepad's 1 (`SoftTargetInteractArc 1`), so objects a little to the side sparkle as on gamepad ("Departs from Blizzard").
-  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases them when every kind is off.
-  - A reload keeps a temporary value but not the note that it is held, so it is released at `PLAYER_LOGOUT`, which a reload fires too, and held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
+  - It holds them through the kit (`HoldCVar`, toolkit decision 0127), as another of the toolkit's addons can want the same value: Tackletron does with a fishing pole on. A value goes when nobody wants it.
+  - The kit sets a value again if another addon lowers it. Every kind off lets them go.
+  - A reload keeps a temporary value, so the kit lets go at `PLAYER_LOGOUT`, which a reload fires too, and it is held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
   - A removal raises no event (the toolkit's game notes, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
@@ -66,7 +67,7 @@ Chests:
   - `SoftTargetInteract` and `SoftTargetInteractRange` are secure settings. `SoftTargetInteractArc` and `SoftTargetIconGameObject` are not (BlizzardInterfaceResources, `forever`).
   - `C_CVar.SetTempCVar` and `C_CVar.RemoveTempCVar` are both marked `RequiresNonSecureCVar`, as `SetCVar` is, and return nothing (`Blizzard_APIDocumentationGenerated/CVarDocumentation.lua`). `SetCVar` on a secure setting does nothing in combat ([SetCVar](https://warcraft.wiki.gg/wiki/API_C_CVar.SetCVar)).
   - So a change to those two waits for the end of combat (`PLAYER_REGEN_ENABLED`). The other two change at once.
-  - A reload in combat cannot let them go, so world entry takes them as held, and lets them go once nothing wants them.
+  - A reload in combat cannot let them go, so the kit saves which it held (`heldCVars`, docs/data.md) and settles them after.
   - Not seen in game: a login, a reload or an option changed in combat.
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
