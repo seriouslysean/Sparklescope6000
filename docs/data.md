@@ -8,7 +8,7 @@
 | `shareFinds` | Share My Finds: whether this account's learned chests are sent; friends' are always taken in |
 | `newCharacter` | The account's options before step 4, copied to each character on its first load |
 | `found.chests[objectID]` | Chests this account opened: `{ rev = revision }`; never shipped. A save may hold a `t` (older builds, migration step 2); nothing reads it |
-| `shared.chests[objectID]` | Chests a group, guild or friend opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on |
+| `shared.chests[objectID]` | Chests a group, guild or friend opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on. Dropped when this account opens it and its loot holds a quest item |
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
@@ -29,7 +29,7 @@
 
 ## Sharing
 
-- The share's name is `Sparkle` (`Finds.lua`). The kit builds both message prefixes from it (`Share.lua`, `NewShare`). The addon's name is 16 characters, the kit's prefix limit (`Share.lua`, `MAX_PREFIX_LENGTH`; Blizzard's docs state none, `ChatInfoDocumentation.lua:469-482`).
+- The share's name is `Sparkle` (`Finds.lua`). The kit builds its message prefixes from it (`Share.lua`, `NewShare`). The addon's name is 16 characters, the kit's prefix limit (`Share.lua`, `MAX_PREFIX_LENGTH`; Blizzard's docs state none, `ChatInfoDocumentation.lua:469-482`).
 - A row is `{ k = "chest", o = objectID }`. A receiver keeps it only if `o` is a whole number.
 - Nothing else of a find is sent: no names, places or times.
 - The exchange carries one collection ID for the whole account, so others can tell its characters are one player. With Share My Finds off, it is not sent; the switch is one for the account (toolkit decision 0103).
@@ -39,7 +39,8 @@
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
 | A found chest a later chest list covers stays in `found.chests` and is still offered to peers | Saves that hold a found ID the shipped list also has. Harmless: a receiver drops listed IDs (`Finds.lua`, `merge`) | A share's size mattering. Then: a migration step at each regeneration; the kit's "Data" rules conflict on a load-time drop |
-| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. Nothing hides a shared chest today short of turning Chests and Containers off |
+| A shared chest row is checked only as a whole number: the client has no list of objects to check it against, so a peer can teach any object with the plain interact cursor (a chair) as a chest, and shared rows never expire and have no cap | Party, raid, dungeon-finder and battleground groups, guild and friends who run the module; an honest wrong row needs only a learning bug, which tests/learn_spec.lua guards | A report of a wrong sparkle that came from sharing. Then: count a shared row only after this client has seen that object show the interact cursor and open loot, or a cap and a way to forget shared chests. A shared chest is dropped only when this account opens it and its loot holds a quest item; nothing else hides one short of turning Chests and Containers off |
+| A shared quest object dropped that way comes back when another peer who holds it sends it, or its first sender sends it again | A player with two or more sharing peers who learned the same wrong object. Not seen in game | A report of one that came back. Then: keep the dropped IDs and skip them in `merge` |
 
 ## Chest list
 

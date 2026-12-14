@@ -47,8 +47,7 @@ local LOOKS = { bobber = { drop = -25, scale = 0.45 }, ore = { drop = -30, scale
 -- back draws the swarm tight; the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 12
 local PARTICLE_SCALE = 2.67
--- The effect has a fixed number of fireflies, so more come from copies. Each is turned an equal share of a circle
--- about the upright axis through the shared centre, so they surround the object evenly and stay centred on it.
+-- The effect has a fixed number of fireflies, so more come from copies.
 -- A close, a middle and a far swarm, one entry per swarm: each sits that far toward the camera along its line of
 -- sight, so all three stay centred on the object, and its fireflies are drawn at that size, so depth reads.
 local SWARM_LAYERS = { { depth = 1.5, size = 1.25 }, { depth = 0, size = 1 }, { depth = -1.5, size = 0.75 } }
@@ -104,6 +103,7 @@ local function Build()
 		actor:SetUseCenterForOrigin(true, true, true)
 		actor:SetPosition(-x * layer.depth, -y * layer.depth, -z * layer.depth)
 		actor:SetParticleOverrideScale(PARTICLE_SCALE * layer.size)
+		-- An equal share of a circle each, so the swarms surround the object evenly.
 		actor:SetYaw(swarm * 2 * math.pi / #SWARM_LAYERS)
 		actor:SetModelByFileID(EFFECT)
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
