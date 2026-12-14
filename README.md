@@ -25,19 +25,19 @@ Tired of searching around in the dark for the things you gather? The Sparklescop
 ## Features
 
 - Sparkles on the herb or ore you're about to gather
-- Sparkles on chests and crates
+- Sparkles on chests and containers
 - Sparkles on your fishing bobber
-- Learns new kinds of chests as you open them
-- Shares chest finds with friends
+- Learns new containers as you open them
+- Shares container finds with friends
 - Works with a controller
 
 ## Settings
 
 You'll find these under AddOns, in Jig Boltgrip's Toolkit.
 
-- **Herbs and Ore**, **Chests** and **Fishing Bobber** turn each sparkle on or off
-- **Share My Finds** sends the chests you open to your group, guild and friends
-- **Show Chat Alerts** tells you in chat when you open a new kind of chest
+- **Herbs and Ore**, **Chests and Containers** and **Fishing Bobber** turn each sparkle on or off
+- **Share My Finds** sends the containers you open to your group, guild and friends
+- **Show Chat Alerts** tells you in chat when a new container is found
 - **Auto Enable Interact Key** turns on Enable Interact Key for you while sparkles are on
 
 With a keyboard and mouse, turn on Enable Interact Key in the game's settings, or check **Auto Enable Interact Key**.

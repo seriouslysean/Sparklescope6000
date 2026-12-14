@@ -8,6 +8,7 @@ local toolkit = ns.toolkit
 local PICK = ns.PICK
 local WATCHED = {
 	"SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetInteractOnlyInRange",
+	"SoftTargetInteractRangeIsHard",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "SoftTargetLowPriorityIcons",
 	"SoftTargetNameplateInteract", "SoftTargetNameplateSize", "SoftTargetWorldtextSize",
 	"SoftTargetFriend", "SoftTargetEnemy", "SoftTargetForce", "autoSelfCast", "autoInteract",
@@ -63,17 +64,28 @@ local function Plate(unit)
 	return plate ~= nil, icon and icon:IsShown(), plate and plate:GetEffectiveScale()
 end
 
+-- question soft target: does any of these tell a chest from a chair or a door? In a dungeon the ID and name are hidden,
+-- and these are not. Objects only.
+local function ObjectFacts(unit)
+	if not Is(UnitIsGameObject(unit)) then return "-", "-", "-", "-" end
+	local widgetSet = UnitWidgetSet(unit)
+	return toolkit.Describe(UnitIsInteractable(unit)), toolkit.Describe(UnitHasMouseoverHighlight(unit)),
+		toolkit.Describe(UnitNameplateShowsWidgetsOnly(unit)), (toolkit.Describe(widgetSet))
+end
+
 -- The unit's facts as key, value pairs, last in a Trace call.
 local function UnitFacts(unit)
 	if not Is(UnitExists(unit)) and not Is(UnitIsGameObject(unit)) then return "unit", "none" end
 	local kind, id = GUIDFields(UnitGUID(unit))
 	local plate, icon, plateScale = Plate(unit)
+	local interactable, highlight, widgetsOnly, widgetSet = ObjectFacts(unit)
 	return "guid", kind .. ":" .. toolkit.Describe(id), "name", toolkit.Describe(UnitName(unit)),
 		"object", toolkit.Describe(UnitIsGameObject(unit)), "dead", toolkit.Describe(UnitIsDead(unit)),
 		"player", toolkit.Describe(UnitIsPlayer(unit)), "attackable", toolkit.Describe(UnitCanAttack("player", unit)),
 		-- Objects only: a creature's first cursor read can take 36.1 ms (Deck, 2026-12-07, a flight master),
 		-- and a creature never sparkles.
 		"cursor", Is(UnitIsGameObject(unit)) and Cursor(unit) or "-", "plate", toolkit.Describe(plate), "plate_icon", toolkit.Describe(icon),
+		"interactable", interactable, "highlight", highlight, "widgets_only", widgetsOnly, "widget_set", widgetSet,
 		"plate_scale", toolkit.Describe(plateScale)
 end
 
@@ -86,10 +98,25 @@ local function Skills()
 	end
 end
 
+-- question interact settings: when in a login does a saved 1 arrive and turn Enable Interact Key off? With the gamepad
+-- interface on, or a value held, this is the temporary value.
+local SETTLED_SECONDS = 10
+local function InteractSettings(stage)
+	toolkit:Trace(ns.module, "interact settings", "stage", stage, "key", toolkit.Describe(GetCVar("SoftTargetInteract")),
+		"only_in_range", toolkit.Describe(GetCVar("SoftTargetInteractOnlyInRange")),
+		"range_is_hard", (toolkit.Describe(GetCVar("SoftTargetInteractRangeIsHard"))))
+end
+
 local handlers = {}
+
+function handlers.VARIABLES_LOADED()
+	InteractSettings("variables_loaded")
+end
 
 function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	toolkit:Trace(ns.module, "world entered", "login", toolkit.Describe(isLogin), "reload", (toolkit.Describe(isReload)))
+	InteractSettings("world_entered")
+	C_Timer.After(SETTLED_SECONDS, function() InteractSettings("settled") end)
 	Skills()
 end
 
