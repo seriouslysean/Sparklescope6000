@@ -56,6 +56,7 @@
 -- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
 -- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
 -- 36. A quest crate a friend had shared as a chest kept sparkling after the player's own loot showed what it was.
+-- 37. A tester's log could not say why an object did not sparkle.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -227,6 +228,20 @@ describe("chest learning", function()
 			for _, part in ipairs(case.kept) do assert.is_truthy(line and line:find(part, 1, true), part) end
 		end)
 	end
+
+	it("logs once why a picked object does not sparkle in a tester build, and nothing in a release", function()
+		local client, ns = Load({ picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, build = "tester",
+			version = "v0.1.0-beta.1", account = { watch = true } })
+		for _ = 1, 2 do
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+		end
+		assert.are.same({}, client.errors)
+		local log = table.concat(ns.account.devLog or {}, "\n")
+		local _, lines = log:gsub("sparkle withheld", "")
+		assert.are.equal(testerBuild and 1 or 0, lines)
+		if testerBuild then assert.is_truthy(log:match("sparkle withheld[^\n]*142075[^\n]*reason=other_cursor")) end
+	end)
 end)
 
 describe("chest forgetting", function()

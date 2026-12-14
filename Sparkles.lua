@@ -324,6 +324,7 @@ local function Update()
 	else
 		if shownPlate then toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
+		if why and ns.Withheld then ns.Withheld(id, why) end
 		-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the values.
 		if kind then UpdateHolds() end
 	end
