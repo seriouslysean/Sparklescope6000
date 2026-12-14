@@ -479,8 +479,8 @@ local events = {
 			if isLogin and AnyKindOn() and ns.db.holdInteract ~= true then toolkit:Say(ns.module, ns.voice.interactOff) end
 		end
 		-- A dungeon hides the ID a chest is known by (docs/design.md, "Known limits").
-		local _, place = IsInInstance()
-		if place == "party" and ns.db.chests ~= false then
+		local _, instanceType = IsInInstance()
+		if instanceType == "party" and ns.db.chests ~= false then
 			toolkit:SayOnce(ns.module, ns.account, "chestsHiddenTold", ns.voice.chestsHidden)
 		end
 	end,

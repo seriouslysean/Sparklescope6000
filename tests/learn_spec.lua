@@ -54,6 +54,7 @@
 -- 33. Where a plate's comparison with the pick was unreadable, each plate added read a waiting pick's cursor again,
 --     though the pick still had no plate.
 -- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
+-- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -80,6 +81,10 @@ local function Load(state)
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = state.account == nil, state.character == nil
 	client.unset.ChatThrottleLib = true
 	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
+	UnitIsGameObject = function(unit)
+		local guid = UnitGUID(unit)
+		return guid ~= nil and (guid == HIDDEN_GUID or guid:find("^GameObject") ~= nil)
+	end
 	GetLootSourceInfo = function() return state.source end
 	-- The pick's own plate unit, when a case adds plates.
 	UnitIsUnit = function(a, b) return a == b or (b == "softinteract" and a == state.pickPlate) end
@@ -271,15 +276,14 @@ describe("the sparkle", function()
 		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT_CURSOR, shown = true },
 		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT_CURSOR, off = "chests" },
 		{ name = "shows on a herb whose ID the game hides, as in a dungeon", picked = HIDDEN_GUID, cursor = HERB_CURSOR,
-			object = true, shown = true },
+			shown = true },
 		{ name = "stays off an unknown object with the plain interact cursor", picked = HIDDEN_GUID,
-			cursor = INTERACT_CURSOR, object = true },
+			cursor = INTERACT_CURSOR },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local character = case.off and { schema = 6, [case.off] = false } or nil
 			local client = Load({ picked = case.picked, cursor = case.cursor, character = character })
-			UnitIsGameObject = function() return case.object == true end
 			issecretvalue = function(value) return value == HIDDEN_GUID end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
