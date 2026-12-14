@@ -273,8 +273,9 @@ end
 -- Core calls this once the saved data and the options are ready.
 function ns.StartWorkingLog()
 	toolkit:StartLog(ns.module, ns.account, handlers)
-	-- A release keeps no timings (Work.lua, TimeMs) and no line of ours, so take none.
-	if ns.module.release then ns.Perf, ns.Withheld = nil, nil end
+	-- The kit keeps no timings in a release (Work.lua, TimeMs), so take none.
+	if ns.module.release then ns.Perf = nil end
+	if not toolkit:Keeps(ns.module, "sparkle withheld") then ns.Withheld = nil end
 	-- A tester build keeps no zoom line, so it has no camera hooks.
 	if toolkit.IsTester(ns.module) then return end
 	CreateFrame("Frame"):SetScript("OnUpdate", CountFrame)

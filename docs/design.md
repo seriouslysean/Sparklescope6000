@@ -55,7 +55,8 @@ Chests:
 - It turns the Interact Key on only with Auto Enable Interact Key checked, which is off by default.
   - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the others, so they follow it.
   - Blizzard's checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
-  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value.
+  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value, unless another of the toolkit's addons still holds the key.
+  - Known gap: the kit's letting go raises no event. When the last addon holding the key lets go and this addon's own option is off, the plates, range and arc stay held until a login, reload, the end of combat or an option change. Nothing is picked with the key off, so nothing shows. It matters if a held value is ever seen to do something then.
   - Untested in game: whether that callback taints the settings window.
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).

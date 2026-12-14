@@ -18,6 +18,7 @@ local CURSOR_KIND = {
 
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
+local INTERACT_LOWER = INTERACT:lower()
 -- What the keyboard holds while any kind is on, shared with the toolkit's other addons, which can want the same ones.
 -- The Interact Key is held only with its option on, and comes first, so the others see it held.
 -- The range and arc are the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
@@ -441,7 +442,7 @@ local events = {
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
-		if type(name) == "string" and name:lower() == INTERACT:lower() then updateHoldsLater() end
+		if type(name) == "string" and name:lower() == INTERACT_LOWER then updateHoldsLater() end
 	end,
 	-- Next frame, after the kit lets go of what combat kept: the other values follow the Interact Key.
 	PLAYER_REGEN_ENABLED = updateHoldsLater,

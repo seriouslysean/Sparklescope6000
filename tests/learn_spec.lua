@@ -233,19 +233,22 @@ describe("chest learning", function()
 		end)
 	end
 
-	it("logs once why a picked object does not sparkle in a tester build, and nothing in a release", function()
-		local client, ns = Load({ picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, build = "tester",
-			version = "v0.1.0-beta.1", account = { watch = true } })
-		for _ = 1, 2 do
-			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
-			client.NextFrame()
-		end
-		assert.are.same({}, client.errors)
-		local log = table.concat(ns.account.devLog or {}, "\n")
-		local _, lines = log:gsub("sparkle withheld", "")
-		assert.are.equal(testerBuild and 1 or 0, lines)
-		if testerBuild then assert.is_truthy(log:match("sparkle withheld[^\n]*142075[^\n]*reason=other_cursor")) end
-	end)
+	local versions = { { name = "once in a beta", version = "v0.1.0-beta.1", lines = testerBuild and 1 or 0 },
+		{ name = "never in a release", version = "v0.1.0", lines = 0 } }
+	for _, case in ipairs(versions) do
+		it("logs why a picked object does not sparkle " .. case.name, function()
+			local client, ns = Load({ picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, build = "tester",
+				version = case.version, account = { watch = true } })
+			for _ = 1, 2 do
+				client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+				client.NextFrame()
+			end
+			assert.are.same({}, client.errors)
+			local log = table.concat(ns.account.devLog or {}, "\n")
+			local _, lines = log:gsub("sparkle withheld[^\n]*142075[^\n]*reason=other_cursor", "")
+			assert.are.equal(case.lines, lines)
+		end)
+	end
 end)
 
 describe("chest forgetting", function()

@@ -6,7 +6,7 @@
 |---|---|
 | `schema` | Saved data layout number (7); the kit runs each migration step in order: 2 numbers found chests for the share, 3 folds `herbs` and `ore` into `nodes`, 4 moves the options to each character, 5 drops the source level, 6 does nothing now, 7 drops `interactOffTold` |
 | `heldCVars` | The kit's note of the game settings still held when a reload came in combat or on the gamepad interface, read and cleared at the next load |
-| `newCharacter` | The account's options before step 4, copied to each character on its first load |
+| `newCharacter` | The account's options before step 4, copied to each character on its first load. It, the account and a character can hold an old `shareFinds`; nothing reads it |
 | `found.chests[objectID]` | Chests this account opened: `{ rev = revision }`; never shipped. A save may hold a `t` (older builds, migration step 2); nothing reads it |
 | `shared.chests[objectID]` | Chests a group, guild or friend opened (`true`); kept apart from found. One this account then opens becomes its own find and is sent; only rows it has not opened are never sent on. Dropped when this account opens it and its loot holds a quest item |
 | `exchange` | The share's collection ID, revision and each peer's cursor (toolkit docs/sharing.md) |
