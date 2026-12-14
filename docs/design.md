@@ -26,7 +26,7 @@ Chests:
 
 - Chests show the same cursor as chairs and benches. The client has no list of them: they are server objects, and its `GameObjects` table holds none. Object tooltips return no lines, and no vignette marks them.
 - So a chest is learned the first time it is opened: the object the Interact Key picked when `LOOT_READY` or `LOOT_OPENED` fired, once per loot window: auto loot can raise `LOOT_READY` alone (kit docs/game.md, "Names, loot and places"), with the plain interact cursor.
-- Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened again.
+- Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before, or shared by a friend, is forgotten when opened.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
 - Each loot opened with an object picked leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. Loot from a bag item, loot with the bobber picked, and a picked herb's or ore's own loot leave no `object looted` line. Every other outcome does: the chest outcomes and `other_cursor` (a picked object that is not a herb or ore), and `source_mismatch` (loot that is not the pick's, whatever is picked). Each line holds:
@@ -132,7 +132,7 @@ The scene's camera sits behind and above the swarm and looks at it, placed as Bl
 | View | 0.78 | Set with distance 12 to keep that framing. No measurement stands behind the value itself |
 | Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye on the Mac with the mouse wheel |
 
-The drop below the plate (`DROP`), the ore's and the bobber's looks (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
+The drop below the plate (`DROP`), the ore's and the bobber's looks (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
 
 ## Zoom
 

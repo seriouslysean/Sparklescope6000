@@ -49,7 +49,6 @@ local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 12
 local PARTICLE_SCALE = 2.67
 -- The effect has a fixed number of fireflies, so more come from copies. Each is turned an equal share of a circle
 -- about the upright axis through the shared centre, so they surround the object evenly and stay centred on it.
-local SWARMS = 3
 -- A close, a middle and a far swarm, one entry per swarm: each sits that far toward the camera along its line of
 -- sight, so all three stay centred on the object, and its fireflies are drawn at that size, so depth reads.
 local SWARM_LAYERS = { { depth = 1.5, size = 1.25 }, { depth = 0, size = 1 }, { depth = -1.5, size = 0.75 } }
@@ -99,13 +98,13 @@ local function Build()
 	sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
 	local x, y, z = sparkle:GetCameraForward()
 	sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
-	for swarm = 0, SWARMS - 1 do
+	for index, layer in ipairs(SWARM_LAYERS) do
+		local swarm = index - 1
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
-		local layer = SWARM_LAYERS[swarm + 1]
 		actor:SetPosition(-x * layer.depth, -y * layer.depth, -z * layer.depth)
 		actor:SetParticleOverrideScale(PARTICLE_SCALE * layer.size)
-		actor:SetYaw(swarm * 2 * math.pi / SWARMS)
+		actor:SetYaw(swarm * 2 * math.pi / #SWARM_LAYERS)
 		actor:SetModelByFileID(EFFECT)
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
@@ -357,21 +356,15 @@ local function Loot()
 end
 
 -- A quest object opens only on its quest, and the game sparkles it then: never learn one.
-local function Settle(id, questItem)
-	local source = Read(GetLootSourceInfo(1))
-	if not source or source ~= UnitGUID(PICK) then return "source_mismatch" end
+local function Settle(id, source, questItem)
+	if source ~= UnitGUID(PICK) then return "source_mismatch" end
 	-- A herb or ore node can drop a quest item too, so check the cursor first.
 	local kind = CURSOR_KIND[Cursor(PICK)]
 	if NEEDS[kind] then return kind end
-	local found = ns.account.found.chests[id] ~= nil
-	if questItem then
-		if not found then return "quest_object" end
-		ns.ForgetChest(id)
-		return "forgotten"
-	end
+	if questItem then return ns.ForgetChest(id) and "forgotten" or "quest_object" end
 	if kind ~= "interact" then return "other_cursor" end
 	-- Every peer ships the list, so a listed chest is neither saved nor sent.
-	if found or ns.chestList[id] then return "known" end
+	if ns.account.found.chests[id] or ns.chestList[id] then return "known" end
 	local new = not ns.KnownChest(id)
 	ns.FoundChest(id)
 	return new and "learned" or "known"
@@ -391,7 +384,7 @@ local function Learn(_, isFromItem)
 	local id = ObjectID(PICK)
 	if not id or id == BOBBER_ID then return end
 	local loot, questItem = Loot()
-	local outcome = Settle(id, questItem)
+	local outcome = Settle(id, source, questItem)
 	if NEEDS[outcome] then
 		-- Herbs and ore cannot grow the chest list, so a tester build keeps neither the line nor the spot.
 		toolkit:Trace(ns.module, "node looted", "id", id, "outcome", outcome, "loot", loot)

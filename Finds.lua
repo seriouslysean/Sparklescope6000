@@ -41,10 +41,13 @@ function ns.FoundChest(id)
 	ns.share:Mark(entry, { id = id })
 end
 
--- Drop a quest object learned by mistake and stop sending it.
+-- Drop a quest object taken for a chest, here or by a friend, and stop sending our own. Returns whether one was kept.
 function ns.ForgetChest(id)
-	ns.share:Forget(ns.account.found.chests[id])
-	ns.account.found.chests[id] = nil
+	local found, shared = ns.account.found.chests, ns.account.shared.chests
+	if not found[id] and not shared[id] then return false end
+	if found[id] then ns.share:Forget(found[id]) end
+	found[id], shared[id] = nil, nil
+	return true
 end
 
 -- Every known chest sparkles, whoever found it: no source level to choose. The list is on for everyone, an

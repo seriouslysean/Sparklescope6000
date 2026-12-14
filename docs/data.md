@@ -29,7 +29,7 @@
 
 ## Sharing
 
-- Prefixes `Sparkle1` and `Sparkle1D`: the addon's name is 16 characters, the kit's prefix limit (`Share.lua`, `MAX_PREFIX_LENGTH`; Blizzard's docs state none, `ChatInfoDocumentation.lua:469-482`).
+- The share's name is `Sparkle` (`Finds.lua`). The kit builds both message prefixes from it (`Share.lua`, `NewShare`). The addon's name is 16 characters, the kit's prefix limit (`Share.lua`, `MAX_PREFIX_LENGTH`; Blizzard's docs state none, `ChatInfoDocumentation.lua:469-482`).
 - A row is `{ k = "chest", o = objectID }`. A receiver keeps it only if `o` is a whole number.
 - Nothing else of a find is sent: no names, places or times.
 - The exchange carries one collection ID for the whole account, so others can tell its characters are one player. With Share My Finds off, it is not sent; the switch is one for the account (toolkit decision 0103).

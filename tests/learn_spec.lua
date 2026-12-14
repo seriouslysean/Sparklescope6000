@@ -55,6 +55,7 @@
 --     though the pick still had no plate.
 -- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
 -- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
+-- 36. A quest crate a friend had shared as a chest kept sparkling after the player's own loot showed what it was.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -248,6 +249,25 @@ describe("chest forgetting", function()
 		assert.is_nil(ns.account.found.chests[2852])
 		assert.are.same({}, (ns.share:Since(0, 64)))
 	end)
+
+	-- The player may have opened it before too, so a case keeps it as their own find as well.
+	for _, own in ipairs({ false, true }) do
+		it("stops the sparkle on a friend's shared chest whose loot is a quest item" .. (own and ", found here too" or ""),
+			function()
+				local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID, loot = { true } })
+				ns.chestList[2852] = nil -- on no list, so only finds make it known
+				if own then ns.FoundChest(2852) end
+				ns.share:Merge({ { k = "chest", o = 2852 } })
+				client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+				client.NextFrame()
+				assert.is_true(client.sparkle.shown)
+				client.Fire("LOOT_OPENED", false, false)
+				assert.are.same({}, client.errors)
+				assert.is_false(client.sparkle.shown)
+				assert.are.same({}, ns.account.shared.chests)
+				assert.are.same({}, ns.account.found.chests)
+			end)
+	end
 end)
 
 describe("a chest on the shipped list", function()
