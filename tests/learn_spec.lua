@@ -59,6 +59,7 @@
 -- 37. A tester's log could not say why an object did not sparkle.
 -- 38. Putting a fishing pole away let go of the Interact Key value Tackletron shared with this addon, so sparkles stopped
 --     on keyboard with Auto Enable Interact Key still checked.
+-- 39. Only the size-64 cursor names were known, so with another Cursor Size nothing sparkled.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -321,6 +322,10 @@ describe("the sparkle", function()
 			shown = true },
 		{ name = "stays off an unknown object with the plain interact cursor", picked = HIDDEN_GUID,
 			cursor = INTERACT_CURSOR },
+		{ name = "shows on a herb with the small cursor", picked = HERB_GUID, cursor = "Cursor Crosshair_GatherHerbs_32",
+			shown = true },
+		{ name = "shows on a known chest with the largest cursor", picked = CHEST_GUID,
+			cursor = "Cursor Crosshair_Interact_128", shown = true },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()

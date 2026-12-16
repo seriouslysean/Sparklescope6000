@@ -10,10 +10,11 @@ local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 -- Herbs and ore share one checkbox: each shows only with its profession.
 local NEEDS = { herbs = HERBALISM_LINE, ore = MINING_LINE }
 -- Each kind's cursor in reach and out of reach ("Unable"); other cursors (mail, vendors, quests) are not ours.
+-- Keyed without the size: each comes in 32 to 128, by the Cursor Size setting (docs/design.md).
 local CURSOR_KIND = {
-	["Cursor Crosshair_GatherHerbs_64"] = "herbs", ["Cursor Crosshair_UnableGatherHerbs_64"] = "herbs",
-	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
-	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
+	["cursor crosshair_gatherherbs"] = "herbs", ["cursor crosshair_unablegatherherbs"] = "herbs",
+	["cursor crosshair_mine"] = "ore", ["cursor crosshair_unablemine"] = "ore",
+	["cursor crosshair_interact"] = "interact", ["cursor crosshair_unableinteract"] = "interact",
 }
 
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
@@ -122,6 +123,12 @@ end
 -- For the working build's measurements: the same read a release makes.
 ns.Cursor = Cursor
 
+-- The picked object's cursor kind, or nil. The art's case differs from sheet to sheet.
+local function CursorKind(unit)
+	local cursor = Cursor(unit)
+	return cursor and CURSOR_KIND[(cursor:lower():gsub("_%d+$", ""))]
+end
+
 -- GetProfessions leaves an empty slot nil, so pairs, not ipairs, which stops at the first gap. Every update
 -- asks, so keep the answers until SKILL_LINES_CHANGED.
 local function Knows(skillLine)
@@ -147,7 +154,7 @@ local function Kind(unit, id)
 	local gathers = ns.db.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
 	local chest = id and ns.db.chests ~= false and ns.KnownChest(id)
 	if not gathers and not chest then return nil, "not_wanted" end
-	local kind = CURSOR_KIND[Cursor(unit)]
+	local kind = CursorKind(unit)
 	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind end
 	if chest and kind == "interact" then return "chest" end
 	return nil, "other_cursor"
@@ -348,7 +355,7 @@ end
 local function Settle(id, source, questItem)
 	if source ~= UnitGUID(PICK) then return "source_mismatch" end
 	-- A herb or ore node can drop a quest item too, so check the cursor first.
-	local kind = CURSOR_KIND[Cursor(PICK)]
+	local kind = CursorKind(PICK)
 	if NEEDS[kind] then return kind end
 	if questItem then return ns.ForgetChest(id) and "forgotten" or "quest_object" end
 	if kind ~= "interact" then return "other_cursor" end
