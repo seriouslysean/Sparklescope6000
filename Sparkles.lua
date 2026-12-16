@@ -126,7 +126,7 @@ ns.Cursor = Cursor
 -- The picked object's cursor kind, or nil. The art's case differs from sheet to sheet.
 local function CursorKind(unit)
 	local cursor = Cursor(unit)
-	return cursor and CURSOR_KIND[(cursor:lower():gsub("_%d+$", ""))]
+	return type(cursor) == "string" and CURSOR_KIND[(cursor:lower():gsub("_%d+$", ""))] or nil
 end
 
 -- GetProfessions leaves an empty slot nil, so pairs, not ipairs, which stops at the first gap. Every update
