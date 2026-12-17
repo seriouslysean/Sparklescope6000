@@ -65,8 +65,15 @@ local CLOSEST_ZOOM = 5
 -- The zoom has no event, and the camera eases to a new zoom over several frames: follow it every frame
 -- until it holds still this long.
 local SETTLE_SECONDS = 0.3
+-- A swarm that pops in at full size looks too large on a far pick, whose distance cannot be read. It grows and fades
+-- in instead, eased out as Blizzard's toasts are (Blizzard_CovenantToasts/Blizzard_CovenantRenownToast.xml), and
+-- leaves by the same animation played in reverse, as the bag fly-in is (Blizzard_MainMenuBarBagButtons/Shared/
+-- MainMenuBarBagButtons.lua).
+local FADE_SECONDS, FADE_SCALE = 0.3, 0.5
 
-local sparkle, cursorTexture, known, zoomScale, shownPlate, shownLook
+local sparkle, fade, cursorTexture, known, zoomScale, shownPlate, shownLook
+-- The plate the sparkle hangs from, kept while it leaves after the pick has gone.
+local heldPlate, Unparent
 -- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
 local awaitingPlate = false
 
@@ -107,6 +114,20 @@ local function Build()
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
+	fade = sparkle:CreateAnimationGroup()
+	local grow = fade:CreateAnimation("Scale")
+	grow:SetScaleFrom(FADE_SCALE, FADE_SCALE)
+	grow:SetScaleTo(1, 1)
+	local appear = fade:CreateAnimation("Alpha")
+	appear:SetFromAlpha(0)
+	appear:SetToAlpha(1)
+	for _, step in ipairs({ grow, appear }) do
+		step:SetDuration(FADE_SECONDS)
+		step:SetSmoothing("OUT")
+	end
+	fade:SetScript("OnFinished", function()
+		if fade:IsReverse() then Unparent() end
+	end)
 	if ns.Perf then ns.Perf("effect load", started) end
 	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
@@ -236,7 +257,7 @@ local function Show(plate, kind)
 	-- A plate can be reused for another kind.
 	local look = LOOKS[kind] or LOOK
 	if plate == shownPlate and look == shownLook then return end
-	shownPlate, shownLook = plate, look
+	shownPlate, shownLook, heldPlate = plate, look, plate
 	-- The game may refuse the parent (CheckAllowChangeParent; docs/design.md, "Drawing"): draw from UIParent then.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
@@ -247,19 +268,31 @@ local function Show(plate, kind)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
+	fade:Restart()
 	-- The camera may still be easing from a zoom that began with no sparkle shown.
 	stillFor = 0
 	follower:Show()
 end
 
-local function Hide()
-	if not shownPlate then return end
-	shownPlate = nil
+function Unparent()
+	heldPlate = nil
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
 	toolkit:Trace(ns.module, "sparkle unparented", "combat", (InCombatLockdown()))
 	follower:Hide()
+end
+
+-- At once when the plate goes, so the sparkle never rides a plate the game gives to another unit.
+local function Hide(atOnce)
+	if not heldPlate then return end
+	shownPlate = nil
+	if atOnce then
+		fade:Stop()
+		Unparent()
+	elseif not (fade:IsPlaying() and fade:IsReverse()) then
+		fade:Play(true)
+	end
 end
 
 --@debug@
@@ -431,9 +464,10 @@ local events = {
 	-- (Blizzard_NamePlates.lua, OnNamePlateRemoved), so read the pick on the next frame. Zooming close
 	-- removes and re-adds the pick's plate (docs/design.md, "Zoom").
 	NAME_PLATE_UNIT_REMOVED = function(unit)
-		if shownPlate and C_NamePlate.GetNamePlateForUnit(unit) == shownPlate then
-			Hide()
-			updateLater()
+		if heldPlate and C_NamePlate.GetNamePlateForUnit(unit) == heldPlate then
+			local wasShown = shownPlate
+			Hide(true)
+			if wasShown then updateLater() end
 		end
 	end,
 	LOOT_READY = Learn,
