@@ -87,8 +87,8 @@ Chests:
   - Fireflies are small points of light, so they look right at any distance. A larger burst looks too big far away.
   - With the camera turning, fireflies stay on the object. An effect that sits on the object in the world, such as the loot glitter, slides off a frame drawn over the plate.
 - Its size cannot follow the distance: the plate stays at full scale and alpha at every distance (measured walking toward and away from a herb, 2026-11-26), and no distance is readable for objects. The camera zoom scales it ("Zoom").
-  - It grows from half size and fades in over 0.3 s, eased out, so a far pick does not pop in too large. It leaves the same way in reverse.
-  - It goes at once when the plate is removed, so it never rides a plate the game gives to another unit.
+  - Known gap: on a far pick it pops in too large, sized for an object 6 yards ahead.
+  - A Scale and Alpha animation group on the sparkle's `ModelScene` leaves it drawn but unseen. Deck, 2026-12-16, build 2c4b3b1: herbs logged as shown, about 400 frames each, and no fireflies on screen.
   - Known gap: walking toward an object, the sparkle seems to shrink, since the object grows on screen and the sparkle keeps its size.
 - It is made with no parent and parented after. With the gamepad interface on, Blizzard's `CreateFrame` hook refreshes the navigation of the parent passed and leaves a parentless frame alone (`Blizzard_GamepadSmartNavigation/SmartNavigation.lua:260-264`, `:1799-1803`).
 - Other nameplate addons are not supported: the sparkle hangs on the base plate the client places (`C_NamePlate.GetNamePlateForUnit`, `Blizzard_NamePlates.lua:158-175`), and an addon that hides or rescales it, or sets `SoftTargetIconGameObject` to 0, moves or removes the sparkle.
