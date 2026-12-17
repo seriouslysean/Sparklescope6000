@@ -172,8 +172,9 @@ local function Load(state)
 					return step
 				end
 				function group.SetScript(_, name, handler) group.scripts[name] = handler end
-				function group.Play() group.playing, group.left = true, group.duration end
-				group.Restart = group.Play
+				function group.Play(_, reverse) group.playing, group.left, group.reverse = true, group.duration, reverse == true end
+				function group.Restart() group.Play(group, false) end
+				function group.IsReverse() return group.reverse == true end
 				function group.Stop() group.playing = false end
 				function group.IsPlaying() return group.playing == true end
 				return group

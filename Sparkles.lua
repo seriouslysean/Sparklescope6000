@@ -67,10 +67,11 @@ local CLOSEST_ZOOM = 5
 local SETTLE_SECONDS = 0.3
 -- A swarm that pops in at full size looks too large on a far pick, whose distance cannot be read. It grows and fades
 -- in instead, eased out as Blizzard's toasts are (Blizzard_CovenantToasts/Blizzard_CovenantRenownToast.xml), and
--- leaves the same way in reverse.
+-- leaves by the same animation played in reverse, as the bag fly-in is (Blizzard_MainMenuBarBagButtons/Shared/
+-- MainMenuBarBagButtons.lua).
 local FADE_SECONDS, FADE_SCALE = 0.3, 0.5
 
-local sparkle, entrance, leaving, cursorTexture, known, zoomScale, shownPlate, shownLook
+local sparkle, fade, cursorTexture, known, zoomScale, shownPlate, shownLook
 -- The plate the sparkle hangs from, kept while it leaves after the pick has gone.
 local heldPlate, Unparent
 -- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
@@ -84,22 +85,6 @@ end
 local function ObjectID(unit)
 	local kind, id = toolkit.GUID(UnitGUID(unit))
 	return kind == "GameObject" and id or nil
-end
-
--- The sparkle's scale and alpha, eased from one pair to the other.
-local function Fade(fromScale, toScale, fromAlpha, toAlpha, smoothing)
-	local group = sparkle:CreateAnimationGroup()
-	local size = group:CreateAnimation("Scale")
-	size:SetScaleFrom(fromScale, fromScale)
-	size:SetScaleTo(toScale, toScale)
-	local alpha = group:CreateAnimation("Alpha")
-	alpha:SetFromAlpha(fromAlpha)
-	alpha:SetToAlpha(toAlpha)
-	for _, step in ipairs({ size, alpha }) do
-		step:SetDuration(FADE_SECONDS)
-		step:SetSmoothing(smoothing)
-	end
-	return group
 end
 
 -- Loading the effect stalls its frame (1.4 to 7.1 ms on the Deck, build a375cf5; docs/design.md, "Cost"): load it
@@ -129,9 +114,20 @@ local function Build()
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
-	entrance = Fade(FADE_SCALE, 1, 0, 1, "OUT")
-	leaving = Fade(1, FADE_SCALE, 1, 0, "IN")
-	leaving:SetScript("OnFinished", Unparent)
+	fade = sparkle:CreateAnimationGroup()
+	local grow = fade:CreateAnimation("Scale")
+	grow:SetScaleFrom(FADE_SCALE, FADE_SCALE)
+	grow:SetScaleTo(1, 1)
+	local appear = fade:CreateAnimation("Alpha")
+	appear:SetFromAlpha(0)
+	appear:SetToAlpha(1)
+	for _, step in ipairs({ grow, appear }) do
+		step:SetDuration(FADE_SECONDS)
+		step:SetSmoothing("OUT")
+	end
+	fade:SetScript("OnFinished", function()
+		if fade:IsReverse() then Unparent() end
+	end)
 	if ns.Perf then ns.Perf("effect load", started) end
 	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
@@ -262,7 +258,6 @@ local function Show(plate, kind)
 	local look = LOOKS[kind] or LOOK
 	if plate == shownPlate and look == shownLook then return end
 	shownPlate, shownLook, heldPlate = plate, look, plate
-	leaving:Stop()
 	-- The game may refuse the parent (CheckAllowChangeParent; docs/design.md, "Drawing"): draw from UIParent then.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
@@ -273,7 +268,7 @@ local function Show(plate, kind)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
-	entrance:Restart()
+	fade:Restart()
 	-- The camera may still be easing from a zoom that began with no sparkle shown.
 	stillFor = 0
 	follower:Show()
@@ -292,12 +287,11 @@ end
 local function Hide(atOnce)
 	if not heldPlate then return end
 	shownPlate = nil
-	entrance:Stop()
 	if atOnce then
-		leaving:Stop()
+		fade:Stop()
 		Unparent()
-	elseif not leaving:IsPlaying() then
-		leaving:Play()
+	elseif not (fade:IsPlaying() and fade:IsReverse()) then
+		fade:Play(true)
 	end
 end
 
