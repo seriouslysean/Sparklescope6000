@@ -65,8 +65,11 @@ local CLOSEST_ZOOM = 5
 -- The zoom has no event, and the camera eases to a new zoom over several frames: follow it every frame
 -- until it holds still this long.
 local SETTLE_SECONDS = 0.3
+-- A swarm that pops in at full size looks too large on a far pick, whose distance cannot be read. It grows and fades
+-- in instead, eased out as Blizzard's toasts are (Blizzard_CovenantToasts/Blizzard_CovenantRenownToast.xml).
+local ENTRANCE_SECONDS, ENTRANCE_FROM_SCALE = 0.3, 0.5
 
-local sparkle, cursorTexture, known, zoomScale, shownPlate, shownLook
+local sparkle, entrance, cursorTexture, known, zoomScale, shownPlate, shownLook
 -- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
 local awaitingPlate = false
 
@@ -107,6 +110,17 @@ local function Build()
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
+	entrance = sparkle:CreateAnimationGroup()
+	local grow = entrance:CreateAnimation("Scale")
+	grow:SetScaleFrom(ENTRANCE_FROM_SCALE, ENTRANCE_FROM_SCALE)
+	grow:SetScaleTo(1, 1)
+	local fade = entrance:CreateAnimation("Alpha")
+	fade:SetFromAlpha(0)
+	fade:SetToAlpha(1)
+	for _, step in ipairs({ grow, fade }) do
+		step:SetDuration(ENTRANCE_SECONDS)
+		step:SetSmoothing("OUT")
+	end
 	if ns.Perf then ns.Perf("effect load", started) end
 	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
@@ -247,6 +261,7 @@ local function Show(plate, kind)
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
+	entrance:Restart()
 	-- The camera may still be easing from a zoom that began with no sparkle shown.
 	stillFor = 0
 	follower:Show()
@@ -255,6 +270,7 @@ end
 local function Hide()
 	if not shownPlate then return end
 	shownPlate = nil
+	entrance:Stop()
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
