@@ -127,13 +127,24 @@ local function Load(state)
 		if delay == 0 then queued[#queued + 1] = fn end
 	end }, { __index = timers })
 	-- A frame of the game: its timers, then each shown frame's OnUpdate, where the kit runs coalesced work.
-	local drawn = {}
-	function client.NextFrame()
+	local drawn, animations = {}, {}
+	-- A frame lasts 0.02 s unless the spec says how long.
+	function client.NextFrame(elapsed)
+		elapsed = elapsed or 0.02
 		local now = queued
 		queued = {}
 		for _, fn in ipairs(now) do fn() end
 		for _, frame in ipairs(drawn) do
-			if frame.shown and frame.scripts.OnUpdate then frame.scripts.OnUpdate(frame, 0.02) end
+			if frame.shown and frame.scripts.OnUpdate then frame.scripts.OnUpdate(frame, elapsed) end
+		end
+		for _, group in ipairs(animations) do
+			if group.playing then
+				group.left = group.left - elapsed
+				if group.left <= 0 then
+					group.playing = false
+					if group.scripts.OnFinished then group.scripts.OnFinished(group) end
+				end
+			end
 		end
 	end
 	GetCameraZoom = function() return 15 end -- the size follows a number, not a stand-in table
@@ -152,6 +163,21 @@ local function Load(state)
 		if kind == "ModelScene" then
 			client.sparkle = frame
 			function frame:GetCameraForward() return 1, 0, 0 end
+			function frame:CreateAnimationGroup()
+				local group = { scripts = {}, duration = 0 }
+				animations[#animations + 1] = group
+				function group.CreateAnimation()
+					local step = setmetatable({}, { __index = function() return function() end end })
+					function step.SetDuration(_, seconds) group.duration = math.max(group.duration, seconds) end
+					return step
+				end
+				function group.SetScript(_, name, handler) group.scripts[name] = handler end
+				function group.Play() group.playing, group.left = true, group.duration end
+				group.Restart = group.Play
+				function group.Stop() group.playing = false end
+				function group.IsPlaying() return group.playing == true end
+				return group
+			end
 		end
 		return frame
 	end
@@ -285,6 +311,7 @@ describe("chest forgetting", function()
 				client.NextFrame()
 				assert.is_true(client.sparkle.shown)
 				client.Fire("LOOT_OPENED", false, false)
+				client.NextFrame(1)
 				assert.are.same({}, client.errors)
 				assert.is_false(client.sparkle.shown)
 				assert.are.same({}, ns.account.shared.chests)
@@ -711,6 +738,34 @@ describe("the pick's plate removed", function()
 			client.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate1")
 			if not case.plateBack then C_NamePlate.GetNamePlateForUnit = function() return nil end end
 			for _ = 1, case.frames do client.NextFrame() end
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.shown, client.sparkle.shown == true)
+		end)
+	end
+end)
+
+describe("a pick lost", function()
+	local cases = {
+		{ name = "leaves the sparkle up while it fades out", wait = 0, shown = true },
+		{ name = "takes the sparkle away once it has faded out", wait = 1, shown = false },
+		{ name = "keeps the sparkle when the object is picked again as it fades out", wait = 1, again = true,
+			shown = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local state = { picked = HERB_GUID, cursor = HERB_CURSOR }
+			local client = Load(state)
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			state.picked = nil
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			if case.again then
+				state.picked = HERB_GUID
+				client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+				client.NextFrame()
+			end
+			if case.wait > 0 then client.NextFrame(case.wait) end
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.shown, client.sparkle.shown == true)
 		end)

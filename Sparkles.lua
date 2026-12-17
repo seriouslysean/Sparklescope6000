@@ -66,10 +66,13 @@ local CLOSEST_ZOOM = 5
 -- until it holds still this long.
 local SETTLE_SECONDS = 0.3
 -- A swarm that pops in at full size looks too large on a far pick, whose distance cannot be read. It grows and fades
--- in instead, eased out as Blizzard's toasts are (Blizzard_CovenantToasts/Blizzard_CovenantRenownToast.xml).
-local ENTRANCE_SECONDS, ENTRANCE_FROM_SCALE = 0.3, 0.5
+-- in instead, eased out as Blizzard's toasts are (Blizzard_CovenantToasts/Blizzard_CovenantRenownToast.xml), and
+-- leaves the same way in reverse.
+local FADE_SECONDS, FADE_SCALE = 0.3, 0.5
 
-local sparkle, entrance, cursorTexture, known, zoomScale, shownPlate, shownLook
+local sparkle, entrance, leaving, cursorTexture, known, zoomScale, shownPlate, shownLook
+-- The plate the sparkle hangs from, kept while it leaves after the pick has gone.
+local heldPlate, Unparent
 -- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
 local awaitingPlate = false
 
@@ -81,6 +84,22 @@ end
 local function ObjectID(unit)
 	local kind, id = toolkit.GUID(UnitGUID(unit))
 	return kind == "GameObject" and id or nil
+end
+
+-- The sparkle's scale and alpha, eased from one pair to the other.
+local function Fade(fromScale, toScale, fromAlpha, toAlpha, smoothing)
+	local group = sparkle:CreateAnimationGroup()
+	local size = group:CreateAnimation("Scale")
+	size:SetScaleFrom(fromScale, fromScale)
+	size:SetScaleTo(toScale, toScale)
+	local alpha = group:CreateAnimation("Alpha")
+	alpha:SetFromAlpha(fromAlpha)
+	alpha:SetToAlpha(toAlpha)
+	for _, step in ipairs({ size, alpha }) do
+		step:SetDuration(FADE_SECONDS)
+		step:SetSmoothing(smoothing)
+	end
+	return group
 end
 
 -- Loading the effect stalls its frame (1.4 to 7.1 ms on the Deck, build a375cf5; docs/design.md, "Cost"): load it
@@ -110,17 +129,9 @@ local function Build()
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
 	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
-	entrance = sparkle:CreateAnimationGroup()
-	local grow = entrance:CreateAnimation("Scale")
-	grow:SetScaleFrom(ENTRANCE_FROM_SCALE, ENTRANCE_FROM_SCALE)
-	grow:SetScaleTo(1, 1)
-	local fade = entrance:CreateAnimation("Alpha")
-	fade:SetFromAlpha(0)
-	fade:SetToAlpha(1)
-	for _, step in ipairs({ grow, fade }) do
-		step:SetDuration(ENTRANCE_SECONDS)
-		step:SetSmoothing("OUT")
-	end
+	entrance = Fade(FADE_SCALE, 1, 0, 1, "OUT")
+	leaving = Fade(1, FADE_SCALE, 1, 0, "IN")
+	leaving:SetScript("OnFinished", Unparent)
 	if ns.Perf then ns.Perf("effect load", started) end
 	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
@@ -250,7 +261,8 @@ local function Show(plate, kind)
 	-- A plate can be reused for another kind.
 	local look = LOOKS[kind] or LOOK
 	if plate == shownPlate and look == shownLook then return end
-	shownPlate, shownLook = plate, look
+	shownPlate, shownLook, heldPlate = plate, look, plate
+	leaving:Stop()
 	-- The game may refuse the parent (CheckAllowChangeParent; docs/design.md, "Drawing"): draw from UIParent then.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
 	if not parented then sparkle:SetParent(UIParent) end
@@ -267,15 +279,26 @@ local function Show(plate, kind)
 	follower:Show()
 end
 
-local function Hide()
-	if not shownPlate then return end
-	shownPlate = nil
-	entrance:Stop()
+function Unparent()
+	heldPlate = nil
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
 	toolkit:Trace(ns.module, "sparkle unparented", "combat", (InCombatLockdown()))
 	follower:Hide()
+end
+
+-- At once when the plate goes, so the sparkle never rides a plate the game gives to another unit.
+local function Hide(atOnce)
+	if not heldPlate then return end
+	shownPlate = nil
+	entrance:Stop()
+	if atOnce then
+		leaving:Stop()
+		Unparent()
+	elseif not leaving:IsPlaying() then
+		leaving:Play()
+	end
 end
 
 --@debug@
@@ -447,9 +470,10 @@ local events = {
 	-- (Blizzard_NamePlates.lua, OnNamePlateRemoved), so read the pick on the next frame. Zooming close
 	-- removes and re-adds the pick's plate (docs/design.md, "Zoom").
 	NAME_PLATE_UNIT_REMOVED = function(unit)
-		if shownPlate and C_NamePlate.GetNamePlateForUnit(unit) == shownPlate then
-			Hide()
-			updateLater()
+		if heldPlate and C_NamePlate.GetNamePlateForUnit(unit) == heldPlate then
+			local wasShown = shownPlate
+			Hide(true)
+			if wasShown then updateLater() end
 		end
 	end,
 	LOOT_READY = Learn,
