@@ -27,12 +27,13 @@ Chests:
 - Chests show the same cursor as chairs and benches. The client has no list of them: they are server objects, and its `GameObjects` table holds none. Object tooltips return no lines, and no vignette marks them.
 - So a chest is learned the first time it is opened: the object the Interact Key picked when `LOOT_READY` or `LOOT_OPENED` fired, once per loot window: auto loot can raise `LOOT_READY` alone (kit docs/game.md, "Names, loot and places"), with the plain interact cursor.
 - Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before, or shared by a friend, is forgotten when opened.
+- Loot of only Reagent class items is a book's, so it teaches nothing, and one learned before is forgotten when opened. 40 of the 46 Reagent class items are the library's books, each found once (Forever ItemSparse, 1.60.1.71542). Mac, 2026-12-18: a Book (463214) and a Manual (423896) had been learned.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
 - Each loot opened with an object picked leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. Loot from a bag item, loot with the bobber picked, and a picked herb's or ore's own loot leave no `object looted` line. Every other outcome does: the chest outcomes and `other_cursor` (a picked object that is not a herb or ore), and `source_mismatch` (loot that is not the pick's, whatever is picked). Each line holds:
   - `id` and `object_name`;
   - `loot`: each item's ID, `q` after a quest item, `x` and the count past one, `coin` for money;
-  - `outcome`: `learned`, `known`, `quest_object`, `forgotten`, `other_cursor` or `source_mismatch`;
+  - `outcome`: `learned`, `known`, `quest_object`, `book`, `forgotten`, `other_cursor` or `source_mismatch`;
   - the map and the spot where the player stood.
 - A herb or ore gathered leaves a `node looted` line (`id`, `outcome` `herbs` or `ore`, `loot`) in a working build only: it cannot grow the list.
 - The first chest of each kind does not sparkle, except the 241 on the shipped list (docs/data.md, "Chest list").

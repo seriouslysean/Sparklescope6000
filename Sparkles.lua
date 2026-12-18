@@ -331,33 +331,42 @@ local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
 ns.UpdateLater = updateLater
 
 -- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
--- Word form: docs/design.md, "How each kind is recognized".
+-- Loot of only Reagent class items is a book's: 40 of the 46 such items are the library's books (Forever
+-- ItemSparse, 1.60.1.71542), each a one-time find. Word form: docs/design.md, "How each kind is recognized".
 local function Loot()
 	local slots = GetNumLootItems()
-	if not toolkit.Readable(slots) then return "?", false end
-	local words, questItem = {}, false
+	if not toolkit.Readable(slots) then return "?", false, false end
+	local words, questItem, book = {}, false, true
 	for slot = 1, slots do
 		local _, _, quantity, _, _, _, isQuestItem, _, _, isCoin = GetLootSlotInfo(slot)
 		local word = "coin"
-		if not Read(isCoin) then
+		if Read(isCoin) then
+			book = false
+		else
 			local link = Read(GetLootSlotLink(slot))
-			local itemID = Read(link and C_Item.GetItemInfoInstant(link))
+			local itemID, classID
+			if link then
+				local id, _, _, _, _, class = C_Item.GetItemInfoInstant(link)
+				itemID, classID = Read(id), Read(class)
+			end
+			book = book and classID == Enum.ItemClass.Reagent
 			word = itemID and tostring(itemID) or "?"
 			if Read(isQuestItem) then word, questItem = word .. "q", true end
 			if Read(quantity) and quantity > 1 then word = word .. "x" .. quantity end
 		end
 		words[#words + 1] = word
 	end
-	return #words > 0 and table.concat(words, ",") or "-", questItem
+	return #words > 0 and table.concat(words, ",") or "-", questItem, book and #words > 0
 end
 
--- A quest object opens only on its quest, and the game sparkles it then: never learn one.
-local function Settle(id, source, questItem)
+-- A quest object opens only on its quest, and the game sparkles it then: never learn one. A book is found once.
+local function Settle(id, source, questItem, book)
 	if source ~= UnitGUID(PICK) then return "source_mismatch" end
 	-- A herb or ore node can drop a quest item too, so check the cursor first.
 	local kind = CursorKind(PICK)
 	if NEEDS[kind] then return kind end
 	if questItem then return ns.ForgetChest(id) and "forgotten" or "quest_object" end
+	if book then return ns.ForgetChest(id) and "forgotten" or "book" end
 	if kind ~= "interact" then return "other_cursor" end
 	-- Every peer ships the list, so a listed chest is neither saved nor sent.
 	if ns.account.found.chests[id] or ns.chestList[id] then return "known" end
@@ -379,8 +388,8 @@ local function Learn(_, isFromItem)
 	settledSource = source
 	local id = ObjectID(PICK)
 	if not id or id == BOBBER_ID then return end
-	local loot, questItem = Loot()
-	local outcome = Settle(id, source, questItem)
+	local loot, questItem, book = Loot()
+	local outcome = Settle(id, source, questItem, book)
 	if NEEDS[outcome] then
 		-- Herbs and ore cannot grow the chest list, so a tester build keeps neither the line nor the spot.
 		toolkit:Trace(ns.module, "node looted", "id", id, "outcome", outcome, "loot", loot)

@@ -60,6 +60,8 @@
 -- 38. Putting a fishing pole away let go of the Interact Key value Tackletron shared with this addon, so sparkles stopped
 --     on keyboard with Auto Enable Interact Key still checked.
 -- 39. Only the size-64 cursor names were known, so with another Cursor Size nothing sparkled.
+-- 40. A library book, found once and holding one Reagent class item, was learned and announced as a chest (Mac,
+--     2026-12-18).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -100,7 +102,12 @@ local function Load(state)
 		return nil, nil, 1, nil, 1, false, (state.loot or { false })[slot], nil, nil, false
 	end
 	GetLootSlotLink = function(slot) return "|Hitem:" .. (2588 + slot) .. "::::::::|h[Item]|h" end
-	C_Item = { GetItemInfoInstant = function(link) return tonumber(link:match("item:(%d+)")) end }
+	-- Item class 15 is Miscellaneous; a case names the items of another class.
+	C_Item = { GetItemInfoInstant = function(link)
+		local id = tonumber(link:match("item:(%d+)"))
+		return id, nil, nil, nil, nil, (state.classes or {})[id] or 15
+	end }
+	rawset(Enum, "ItemClass", { Reagent = 5 }) -- Blizzard_APIDocumentationGenerated/ItemConstantsDocumentation.lua
 	local metadata = C_AddOns.GetAddOnMetadata
 	C_AddOns.GetAddOnMetadata = function(addon, field)
 		if field == "X-Toolkit-Build" then return state.build end
@@ -176,11 +183,15 @@ describe("chest learning", function()
 			loot = { true, true }, learned = false },
 		{ name = "a quest item beside other loot marks a quest object, which teaches nothing", fromItem = false,
 			source = CHEST_GUID, loot = { true, false }, learned = false },
+		{ name = "loot of only a book teaches nothing", fromItem = false, source = CHEST_GUID, loot = { false },
+			classes = { [2589] = 5 }, learned = false },
+		{ name = "a book beside other loot still teaches the chest", fromItem = false, source = CHEST_GUID,
+			loot = { false, false }, classes = { [2589] = 5 }, learned = true },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = case.source, loot = case.loot,
-				account = { found = { chests = {} } }, character = case.character })
+				classes = case.classes, account = { found = { chests = {} } }, character = case.character })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 
 			client.Fire("LOOT_OPENED", false, case.fromItem)
@@ -253,19 +264,23 @@ describe("chest learning", function()
 end)
 
 describe("chest forgetting", function()
-	local function Opened(source)
+	local function Opened(source, classes)
 		local state = { picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID }
 		local client, ns = Load(state)
 		ns.chestList[2852] = nil -- on no list, so opening it saves it
 		client.Fire("LOOT_OPENED", false, false)
 		client.Fire("LOOT_CLOSED")
-		state.source, state.loot = source, { true }
+		state.source, state.loot = source, classes and { false } or { true }
+		state.classes = classes
 		client.Fire("LOOT_OPENED", false, false)
 		assert.are.same({}, client.errors)
 		return ns
 	end
 	it("keeps a learned chest when quest loot comes from another source", function()
 		assert.is_truthy(Opened(BAG_ITEM_GUID).account.found.chests[2852])
+	end)
+	it("forgets a chest whose own loot is only a book", function()
+		assert.is_nil(Opened(CHEST_GUID, { [2589] = 5 }).account.found.chests[2852])
 	end)
 	it("forgets a chest whose own loot is only quest items, and stops sending it", function()
 		local ns = Opened(CHEST_GUID)
