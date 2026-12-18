@@ -124,7 +124,7 @@ Cost:
 - An ore vein has its own look: a drop of 30 and 1.25 of the size, set by eye, 2026-12-10.
   - The Deck's camera wanted 22. The Mac's wanted 38. 30 is halfway.
   - The plate floats a fixed height above the object, so its gap on screen changes with the camera's angle. No API reads that angle (`cameraSavedPitch` does not follow the camera). So one drop cannot sit right from every angle.
-- The bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.45 of the size, both set by eye ("Camera"). Its height against Peacebloom's gives about 0.27.
+- The bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.75 of the size, both set by eye ("Camera"). Mac, 2026-12-18: 0.45 read too small. Its height against Peacebloom's gives about 0.27.
 - A shipped object-to-height table would be public data, opt-in only (kit rule 11), and needs its own decision first.
 
 ## Camera
