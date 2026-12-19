@@ -23,12 +23,25 @@ ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftT
 function ns.module.state()
 	local db = ns.db
 	return "gamepad_ui", toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
-		"bobber", db.bobber ~= false, "share", toolkit:SharesFinds(ns.module)
+		"bobber", db.bobber ~= false, "hold_interact", db.holdInteract == true,
+		"announce", db.announceChests ~= false
 end
 -- The chest list needs each looted object's spot. No watch handler runs: shipped code traces what is kept.
 ns.module.testerFacts = { place = true, position = true }
--- A setting changed answers "why did sparkles stop?" between two state lines.
-ns.module.testerKeep = { ["object looted"] = true, ["setting changed"] = true }
+-- A setting changed answers "why did sparkles stop?" between two state lines, and a sparkle withheld answers
+-- "why does this object not sparkle?".
+ns.module.testerKeep = { ["object looted"] = true, ["setting changed"] = true, ["sparkle withheld"] = true }
+
+-- Once a session for each object and reason: the same mailbox or chair is picked again and again.
+local withheld = {}
+function ns.Withheld(id, why)
+	-- No pick, or a creature, never sparkles.
+	if why == "not_object" then return end
+	local key = (id or "hidden") .. why
+	if withheld[key] then return end
+	withheld[key] = true
+	toolkit:Trace(ns.module, "sparkle withheld", "id", id or "hidden", "reason", why)
+end
 
 -- Timing for the module's per-event work, in a working build and a beta.
 function ns.Perf(name, started)
@@ -262,6 +275,7 @@ function ns.StartWorkingLog()
 	toolkit:StartLog(ns.module, ns.account, handlers)
 	-- The kit keeps no timings in a release (Work.lua, TimeMs), so take none.
 	if ns.module.release then ns.Perf = nil end
+	if not toolkit:Keeps(ns.module, "sparkle withheld") then ns.Withheld = nil end
 	-- A tester build keeps no zoom line, so it has no camera hooks.
 	if toolkit.IsTester(ns.module) then return end
 	CreateFrame("Frame"):SetScript("OnUpdate", CountFrame)

@@ -10,27 +10,26 @@ local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 -- Herbs and ore share one checkbox: each shows only with its profession.
 local NEEDS = { herbs = HERBALISM_LINE, ore = MINING_LINE }
 -- Each kind's cursor in reach and out of reach ("Unable"); other cursors (mail, vendors, quests) are not ours.
+-- Keyed without the size: each comes in 32 to 128, by the Cursor Size setting (docs/design.md).
 local CURSOR_KIND = {
-	["Cursor Crosshair_GatherHerbs_64"] = "herbs", ["Cursor Crosshair_UnableGatherHerbs_64"] = "herbs",
-	["Cursor Crosshair_Mine_64"] = "ore", ["Cursor Crosshair_UnableMine_64"] = "ore",
-	["Cursor Crosshair_Interact_64"] = "interact", ["Cursor Crosshair_UnableInteract_64"] = "interact",
+	["cursor crosshair_gatherherbs"] = "herbs", ["cursor crosshair_unablegatherherbs"] = "herbs",
+	["cursor crosshair_mine"] = "ore", ["cursor crosshair_unablemine"] = "ore",
+	["cursor crosshair_interact"] = "interact", ["cursor crosshair_unableinteract"] = "interact",
 }
 
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
--- What the keyboard holds while any kind is on. Each is held only above the player's own value.
+local INTERACT_LOWER = INTERACT:lower()
+-- What the keyboard holds while any kind is on, shared with the toolkit's other addons, which can want the same ones.
 -- The Interact Key is held only with its option on, and comes first, so the others see it held.
 -- The range and arc are the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
 -- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
--- The client refuses an addon's change to a secure setting in combat (docs/design.md, "Game settings").
 local HOLDS = {
-	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract", secure = true },
+	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract" },
 	{ cvar = PLATES, value = 1, name = "plates" },
-	{ cvar = "SoftTargetInteractRange", value = 20, name = "range", secure = true },
+	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
 	{ cvar = "SoftTargetInteractArc", value = 1, name = "arc" },
 }
-local HELD_LOWER = {}
-for _, hold in ipairs(HOLDS) do HELD_LOWER[hold.cvar:lower()] = true end
 
 -- The world's own fireflies: small points of light look right at any distance, and the distance cannot be read.
 local EFFECT = 190731 -- world/critter/fireflies/fireflies01.m2
@@ -39,17 +38,15 @@ local STAND = 0 -- the effect's own animation; Blizzard passes a literal 0 too (
 local WIDTH, HEIGHT = 200, 200
 local DROP = -28 -- the effect's middle below the plate's bottom, toward the object
 local LOOK = { drop = DROP, scale = 1 }
--- The bobber's swarm sits a little below its plate, on the float; its drop and 0.45 are set by eye (docs/design.md,
+-- The bobber's swarm sits a little below its plate, on the float; its drop and 0.85 are set by eye (docs/design.md,
 -- "Camera").
 -- An ore vein stands taller and wider than a herb under the same plate, so its swarm sits lower and larger, by eye.
-local LOOKS = { bobber = { drop = -25, scale = 0.45 }, ore = { drop = -30, scale = 1.25 } }
+local LOOKS = { bobber = { drop = -25, scale = 0.85 }, ore = { drop = -30, scale = 1.25 } }
 -- The swarm's size in the window goes as 1 / (distance * tan(fov / 2)) (docs/design.md, "Camera"). This far
 -- back draws the swarm tight; the particle scale brings each firefly back to a size that reads.
 local CAMERA_PITCH, CAMERA_FOV, CAMERA_DISTANCE = 0.3, 0.78, 12
 local PARTICLE_SCALE = 2.67
--- The effect has a fixed number of fireflies, so more come from copies. Each is turned an equal share of a circle
--- about the upright axis through the shared centre, so they surround the object evenly and stay centred on it.
-local SWARMS = 3
+-- The effect has a fixed number of fireflies, so more come from copies.
 -- A close, a middle and a far swarm, one entry per swarm: each sits that far toward the camera along its line of
 -- sight, so all three stay centred on the object, and its fireflies are drawn at that size, so depth reads.
 local SWARM_LAYERS = { { depth = 1.5, size = 1.25 }, { depth = 0, size = 1 }, { depth = -1.5, size = 0.75 } }
@@ -69,7 +66,6 @@ local CLOSEST_ZOOM = 5
 -- until it holds still this long.
 local SETTLE_SECONDS = 0.3
 
-local held = {}
 local sparkle, cursorTexture, known, zoomScale, shownPlate, shownLook
 -- A pick of a kind that is on, with no plate yet: only then can an added plate be the pick's.
 local awaitingPlate = false
@@ -99,13 +95,14 @@ local function Build()
 	sparkle:SetCameraOrientationByYawPitchRoll(math.pi, CAMERA_PITCH, 0)
 	local x, y, z = sparkle:GetCameraForward()
 	sparkle:SetCameraPosition(-x * CAMERA_DISTANCE, -y * CAMERA_DISTANCE, -z * CAMERA_DISTANCE)
-	for swarm = 0, SWARMS - 1 do
+	for index, layer in ipairs(SWARM_LAYERS) do
+		local swarm = index - 1
 		local actor = sparkle:CreateActor()
 		actor:SetUseCenterForOrigin(true, true, true)
-		local layer = SWARM_LAYERS[swarm + 1]
 		actor:SetPosition(-x * layer.depth, -y * layer.depth, -z * layer.depth)
 		actor:SetParticleOverrideScale(PARTICLE_SCALE * layer.size)
-		actor:SetYaw(swarm * 2 * math.pi / SWARMS)
+		-- An equal share of a circle each, so the swarms surround the object evenly.
+		actor:SetYaw(swarm * 2 * math.pi / #SWARM_LAYERS)
 		actor:SetModelByFileID(EFFECT)
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
@@ -125,6 +122,12 @@ local function Cursor(unit)
 end
 -- For the working build's measurements: the same read a release makes.
 ns.Cursor = Cursor
+
+-- The picked object's cursor kind, or nil. The art's case differs from sheet to sheet.
+local function CursorKind(unit)
+	local cursor = Cursor(unit)
+	return type(cursor) == "string" and CURSOR_KIND[(cursor:lower():gsub("_%d+$", ""))] or nil
+end
 
 -- GetProfessions leaves an empty slot nil, so pairs, not ipairs, which stops at the first gap. Every update
 -- asks, so keep the answers until SKILL_LINES_CHANGED.
@@ -151,7 +154,7 @@ local function Kind(unit, id)
 	local gathers = ns.db.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
 	local chest = id and ns.db.chests ~= false and ns.KnownChest(id)
 	if not gathers and not chest then return nil, "not_wanted" end
-	local kind = CURSOR_KIND[Cursor(unit)]
+	local kind = CursorKind(unit)
 	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind end
 	if chest and kind == "interact" then return "chest" end
 	return nil, "other_cursor"
@@ -168,33 +171,24 @@ local function AnyKindOn()
 	return ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false
 end
 
--- A change the client would refuse now is made at PLAYER_REGEN_ENABLED.
-local function Locked(hold)
-	return hold.secure and InCombatLockdown()
-end
-
 -- Hold only on keyboard: with the gamepad interface on, the game holds the same values itself
--- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Never force them lower (kit docs/rules.md, "Game settings").
+-- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). The kit never lowers the player's own value, and leaves a change
+-- the client refuses in combat for its end (docs/design.md, "Game settings").
 local function UpdateHolds()
 	local started = ns.Perf and debugprofilestop()
-	local gamepad = toolkit.IsGamepadUI()
-	local keyboard = AnyKindOn() and not gamepad
+	local keyboard = AnyKindOn() and not toolkit.IsGamepadUI()
 	for _, hold in ipairs(HOLDS) do
 		local want = keyboard and (hold.option and ns.db[hold.option] == true or not hold.option and InteractOn())
 		if want then
-			local own = tonumber(GetCVar(hold.cvar)) or 0
-			if own < hold.value and not Locked(hold) then
-				C_CVar.SetTempCVar(hold.cvar, tostring(hold.value))
-				held[hold] = true
+			local own = toolkit:HoldCVar(ns.module, hold.cvar, hold.value)
+			if own then
 				toolkit:Trace(ns.module, "setting held", "setting", hold.name, "own", own)
 				if hold.cvar == PLATES and own == 0 then
 					toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn)
 				end
 			end
-		elseif held[hold] and (gamepad or not Locked(hold)) then
-			held[hold] = nil
-			if not gamepad then C_CVar.RemoveTempCVar(hold.cvar) end
-			toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", gamepad and "gamepad_ui" or "nothing_wanted")
+		else
+			toolkit:ReleaseCVar(ns.module, hold.cvar)
 		end
 	end
 	if ns.Perf then ns.Perf("holds", started) end
@@ -325,6 +319,7 @@ local function Update()
 	else
 		if shownPlate then toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
+		if why and ns.Withheld then ns.Withheld(id, why) end
 		-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the values.
 		if kind then UpdateHolds() end
 	end
@@ -336,42 +331,45 @@ local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
 ns.UpdateLater = updateLater
 
 -- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
--- Word form: docs/design.md, "How each kind is recognized".
+-- Loot of only Reagent class items is a book's: 40 of the 46 such items are the library's books (Forever
+-- ItemSparse, 1.60.1.71542), each a one-time find. Word form: docs/design.md, "How each kind is recognized".
 local function Loot()
 	local slots = GetNumLootItems()
-	if not toolkit.Readable(slots) then return "?", false end
-	local words, questItem = {}, false
+	if not toolkit.Readable(slots) then return "?", false, false end
+	local words, questItem, book = {}, false, true
 	for slot = 1, slots do
 		local _, _, quantity, _, _, _, isQuestItem, _, _, isCoin = GetLootSlotInfo(slot)
 		local word = "coin"
-		if not Read(isCoin) then
+		if Read(isCoin) then
+			book = false
+		else
 			local link = Read(GetLootSlotLink(slot))
-			local itemID = Read(link and C_Item.GetItemInfoInstant(link))
+			local itemID, classID
+			if link then
+				local id, _, _, _, _, class = C_Item.GetItemInfoInstant(link)
+				itemID, classID = Read(id), Read(class)
+			end
+			book = book and classID == Enum.ItemClass.Reagent
 			word = itemID and tostring(itemID) or "?"
 			if Read(isQuestItem) then word, questItem = word .. "q", true end
 			if Read(quantity) and quantity > 1 then word = word .. "x" .. quantity end
 		end
 		words[#words + 1] = word
 	end
-	return #words > 0 and table.concat(words, ",") or "-", questItem
+	return #words > 0 and table.concat(words, ",") or "-", questItem, book and #words > 0
 end
 
--- A quest object opens only on its quest, and the game sparkles it then: never learn one.
-local function Settle(id, questItem)
-	local source = Read(GetLootSourceInfo(1))
-	if not source or source ~= UnitGUID(PICK) then return "source_mismatch" end
+-- A quest object opens only on its quest, and the game sparkles it then: never learn one. A book is found once.
+local function Settle(id, source, questItem, book)
+	if source ~= UnitGUID(PICK) then return "source_mismatch" end
 	-- A herb or ore node can drop a quest item too, so check the cursor first.
-	local kind = CURSOR_KIND[Cursor(PICK)]
+	local kind = CursorKind(PICK)
 	if NEEDS[kind] then return kind end
-	local found = ns.account.found.chests[id] ~= nil
-	if questItem then
-		if not found then return "quest_object" end
-		ns.ForgetChest(id)
-		return "forgotten"
-	end
+	if questItem then return ns.ForgetChest(id) and "forgotten" or "quest_object" end
+	if book then return ns.ForgetChest(id) and "forgotten" or "book" end
 	if kind ~= "interact" then return "other_cursor" end
 	-- Every peer ships the list, so a listed chest is neither saved nor sent.
-	if found or ns.chestList[id] then return "known" end
+	if ns.account.found.chests[id] or ns.chestList[id] then return "known" end
 	local new = not ns.KnownChest(id)
 	ns.FoundChest(id)
 	return new and "learned" or "known"
@@ -390,8 +388,8 @@ local function Learn(_, isFromItem)
 	settledSource = source
 	local id = ObjectID(PICK)
 	if not id or id == BOBBER_ID then return end
-	local loot, questItem = Loot()
-	local outcome = Settle(id, questItem)
+	local loot, questItem, book = Loot()
+	local outcome = Settle(id, source, questItem, book)
 	if NEEDS[outcome] then
 		-- Herbs and ore cannot grow the chest list, so a tester build keeps neither the line nor the spot.
 		toolkit:Trace(ns.module, "node looted", "id", id, "outcome", outcome, "loot", loot)
@@ -416,8 +414,9 @@ function ns.Refresh()
 	Update()
 end
 
--- Every hold raises its own CVAR_UPDATE, and on the gamepad interface the game sets the Interact Key again at every
--- target change (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract): check once, on the next frame.
+-- The other values are held only while the Interact Key is on. On the gamepad interface the game sets that key again at
+-- every target change (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract): check once, on the next
+-- frame.
 -- The pick is not read here: one that changes or goes away with a setting raises its own event.
 local updateHoldsLater = toolkit:Coalesce(ns.module, UpdateHolds, nil, "holds check")
 
@@ -459,19 +458,13 @@ local events = {
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
-		if type(name) == "string" and HELD_LOWER[name:lower()] then updateHoldsLater() end
+		if type(name) == "string" and name:lower() == INTERACT_LOWER then updateHoldsLater() end
 	end,
-	PLAYER_REGEN_ENABLED = UpdateHolds,
+	-- Next frame, after the kit lets go of what combat kept: the other values follow the Interact Key.
+	PLAYER_REGEN_ENABLED = updateHoldsLater,
 	-- Say the Interact Key line at each login: a once-only line is missed.
-	PLAYER_ENTERING_WORLD = function(isLogin, isReload)
+	PLAYER_ENTERING_WORLD = function(isLogin)
 		Build()
-		-- A reload in combat could not let go of the secure values. Take them as held, so they are let go when
-		-- nothing wants them. Removing a temporary value that is not there leaves the player's own.
-		if isReload and not toolkit.IsGamepadUI() then
-			for _, hold in ipairs(HOLDS) do
-				if hold.secure and tonumber(GetCVar(hold.cvar)) == hold.value then held[hold] = true end
-			end
-		end
 		ns.Refresh()
 		if not InteractOn() then
 			toolkit:Trace(ns.module, "interact key off", "device", "keyboard")
@@ -483,17 +476,6 @@ local events = {
 		if instanceType == "party" and ns.db.chests ~= false then
 			toolkit:SayOnce(ns.module, ns.account, "chestsHiddenTold", ns.voice.chestsHidden)
 		end
-	end,
-	-- A reload keeps a temporary value but not what is held, so let go first; world entry holds it again.
-	PLAYER_LOGOUT = function()
-		if toolkit.IsGamepadUI() then return end
-		for hold in pairs(held) do
-			if not Locked(hold) then
-				C_CVar.RemoveTempCVar(hold.cvar)
-				toolkit:Trace(ns.module, "setting released", "setting", hold.name, "reason", "logout")
-			end
-		end
-		held = {}
 	end,
 	-- Next frame, after the game's own handler sets or removes its gamepad temporaries.
 	INPUT_DEVICE_INTERFACE_TRANSITION = updateHoldsLater,
