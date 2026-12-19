@@ -3,8 +3,8 @@
 ## Setup
 
 - Turn on the pre-push hook once per clone: `git config core.hooksPath .githooks`.
-- Link the repository into the client and `/reload` after each change: `ln -s "$PWD" "/Applications/World of Warcraft/_forever_/Interface/AddOns/Sparklescope6000"`.
-- In a linked clone also run `git config core.fileMode false`: the launcher changes file modes through the link.
+- `scripts/deploy-mac` copies the working build into the Mac's game and stamps its commit (kit decision 0133). It refuses a linked `AddOns/Sparklescope6000`.
+- `/reload` loads each copy.
 
 ## Checks
 
