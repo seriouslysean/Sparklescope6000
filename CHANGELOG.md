@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.1.0-beta.7 (2026-12-19)
+
+### Added
+
+- Open the options from the game's addon menu
+
+### Changed
+
+- Call them chests and containers in the options and chat
+- Always share the containers you open, and take in your friends'. Share My Finds is gone
+- Say once, at your first dungeon, that containers do not sparkle there
+- Make the fishing bobber's sparkle bigger
+
+### Fixed
+
+- Show sparkles on herbs and ore in dungeons
+- Show sparkles at every Cursor Size
+- Keep the Interact Key on when Tackletron puts your fishing pole away
+- Stop the sparkle on a quest crate a friend shared as a chest, once you open it
+- Stop counting library books as chests
+
 ## v0.1.0-beta.6 (2026-12-13)
 
 ### Changed
