@@ -9,10 +9,11 @@ Every line lives in `Voice.lua`.
 - "flickers. Lens array online! Sparkle resonance monitored, marking objects in reach!": object plates were turned on for a player whose own setting was off. Once per account.
 - "flickers. Sparkle activated! Initializing F.I.R.E.F.L.Y.!": the first sparkle ever shown. Once per account.
 - "sputters. Lens array offline! "Enable Interact Key" disabled! Activate "Enable Interact Key" or Sparklescope setting "Auto Enable Interact Key"!": login on keyboard with the Interact Key off and a sparkle kind on. Each login, since a once-only line is missed. Never with Auto Enable Interact Key checked, since the key is held on then. The game setting's name is Blizzard's `ENABLE_INTERACT_TEXT`.
-- "flickers. Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!": a chest on no list, found or shared, was opened and learned. Never for a quest object, whose loot holds a quest item: that is only logged. Said only with Chests on, since it promises a sparkle; the chest is learned and shared either way. Behind Show Chat Alerts (kit decision 0079).
+- "sputters. Hostile area detected, F.I.R.E.F.L.Y. performance degraded! Lens array scrambled and unable to attune containers!": the first dungeon entered with Chests and Containers on, since no chest sparkles there (docs/design.md, "Known limits"). Once per account. Herbs and ore still sparkle there. Required, so it speaks with Show Chat Alerts off: nothing else tells the player why.
+- "flickers. Container of unknown origin detected! Sparkle resonance harnessed in the lens array, F.I.R.E.F.L.Y. calibrated!": a chest on no list, found or shared, was opened and learned. Never for a quest object, whose loot holds a quest item: that is only logged. Said only with Chests and Containers on, since it promises a sparkle; the chest is learned and shared either way. Behind Show Chat Alerts (kit decision 0079).
 
 ## Rules
 
-- Say a line only when the device has done something the player wants to know: two lines are said once, the Interact Key line at each login, and the chest line has its own checkbox.
+- Say a line only when the device has done something the player wants to know: three lines are said once, the Interact Key line at each login, and the chest line has its own checkbox.
 - Name settings and professions by Blizzard's global strings, so they are translated with the game.
 - Keep development chat lines plain, through the kit's `Debug`; releases print none.

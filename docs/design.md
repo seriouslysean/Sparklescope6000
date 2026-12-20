@@ -2,7 +2,7 @@
 
 One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key has picked.
 
-- Three checkboxes: Herbs and Ore, Chests, Fishing Bobber.
+- Three checkboxes: Herbs and Ore, Chests and Containers, Fishing Bobber.
 - Herbs show only with Herbalism and ore only with Mining, so one box serves herbalists and miners alike.
 - Quest items and corpses keep the game's own sparkle.
 - Decisions are in the toolkit's docs/decisions.
@@ -202,8 +202,12 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 ## Known limits
 
 - One object at a time, within the game's interact range: the game picks one target.
-- Where the game hides unit identity (`UnitGUID` and `PLAYER_SOFT_INTERACT_CHANGED` are marked `SecretWhenUnitIdentityRestricted`, `UnitDocumentation.lua`), the pick reads as no object and the sparkle hides. Whether that happens in ordinary play is for the working log.
-  - Settled from source (client 1.60.1.71346): that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`; "such as a dungeon or raid", `SecretPredicatesDocumentation.lua:72`). A secret GUID reads as no object, so nothing waits. A readable pick whose plate is forbidden ("Drawing") waits only until the pick changes, read again when its own plate is added, or when any plate is added that cannot be compared with it and the pick now has a plate; no timer runs. The "now has a plate" part rests on an assumption (next).
+- Where the game hides unit identity (`UnitGUID` and `PLAYER_SOFT_INTERACT_CHANGED` are marked `SecretWhenUnitIdentityRestricted`, `UnitDocumentation.lua`), a chest does not sparkle. The fishing bobber is also known only by its ID. Whether it is hidden there is not seen.
+  - A dungeon is such a place. Deck, instances 48 and 2998, 2026-12-09 and 13: `guid=?:?` on every pick there.
+  - A herb or ore needs only its cursor. Deck, instance 2998, 2026-12-13: a herb's `UnableGatherHerbs` cursor and its plate were readable. Its sparkle there is not yet seen ("Open questions").
+  - A chest has the plain interact cursor, as a chair or a lever has, and only its ID tells it apart. Its ID is readable once it is opened (`GetLootSourceInfo`), which is too late. One line says so at the first dungeon (docs/voice.md).
+  - Known gap: a chest opened there is not learned, and a herb or ore gathered there leaves no log line, since `Learn` takes the ID from the hidden pick. It matters if a chest found first in a dungeon also stands in the open world.
+  - Settled from source (client 1.60.1.71346): that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`; "such as a dungeon or raid", `SecretPredicatesDocumentation.lua:72`). A readable pick whose plate is forbidden ("Drawing") waits only until the pick changes, read again when its own plate is added, or when any plate is added that cannot be compared with it and the pick now has a plate; no timer runs. The "now has a plate" part rests on an assumption (next).
 - Assumption: an unreadable comparison reads the pick again only if `C_NamePlate.GetNamePlateForUnit` already gives back the pick's plate while that plate's own `NAME_PLATE_UNIT_ADDED` runs. Blizzard looks a plate up by its own `nameplateN` token in that event (`Blizzard_NamePlates.lua`); nothing in the source shows the `softinteract` token resolves then. If it does not, such a pick waits until the pick changes ("Open questions").
 - Settled from source (client 1.60.1.71346): no UI code turns the Interact Key off while mounted, flying or on a taxi; the game's one change is in a fight (`TargetLogic.lua:99-105`). Whether the client picks objects then is for the game ("Open questions").
 - The sparkle sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in: no call gives an addon the game camera's real distance, and the pick's plate keeps one size. Measured on the Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
@@ -215,7 +219,8 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 
 | Question | The line that answers it |
 |---|---|
-| Are object plates forbidden in dungeons, raids and battlegrounds, and is the pick's GUID secret there? | `forbidden plate added`; `soft target` `guid=` and `plate=` after a `zone` line with `instance_type` |
+| Does a herb or ore sparkle in a dungeon? | `sparkle shown` `kind=` with `id=-`, after a `zone` line with `instance_type` |
+| Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | `soft target` `guid=` and `plate=` after a `zone` line with `instance_type` |
 | Does `SetUnitCursorTexture` give another size than `_64` with Cursor Size changed? | `soft target` `cursor=` |
 | Does the sparkle's size follow UI scale, and does the plate's scale differ between the Deck and the Mac? | `soft target` `plate_scale=` at each pick; `screenshot` `plate_scale=` and `sparkle_scale=`; beside the kit's `device` `ui_scale=` |
 | Does the game pick objects while mounted, flying or on a taxi, and how often do plates come and go then? | `travel changed`, then `soft target`, `plate added` and `plate removed` and their event counts |
@@ -226,3 +231,6 @@ Each names the working-build line that will answer it (Troubleshooting.lua names
 | While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
 | Does drawing the sparkle make the game's frames longer? | `sparkle frames` `shown_ms=` against `after_ms=` |
 | Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
+| When in a login does that 1 arrive? | `interact settings` `stage=` (`variables_loaded`, `world_entered`, `settled` ten seconds later) and `key=`, on keyboard with Auto Enable Interact Key off |
+| Do the game's two other reach settings change what is picked? | `interact settings` `only_in_range=` and `range_is_hard=` |
+| Does anything readable in a dungeon tell a chest from a chair or a door? | `soft target` `interactable=`, `highlight=`, `widgets_only=` and `widget_set=`, each on a chest and on a chair |

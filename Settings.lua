@@ -12,19 +12,19 @@ function ns.InitSettings()
 			{ kind = "checkbox", key = "nodes", label = L["Herbs and Ore"], default = true, onChange = ns.Refresh,
 				tooltip = L["Shows sparkles on herbs when you know %s, and on ore when you know %s."]:format(HERBALISM, MINING),
 				note = INTERACT_NOTE },
-			{ kind = "checkbox", key = "chests", label = L["Chests"], default = true, onChange = ns.Refresh,
-				tooltip = L["Shows sparkles on chests and crates. Opening a new kind adds it."], note = INTERACT_NOTE },
+			{ kind = "checkbox", key = "chests", label = L["Chests and Containers"], default = true, onChange = ns.Refresh,
+				tooltip = L["Shows sparkles on chests and containers. Opening a new kind adds it."], note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "bobber", label = L["Fishing Bobber"], default = true, onChange = ns.Refresh,
 				tooltip = L["Shows sparkles on your fishing bobber."], note = INTERACT_NOTE },
 			{ kind = "checkbox", key = "holdInteract", label = L["Auto Enable Interact Key"], default = false, onChange = ns.Refresh,
 				tooltip = L["Automatically turns on \"%s\" while sparkles are on. Unchecking \"%s\" turns this off."]:format(
 					ENABLE_INTERACT_TEXT, ENABLE_INTERACT_TEXT) },
 		} },
-		{ heading = L["Chest Finds"], place = "features", rows = {
+		{ heading = L["Container Finds"], place = "features", rows = {
 			toolkit:ShareRow(module, {
-				shareTooltip = L["Shares chests you open with your group, raid, guild and friends."] }),
+				shareTooltip = L["Shares containers you open with your group, raid, guild and friends."] }),
 			{ kind = "checkbox", key = "announceChests", label = L["Show Chat Alerts"], default = true,
-				tooltip = L["Shows a message in chat when you open a new kind of chest."] },
+				tooltip = L["Shows a message in chat when a new container is found."] },
 		} },
 	}
 	-- The kit's state line has the options only at world load, so trace each change.

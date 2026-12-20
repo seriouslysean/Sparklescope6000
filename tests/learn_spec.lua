@@ -53,6 +53,8 @@
 --     cursor read per loot.
 -- 33. Where a plate's comparison with the pick was unreadable, each plate added read a waiting pick's cursor again,
 --     though the pick still had no plate.
+-- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
+-- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -64,6 +66,7 @@ local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
 local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
 local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 local HERBALISM_LINE = 182
+local HIDDEN_GUID = "hidden" -- stands in for a secret value
 local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
 	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
 	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua", "Libs/JigBoltgripToolkit/Share.lua",
@@ -78,6 +81,10 @@ local function Load(state)
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = state.account == nil, state.character == nil
 	client.unset.ChatThrottleLib = true
 	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
+	UnitIsGameObject = function(unit)
+		local guid = UnitGUID(unit)
+		return guid ~= nil and (guid == HIDDEN_GUID or guid:find("^GameObject") ~= nil)
+	end
 	GetLootSourceInfo = function() return state.source end
 	-- The pick's own plate unit, when a case adds plates.
 	UnitIsUnit = function(a, b) return a == b or (b == "softinteract" and a == state.pickPlate) end
@@ -268,11 +275,16 @@ describe("the sparkle", function()
 		{ name = "stays off a herb with Herbs and Ore off", picked = HERB_GUID, cursor = HERB_CURSOR, off = "nodes" },
 		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT_CURSOR, shown = true },
 		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT_CURSOR, off = "chests" },
+		{ name = "shows on a herb whose ID the game hides, as in a dungeon", picked = HIDDEN_GUID, cursor = HERB_CURSOR,
+			shown = true },
+		{ name = "stays off an unknown object with the plain interact cursor", picked = HIDDEN_GUID,
+			cursor = INTERACT_CURSOR },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local character = case.off and { schema = 6, [case.off] = false } or nil
 			local client = Load({ picked = case.picked, cursor = case.cursor, character = character })
+			issecretvalue = function(value) return value == HIDDEN_GUID end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
 			assert.are.same({}, client.errors)
@@ -340,6 +352,25 @@ describe("the Interact Key line", function()
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.said, table.concat(client.chat, "\n"):find(OFF, 1, true) ~= nil)
 			assert.is_nil(ns.account.interactOffTold)
+		end)
+	end
+end)
+
+describe("the line that chests do not sparkle in a dungeon", function()
+	local cases = {
+		{ name = "is said once, at the first dungeon", place = "party", said = 1 },
+		{ name = "is not said in the open world", place = "none", said = 0 },
+		{ name = "is not said with Chests off", place = "party", said = 0, character = { schema = 7, chests = false } },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ character = case.character })
+			Keyboard({ SoftTargetInteract = "3" })
+			IsInInstance = function() return case.place ~= "none", case.place end
+			for _ = 1, 2 do client.Fire("PLAYER_ENTERING_WORLD", false, false) end
+			assert.are.same({}, client.errors)
+			local _, said = table.concat(client.chat, "\n"):gsub("unable to attune containers", "")
+			assert.are.equal(case.said, said)
 		end)
 	end
 end)
