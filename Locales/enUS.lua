@@ -5,7 +5,6 @@ local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L["Sparkles"] = true
 L["Container Finds"] = true
-L["Shares containers you open with your group, raid, guild and friends."] = true
 L["Herbs and Ore"] = true
 L["Chests and Containers"] = true
 L["Fishing Bobber"] = true

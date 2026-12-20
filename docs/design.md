@@ -12,7 +12,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 - The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`) within its interact range.
   - 20 yards in gamepad mode (`Blizzard_Gamepad/Core.lua`); the player's own `SoftTargetInteractRange` otherwise.
 - The kind comes from the cursor the game would show for it: `SetUnitCursorTexture` with `preferGamepadIcon` false, so it gives the kind's cursor, not the gamepad button. Measured in game, 2026-11-25 and 2026-11-26.
-- Settled from source (client 1.60.1.71346): the crosshair art exists at sizes other than 64. Blizzard's gamepad code sets `crosshair_inspect_32` (`Blizzard_GamepadActionBars/MainActionBarFrame.lua:611`) and `Crosshair_PVP_128` (`Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:728`), and Cursor Size offers 32 to 128 (`cursorSizePreferred`, `Blizzard_SettingsDefinitions_Frame/Accessibility.lua:119-133`). Whether `SetUnitCursorTexture` ever gives a size other than `_64` is not in the UI source ("Open questions").
+- Settled from source (client 1.60.1.71346): the crosshair art exists at sizes other than 64. Blizzard's gamepad code sets `crosshair_inspect_32` (`Blizzard_GamepadActionBars/MainActionBarFrame.lua:611`) and `Crosshair_PVP_128` (`Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:728`), and Cursor Size offers 32 to 128 (`cursorSizePreferred`, `Blizzard_SettingsDefinitions_Frame/Accessibility.lua:119-133`). Whether `SetUnitCursorTexture` ever gives a size other than `_64` is not in the UI source ("Open questions"), so a kind is matched without the size and the case.
 - Settled from source (client 1.60.1.71346), by inference: nothing matched is translated text. The cursor names are art names, which Blizzard's code, the same for every language, sets by literal (`MainActionBarFrame.lua:611`), and none is a global string. The GUID's first field and the CVar names are identifiers; Blizzard's own code reads GUID fields by position (`Blizzard_PTRFeedback/Blizzard_PTRFeedback_Tooltips.lua:124`). Untested on a client in another language.
 
 | Kind | Recognized by | Also needs |
@@ -26,13 +26,14 @@ Chests:
 
 - Chests show the same cursor as chairs and benches. The client has no list of them: they are server objects, and its `GameObjects` table holds none. Object tooltips return no lines, and no vignette marks them.
 - So a chest is learned the first time it is opened: the object the Interact Key picked when `LOOT_READY` or `LOOT_OPENED` fired, once per loot window: auto loot can raise `LOOT_READY` alone (kit docs/game.md, "Names, loot and places"), with the plain interact cursor.
-- Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened again.
+- Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before, or shared by a friend, is forgotten when opened.
+- Loot of only Reagent class items is a book's, so it teaches nothing, and one learned before is forgotten when opened. 40 of the 46 Reagent class items are the library's books, each found once (Forever ItemSparse, 1.60.1.71542). Mac, 2026-12-18: a Book (463214) and a Manual (423896) had been learned.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
 - Each loot opened with an object picked leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. Loot from a bag item, loot with the bobber picked, and a picked herb's or ore's own loot leave no `object looted` line. Every other outcome does: the chest outcomes and `other_cursor` (a picked object that is not a herb or ore), and `source_mismatch` (loot that is not the pick's, whatever is picked). Each line holds:
   - `id` and `object_name`;
   - `loot`: each item's ID, `q` after a quest item, `x` and the count past one, `coin` for money;
-  - `outcome`: `learned`, `known`, `quest_object`, `forgotten`, `other_cursor` or `source_mismatch`;
+  - `outcome`: `learned`, `known`, `quest_object`, `book`, `forgotten`, `other_cursor` or `source_mismatch`;
   - the map and the spot where the player stood.
 - A herb or ore gathered leaves a `node looted` line (`id`, `outcome` `herbs` or `ore`, `loot`) in a working build only: it cannot grow the list.
 - The first chest of each kind does not sparkle, except the 241 on the shipped list (docs/data.md, "Chest list").
@@ -46,15 +47,17 @@ Chests:
   - Object plates (`SoftTargetIconGameObject 1`), so the picked object has a plate to draw on.
   - The interact range at the gamepad's 20 (`SoftTargetInteractRange 20`), so objects sparkle from as far as on gamepad ("Departs from Blizzard").
   - The interact arc at the gamepad's 1 (`SoftTargetInteractArc 1`), so objects a little to the side sparkle as on gamepad ("Departs from Blizzard").
-  - It sets a value again if another addon lowers it (`CVAR_UPDATE`) or removes it, and releases them when every kind is off.
-  - A reload keeps a temporary value but not the note that it is held, so it is released at `PLAYER_LOGOUT`, which a reload fires too, and held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
+  - It holds them through the kit (`HoldCVar`, toolkit decision 0127), as another of the toolkit's addons can want the same value: Tackletron does with a fishing pole on. A value goes when nobody wants it.
+  - The kit sets a value again if another addon lowers it. Every kind off lets them go.
+  - A reload keeps a temporary value, so the kit lets go at `PLAYER_LOGOUT`, which a reload fires too, and it is held again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
   - A removal raises no event (the toolkit's game notes, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
   - The first time it turns plates on for a player whose own value is off, one line says so.
 - With the gamepad interface on, it holds nothing: the game holds the same value itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
 - It turns the Interact Key on only with Auto Enable Interact Key checked, which is off by default.
   - It holds `SoftTargetInteract` at Any (3) as a temporary value on keyboard while any kind is on, before the others, so they follow it.
   - Blizzard's checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
-  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value.
+  - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value, unless another of the toolkit's addons still holds the key.
+  - Known gap: the kit's letting go raises no event. When the last addon holding the key lets go and this addon's own option is off, the plates, range and arc stay held until a login, reload, the end of combat or an option change. Nothing is picked with the key off, so nothing shows. It matters if a held value is ever seen to do something then.
   - Untested in game: whether that callback taints the settings window.
   - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
@@ -66,7 +69,7 @@ Chests:
   - `SoftTargetInteract` and `SoftTargetInteractRange` are secure settings. `SoftTargetInteractArc` and `SoftTargetIconGameObject` are not (BlizzardInterfaceResources, `forever`).
   - `C_CVar.SetTempCVar` and `C_CVar.RemoveTempCVar` are both marked `RequiresNonSecureCVar`, as `SetCVar` is, and return nothing (`Blizzard_APIDocumentationGenerated/CVarDocumentation.lua`). `SetCVar` on a secure setting does nothing in combat ([SetCVar](https://warcraft.wiki.gg/wiki/API_C_CVar.SetCVar)).
   - So a change to those two waits for the end of combat (`PLAYER_REGEN_ENABLED`). The other two change at once.
-  - A reload in combat cannot let them go, so world entry takes them as held, and lets them go once nothing wants them.
+  - A reload in combat cannot let them go, so the kit saves which it held (`heldCVars`, docs/data.md) and settles them after.
   - Not seen in game: a login, a reload or an option changed in combat.
 - Blizzard's interact icon on the picked object follows the player's own `SoftTargetIconInteract`; it is left alone.
 - Settled from source (client 1.60.1.71346): `SoftTargetNameplateSize` only turns that icon on or off (`iconSize > 0`, `Blizzard_NamePlates/Blizzard_NamePlates.lua:187-211`). The icon is fixed at 24 by 24 (`Blizzard_NamePlates.xml:261-263`), and the plate's size comes from the nameplate size and style settings, not from it (`Blizzard_NamePlates.lua:510-548` and `630-636`). The gamepad interface holds 20 (`Blizzard_Gamepad/Core.lua:33`). What the client's C side does with it is not in the source.
@@ -85,6 +88,9 @@ Chests:
   - Fireflies are small points of light, so they look right at any distance. A larger burst looks too big far away.
   - With the camera turning, fireflies stay on the object. An effect that sits on the object in the world, such as the loot glitter, slides off a frame drawn over the plate.
 - Its size cannot follow the distance: the plate stays at full scale and alpha at every distance (measured walking toward and away from a herb, 2026-11-26), and no distance is readable for objects. The camera zoom scales it ("Zoom").
+  - Known gap: on a far pick it pops in too large, sized for an object 6 yards ahead.
+  - A Scale and Alpha animation group on the sparkle's `ModelScene` leaves it drawn but unseen. Deck, 2026-12-16, build 2c4b3b1: herbs logged as shown, about 400 frames each, and no fireflies on screen.
+  - Known gap: walking toward an object, the sparkle seems to shrink, since the object grows on screen and the sparkle keeps its size.
 - It is made with no parent and parented after. With the gamepad interface on, Blizzard's `CreateFrame` hook refreshes the navigation of the parent passed and leaves a parentless frame alone (`Blizzard_GamepadSmartNavigation/SmartNavigation.lua:260-264`, `:1799-1803`).
 - Other nameplate addons are not supported: the sparkle hangs on the base plate the client places (`C_NamePlate.GetNamePlateForUnit`, `Blizzard_NamePlates.lua:158-175`), and an addon that hides or rescales it, or sets `SoftTargetIconGameObject` to 0, moves or removes the sparkle.
 - Settled from source (client 1.60.1.71346): an addon never gets a forbidden plate. `GetNamePlateForUnit`'s `includeForbidden` defaults to false (`Blizzard_APIDocumentationGenerated/NamePlateDocumentation.lua:18`), Blizzard's own driver passes `issecure()` (`Blizzard_NamePlates.lua:113`), and a forbidden plate arrives as `FORBIDDEN_NAME_PLATE_UNIT_ADDED` (`Blizzard_NamePlates.lua:54-56`), which the sparkle does not listen for. Where the client makes an object's plate forbidden is not in the source.
@@ -119,7 +125,7 @@ Cost:
 - An ore vein has its own look: a drop of 30 and 1.25 of the size, set by eye, 2026-12-10.
   - The Deck's camera wanted 22. The Mac's wanted 38. 30 is halfway.
   - The plate floats a fixed height above the object, so its gap on screen changes with the camera's angle. No API reads that angle (`cameraSavedPitch` does not follow the camera). So one drop cannot sit right from every angle.
-- The bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.45 of the size, both set by eye ("Camera"). Its height against Peacebloom's gives about 0.27.
+- The bobber has its own look: a drop of 25, which sets its swarm on the float rather than a float's height above it, and 0.85 of the size, both set by eye ("Camera"). Mac, 2026-12-18: 0.45 read too small, 0.75 a hair small. Its height against Peacebloom's gives about 0.27.
 - A shipped object-to-height table would be public data, opt-in only (kit rule 11), and needs its own decision first.
 
 ## Camera
@@ -132,7 +138,7 @@ The scene's camera sits behind and above the swarm and looks at it, placed as Bl
 | View | 0.78 | Set with distance 12 to keep that framing. No measurement stands behind the value itself |
 | Pitch | 0.3 | The angle down onto the node. No measurement stands behind it; tune it by eye on the Mac with the mouse wheel |
 
-The drop below the plate (`DROP`), the ore's and the bobber's looks (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARMS`, `SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
+The drop below the plate (`DROP`), the ore's and the bobber's looks (`LOOKS`), each firefly's size (`PARTICLE_SCALE`), the pace (`BASE_SPEED`) and the swarm numbers (`SWARM_LAYERS`, `SWARM_OFFSET_SECONDS`, `SWARM_SPEED_STEP`) are set by eye too; no measurement stands behind them.
 
 ## Zoom
 
@@ -211,7 +217,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - Assumption: an unreadable comparison reads the pick again only if `C_NamePlate.GetNamePlateForUnit` already gives back the pick's plate while that plate's own `NAME_PLATE_UNIT_ADDED` runs. Blizzard looks a plate up by its own `nameplateN` token in that event (`Blizzard_NamePlates.lua`); nothing in the source shows the `softinteract` token resolves then. If it does not, such a pick waits until the pick changes ("Open questions").
 - Settled from source (client 1.60.1.71346): no UI code turns the Interact Key off while mounted, flying or on a taxi; the game's one change is in a fight (`TargetLogic.lua:99-105`). Whether the client picks objects then is for the game ("Open questions").
 - The sparkle sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in: no call gives an addon the game camera's real distance, and the pick's plate keeps one size. Measured on the Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
-- An object anyone can open that also drops a quest item is learned only by a player not on that quest. Its loot looks like a quest object's.
+- An object anyone can open that also drops a quest item is learned only by a player not on that quest. Its loot looks like a quest object's, so a player on the quest also forgets it, found or shared, until they open it without the quest item.
 
 ## Open questions
 

@@ -64,10 +64,15 @@ step "syntax (Lua 5.1)" syntax
 step "shell (ShellCheck, shfmt)" shell
 step "XML well-formed" xml
 step "file modes" modes
-step "luacheck" luacheck . -q
+# Worktrees inside the clone (.claude/worktrees) are other checkouts, checked in their own.
+step "luacheck" luacheck . -q --exclude-files '.claude/**'
 step "conformance" env -u JBT_CLASS "$lua" Libs/JigBoltgripToolkit/tests/conformance.lua .
 for class in $(classes); do
 	step "conformance as a $class" env JBT_CLASS="$class" "$lua" Libs/JigBoltgripToolkit/tests/conformance.lua .
+done
+# As the packager ships it: the debug blocks in place, the TOC stamped.
+for build in beta release; do
+	step "conformance as a $build" env -u JBT_CLASS JBT_BUILD="$build" "$lua" Libs/JigBoltgripToolkit/tests/conformance.lua .
 done
 step "release build compiles" release_build
 step "specs" specs

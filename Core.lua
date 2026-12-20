@@ -33,13 +33,6 @@ local MIGRATIONS = {
 		db.sourceLevel = nil
 		if db.newCharacter then db.newCharacter.sourceLevel = nil end
 	end,
-	-- Share My Finds is the account's (toolkit decision 0103): left in the new character's start, an old "off"
-	-- would turn it off again at each new character's first login.
-	[6] = function(db)
-		if not db.newCharacter then return end
-		if db.newCharacter.shareFinds == false then db.shareFinds = false end
-		db.newCharacter.shareFinds = nil
-	end,
 	-- The Interact Key line is said at each login, so drop its once-only flag.
 	[7] = function(db)
 		db.interactOffTold = nil

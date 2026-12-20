@@ -10,6 +10,9 @@
 ## SavedVariables: Sparklescope6000DB
 ## SavedVariablesPerCharacter: Sparklescope6000CharDB
 ## IconTexture: Interface\AddOns\Sparklescope6000\Art\Icon
+## AddonCompartmentFunc: JigBoltgripToolkit_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: JigBoltgripToolkit_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: JigBoltgripToolkit_OnAddonCompartmentLeave
 
 Libs\LibStub\LibStub.lua
 Libs\AceLocale-3.0\AceLocale-3.0.lua
