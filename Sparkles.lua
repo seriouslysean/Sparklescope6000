@@ -200,13 +200,18 @@ local function ZoomScale()
 	return REFERENCE_SCALE * (REFERENCE_ZOOM + OBJECT_AHEAD) / (math.max(CLOSEST_ZOOM, zoom) + OBJECT_AHEAD)
 end
 
--- Returns whether the size changed.
+-- Returns whether the camera moved. The size holds still close in, so it cannot tell.
+local lastZoom
 local function FollowZoom()
+	local zoom = Read(GetCameraZoom())
+	local moved = zoom ~= lastZoom
+	lastZoom = zoom
 	local scale = ZoomScale() * shownLook.scale
-	if scale == zoomScale then return false end
-	zoomScale = scale
-	sparkle:SetScale(scale)
-	return true
+	if scale ~= zoomScale then
+		zoomScale = scale
+		sparkle:SetScale(scale)
+	end
+	return moved
 end
 
 local follower = CreateFrame("Frame")

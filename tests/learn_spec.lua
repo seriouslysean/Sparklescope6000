@@ -787,4 +787,28 @@ describe("the sparkle's size while zooming", function()
 			assert.is_true(scale ~= nil and math.abs(scale - 2.0) < 1e-6, ("scale %s, want 2"):format(tostring(scale)))
 		end)
 	end
+
+	-- A zoom out held from close in stopped being followed while the size was still held, and the sparkle stayed too big.
+	it("follows a zoom that starts where the size is held", function()
+		local client = Load({ picked = HERB_GUID, cursor = HERB_CURSOR })
+		local follower
+		for _, frame in ipairs(client.frames) do
+			if frame.scripts.OnUpdate then follower = frame end
+		end
+		function follower:Show() self.running = true end
+		function follower:Hide() self.running = false end
+		local zoom = 0
+		GetCameraZoom = function() return zoom end
+		client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+		client.NextFrame()
+		local scale
+		function client.sparkle:SetScale(value) scale = value end
+		client.hooks.MoveViewOutStart()
+		while zoom < 10 do
+			zoom = zoom + 0.5
+			if follower.running then follower.scripts.OnUpdate(follower, 0.05) end
+		end
+		assert.are.same({}, client.errors)
+		assert.is_true(scale ~= nil and math.abs(scale - 2.0 * 11.55 / 16) < 1e-6, ("scale %s"):format(tostring(scale)))
+	end)
 end)
