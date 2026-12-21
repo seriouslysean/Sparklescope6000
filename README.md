@@ -28,7 +28,6 @@ Tired of searching around in the dark for the things you gather? The Sparklescop
 - Sparkles on chests and containers
 - Sparkles on your fishing bobber
 - Learns new containers as you open them
-- Shares container finds with friends
 - Works with a controller
 
 ## Settings
