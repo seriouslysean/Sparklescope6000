@@ -75,8 +75,8 @@ local function Read(value)
 	return toolkit.Readable(value) and value
 end
 
-local function ObjectID(unit)
-	local kind, id = toolkit.GUID(UnitGUID(unit))
+local function ObjectID(guid)
+	local kind, id = toolkit.GUID(guid)
 	return kind == "GameObject" and id or nil
 end
 
@@ -194,8 +194,7 @@ local function UpdateHolds()
 	if ns.Perf then ns.Perf("holds", started) end
 end
 
-local function ZoomScale()
-	local zoom = Read(GetCameraZoom())
+local function ZoomScale(zoom)
 	if type(zoom) ~= "number" then return REFERENCE_SCALE end
 	return REFERENCE_SCALE * (REFERENCE_ZOOM + OBJECT_AHEAD) / (math.max(CLOSEST_ZOOM, zoom) + OBJECT_AHEAD)
 end
@@ -206,7 +205,7 @@ local function FollowZoom()
 	local zoom = Read(GetCameraZoom())
 	local moved = zoom ~= lastZoom
 	lastZoom = zoom
-	local scale = ZoomScale() * shownLook.scale
+	local scale = ZoomScale(zoom) * shownLook.scale
 	if scale ~= zoomScale then
 		zoomScale = scale
 		sparkle:SetScale(scale)
@@ -312,7 +311,7 @@ end
 
 local function Update()
 	local started = ns.Perf and debugprofilestop()
-	local id = ObjectID(PICK)
+	local id = ObjectID(UnitGUID(PICK))
 	local kind, why = Kind(PICK, id)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(PICK)
 	awaitingPlate = kind ~= nil and not plate
@@ -338,40 +337,39 @@ ns.UpdateLater = updateLater
 -- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
 -- Loot of only Reagent class items is a book's: 40 of the 46 such items are the library's books (Forever
 -- ItemSparse, 1.60.1.71542), each a one-time find. Word form: docs/design.md, "How each kind is recognized".
-local function Loot()
+-- Returns whether it holds a quest item, and whether it is a book's. words, or nil: a table that takes each slot's
+-- word for the log.
+local function Loot(words)
 	local slots = GetNumLootItems()
-	if not toolkit.Readable(slots) then return "?", false, false end
-	local words, questItem, book = {}, false, true
+	if not toolkit.Readable(slots) then return false, false end
+	local questItem, book = false, slots > 0
 	for slot = 1, slots do
 		local _, _, quantity, _, _, _, isQuestItem, _, _, isCoin = GetLootSlotInfo(slot)
-		local word = "coin"
-		if Read(isCoin) then
-			book = false
-		else
+		local quest, coin = Read(isQuestItem), Read(isCoin)
+		questItem = questItem or quest
+		if questItem and not words then return true, false end
+		local itemID, class
+		if not coin and (book or words) then
 			local link = Read(GetLootSlotLink(slot))
-			local itemID, classID
-			if link then
-				local id, _, _, _, _, class = C_Item.GetItemInfoInstant(link)
-				itemID, classID = Read(id), Read(class)
-			end
-			book = book and classID == Enum.ItemClass.Reagent
-			word = itemID and tostring(itemID) or "?"
-			if Read(isQuestItem) then word, questItem = word .. "q", true end
-			if Read(quantity) and quantity > 1 then word = word .. "x" .. quantity end
+			if link then itemID, _, _, _, _, class = C_Item.GetItemInfoInstant(link) end
 		end
-		words[#words + 1] = word
+		book = book and Read(class) == Enum.ItemClass.Reagent
+		if coin and words then
+			words[slot] = "coin"
+		elseif words then
+			local count = Read(quantity)
+			words[slot] = (Read(itemID) or "?") .. (quest and "q" or "") .. (count and count > 1 and "x" .. count or "")
+		end
 	end
-	return #words > 0 and table.concat(words, ",") or "-", questItem, book and #words > 0
+	return questItem, book
 end
 
 -- A quest object opens only on its quest, and the game sparkles it then: never learn one. A book is found once.
-local function Settle(id, source, questItem, book)
-	if source ~= UnitGUID(PICK) then return "source_mismatch" end
-	-- A herb or ore node can drop a quest item too, so check the cursor first.
-	local kind = CursorKind(PICK)
-	if NEEDS[kind] then return kind end
+-- The loot's source says what the object is, so the first two hold after the pick has moved on.
+local function Settle(id, picked, kind, questItem, book)
 	if questItem then return ns.ForgetChest(id) and "forgotten" or "quest_object" end
 	if book then return ns.ForgetChest(id) and "forgotten" or "book" end
+	if not picked then return "source_mismatch" end
 	if kind ~= "interact" then return "other_cursor" end
 	-- Every peer ships the list, so a listed chest is neither saved nor sent.
 	if ns.account.found.chests[id] or ns.chestList[id] then return "known" end
@@ -384,23 +382,27 @@ end
 -- (kit docs/game.md, "Names, loot and places"), so settle each source once until the window closes.
 local settledSource
 
--- Settle loot opened while an object is picked: learn or forget a chest, and log the outcome.
+-- Settle an object's loot: learn or forget a chest, and log the outcome.
 local function Learn(_, isFromItem)
 	if isFromItem then return end
 	local source = Read(GetLootSourceInfo(1))
-	-- A bag item's loot is never the pick's; LOOT_READY does not say it came from an item.
-	if not source or source == settledSource or source:find("^Item%-") then return end
+	if not source or source == settledSource then return end
 	settledSource = source
-	local id = ObjectID(PICK)
+	-- A creature's or a bag item's loot is never a chest's, and LOOT_READY does not say it came from an item.
+	local id = ObjectID(source)
 	if not id or id == BOBBER_ID then return end
-	local loot, questItem, book = Loot()
-	local outcome = Settle(id, source, questItem, book)
-	if NEEDS[outcome] then
-		-- Herbs and ore cannot grow the chest list, so a tester build keeps neither the line nor the spot.
-		toolkit:Trace(ns.module, "node looted", "id", id, "outcome", outcome, "loot", loot)
-	else
-		toolkit:Trace(ns.module, "object looted", "id", id, "object_name", toolkit.Describe(UnitName(PICK)),
-			"outcome", outcome, "loot", loot, toolkit:Place(ns.module))
+	local pick = UnitGUID(PICK)
+	local picked = source == Read(pick)
+	-- A dungeon hides the pick's GUID, so its cursor stands for the looted object's there.
+	local kind = (picked or not toolkit.Readable(pick)) and CursorKind(PICK) or nil
+	-- A herb or ore can drop a quest item too, and cannot grow the chest list.
+	if NEEDS[kind] then return end
+	local words = toolkit:Keeps(ns.module, "object looted") and {} or nil
+	local questItem, book = Loot(words)
+	local outcome = Settle(id, picked, kind, questItem, book)
+	if words then
+		toolkit:Trace(ns.module, "object looted", "id", id, "object_name", picked and toolkit.Describe(UnitName(PICK)) or "?",
+			"outcome", outcome, "loot", #words > 0 and table.concat(words, ",") or "-", toolkit:Place(ns.module))
 	end
 	-- The line promises a sparkle, so it waits for Chests; learning and sharing do not.
 	if outcome == "learned" and ns.db.chests ~= false and ns.db.announceChests ~= false then
@@ -419,15 +421,21 @@ function ns.Refresh()
 	Update()
 end
 
--- The other values are held only while the Interact Key is on. On the gamepad interface the game sets that key again at
--- every target change (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract): check once, on the next
--- frame.
+-- The other values are held only while the Interact Key is on. On the gamepad interface nothing is held, and the game sets
+-- that key again at every target change (Blizzard_GamepadTargeting/TargetLogic.lua, UpdateSoftTargetInteract), so only
+-- the keyboard checks. A switch between the two has its own event.
 -- The pick is not read here: one that changes or goes away with a setting raises its own event.
 local updateHoldsLater = toolkit:Coalesce(ns.module, UpdateHolds, nil, "holds check")
+local function UpdateHoldsOnKeyboard()
+	if not toolkit.IsGamepadUI() then updateHoldsLater() end
+end
 
 local events = {
 	-- Fires twice for one change: read the pick once, on the next frame.
-	PLAYER_SOFT_INTERACT_CHANGED = updateLater,
+	-- Most picks are creatures or nothing, which matter only to a sparkle shown or waiting.
+	PLAYER_SOFT_INTERACT_CHANGED = function()
+		if shownPlate or awaitingPlate or Read(UnitIsGameObject(PICK)) then updateLater() end
+	end,
 	-- A plate is added for every unit that comes into view; only the plate of a pick still waiting for one is read
 	-- again. Blizzard tells the pick's plate the same way (Blizzard_NamePlates/Blizzard_NamePlates.lua).
 	-- The comparison can be secret or return nothing (Blizzard_APIDocumentationGenerated/UnitDocumentation.lua,
@@ -463,10 +471,10 @@ local events = {
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
 	CVAR_UPDATE = function(name)
-		if type(name) == "string" and name:lower() == INTERACT_LOWER then updateHoldsLater() end
+		if type(name) == "string" and name:lower() == INTERACT_LOWER then UpdateHoldsOnKeyboard() end
 	end,
 	-- Next frame, after the kit lets go of what combat kept: the other values follow the Interact Key.
-	PLAYER_REGEN_ENABLED = updateHoldsLater,
+	PLAYER_REGEN_ENABLED = UpdateHoldsOnKeyboard,
 	-- Say the Interact Key line at each login: a once-only line is missed.
 	PLAYER_ENTERING_WORLD = function(isLogin)
 		Build()

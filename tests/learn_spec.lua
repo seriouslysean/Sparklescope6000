@@ -62,6 +62,8 @@
 -- 39. Only the size-64 cursor names were known, so with another Cursor Size nothing sparkled.
 -- 40. A library book, found once and holding one Reagent class item, was learned and announced as a chest (Mac,
 --     2026-12-18).
+-- 41. Loot that arrived after the pick had moved on was judged by the new pick, so a wrong chest stayed known and
+--     sparkled again, and the log named the wrong object as holding the loot (Deck, 2026-12-19).
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -230,12 +232,17 @@ describe("chest learning", function()
 		{ name = "logs what a looted object dropped and what it meant in a tester build, and nothing in a release",
 			picked = CHEST_GUID, cursor = INTERACT_CURSOR, loot = { true, false },
 			kept = { "object looted", "outcome=quest_object", "loot=2589q,2590" } },
+		{ name = "logs the looted object, not the one picked since", picked = MAILBOX_GUID, source = CHEST_GUID,
+			cursor = INTERACT_CURSOR, kept = { "id=2852", "object_name=?", "outcome=source_mismatch" } },
 		{ name = "keeps no line for a gathered herb in a tester build", picked = HERB_GUID, cursor = HERB_CURSOR },
+		{ name = "keeps no line for a herb gathered where the game hides the pick's ID", picked = HIDDEN_GUID,
+			source = HERB_GUID, cursor = HERB_CURSOR },
 	}
 	for _, case in ipairs(logged) do
 		it(case.name, function()
-			local client, ns = Load({ picked = case.picked, cursor = case.cursor, source = case.picked, loot = case.loot,
+			local client, ns = Load({ picked = case.picked, cursor = case.cursor, source = case.source or case.picked, loot = case.loot,
 				build = "tester", version = "v0.1.0-beta.1", account = { watch = true } })
+			issecretvalue = function(value) return value == HIDDEN_GUID end
 			client.Fire("LOOT_OPENED", false, false)
 			assert.are.same({}, client.errors)
 			if not testerBuild then return assert.is_nil(ns.account.devLog) end
@@ -282,6 +289,16 @@ describe("chest forgetting", function()
 	it("forgets a chest whose own loot is only a book", function()
 		assert.is_nil(Opened(CHEST_GUID, { [2589] = 5 }).account.found.chests[2852])
 	end)
+	-- The game can pick another object, or nothing, before the loot arrives.
+	for _, moved in ipairs({ { name = "another object", picked = MAILBOX_GUID }, { name = "nothing" } }) do
+		it("forgets a book's chest though the pick has moved to " .. moved.name, function()
+			local client, ns = Load({ picked = moved.picked, cursor = INTERACT_CURSOR, source = CHEST_GUID,
+				classes = { [2589] = 5 }, account = { schema = 7, found = { chests = { [2852] = {} } } } })
+			client.Fire("LOOT_READY", false)
+			assert.are.same({}, client.errors)
+			assert.is_nil(ns.account.found.chests[2852])
+		end)
+	end
 	it("forgets a chest whose own loot is only quest items, and stops sending it", function()
 		local ns = Opened(CHEST_GUID)
 		assert.is_nil(ns.account.found.chests[2852])
@@ -354,6 +371,21 @@ describe("the sparkle", function()
 			assert.are.equal(case.shown == true, client.sparkle ~= nil and client.sparkle.shown == true)
 		end)
 	end
+end)
+
+describe("the sparkle shown", function()
+	it("goes off when the pick is gone", function()
+		local state = { picked = HERB_GUID, cursor = HERB_CURSOR }
+		local client = Load(state)
+		client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+		client.NextFrame()
+		assert.is_true(client.sparkle.shown)
+		state.picked = nil
+		client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+		client.NextFrame()
+		assert.are.same({}, client.errors)
+		assert.is_false(client.sparkle.shown)
+	end)
 end)
 
 describe("saved options", function()
