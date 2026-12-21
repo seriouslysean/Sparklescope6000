@@ -1,34 +1,35 @@
 # Data
 
-`Sparklescope6000DB`, account-wide: what the account found and learned, and what is said once.
+`Sparklescope6000DB`, account-wide: the options, what the account found and learned, and what is said once.
 
 | Key | Holds |
 |---|---|
-| `schema` | Saved data layout number (8). The kit runs each migration step in order. 8 clears the found chests, which held books and quest objects saved before those were told apart, and what sharing kept. Every beta saved at layout 7 or later, so no older step is kept |
+| `schema` | Saved data layout number (9). A save from before layout 7, the first beta's, starts fresh. 8 clears the found chests, which held books and quest objects saved before those were told apart, and what sharing kept. 9 moves the options here from the first character that logs in |
 | `heldCVars` | The kit's note of the game settings still held when a reload came in combat or on the gamepad interface, read and cleared at the next load |
-| `newCharacter` | The account's options from before they moved to each character (toolkit decision 0090), copied to each character on its first load |
+| `nodes`, `chests`, `bobber` | The kinds that sparkle. `nodes` is herbs and ore, each shown only with its profession |
+| `holdInteract` | Auto Enable Interact Key: hold Enable Interact Key on with keyboard and mouse while any kind is on |
+| `announceChests` | Show Chat Alerts: say a line when a chest neither on the list nor found before is opened and learned, only while Chests and Containers is on |
 | `found.chests[objectID]` | Chests this account opened and learned (`true`), never shipped or sent. One a later chest list covers stays, and does no harm. Dropped when opened again and its loot holds a quest item or is a book |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
 | `chestsHiddenTold` | The one-time line that chests do not sparkle in a dungeon has been said |
 | `onceKeys` | The kit's list of the once-only flags above, so a working build can clear them and say each line again |
-| `devLog`, `devLogRun`, `devLogKind`, `watch` | The log: a working build's, or a tester build's, which every beta and release is. A tester build's holds the character's class, race, level and professions, the options and settings sparkles depend on, each setting changed, why a picked object did not sparkle (once a session for each object and reason), each world object looted, picked or not, with its spot, except a picked herb or ore and the bobber, which leave no line (docs/design.md, "How each kind is recognized"), the zones, speed and errors. Characters are numbered, not named; the text of a game error can still hold another player's name. `devLogKind` says which build wrote the log: a tester build empties a working build's, whose lines name the character |
-| `characters` | Tester build: how many characters have been numbered |
+| `log`, `logLevel` | The log the kit keeps, one text a session (toolkit `docs/rules.md`, "Working build"). A beta's adds, from this addon, each setting changed, why a picked object did not sparkle (once a session for each object and reason), and each world object looted, picked or not, with its spot, except a picked herb or ore and the bobber, which leave no line (docs/design.md, "How each kind is recognized"). The `state` line holds the options and the game settings sparkles depend on. Outside a working build characters are numbered, not named |
+| `characters` | How many characters have been numbered, for the log |
 
-`Sparklescope6000CharDB`, per character: the options (toolkit decision 0090).
+`Sparklescope6000CharDB`, per character.
 
 | Key | Holds |
 |---|---|
 | `schema` | The same layout number, kept per character |
-| `nodes`, `chests`, `bobber` | The kinds that sparkle; `nodes` is herbs and ore, each shown only with its profession |
-| `holdInteract` | Auto Enable Interact Key: hold Enable Interact Key on with keyboard and mouse while any kind is on |
-| `announceChests` | Show Chat Alerts: say a line when a chest neither on the list nor found before is opened and learned, only while Chests and Containers is on |
-| `character` | Tester build: this character's number on the account |
+| `character` | This character's number on the account, for the log |
 
 ## Known gaps
 
 | Gap | Who can reach it today | What would make it worth fixing |
 |---|---|---|
+| An account file lost on its own resets the options: the character's copy is cleared without being read | A player who deletes only the account's file, on the first login after the options moved (layout 9) | A report of it. Then: the kit runs the account's steps for a table with no number |
+| A new character that logs in first after layout 9 brings no options, so the choices other characters made are dropped | A player who updates and logs in on a brand new character before any other. Five checkboxes to set again, once | A report of it. Then: wait to move until a character that has options logs in |
 | A quest object opened on its quest, whose loot happened to hold no quest item, is learned as a chest and sparkles for players not on the quest | A player on Kim'jael's quest who opens Kim'jael's Equipment (153123): four quest items at 25% each beside ordinary loot (cmangos classic-db), the only such object in it. Not seen in game | An `object looted` line with that ID and `outcome=learned`. Then: leave it out by ID |
 
 ## Chest list

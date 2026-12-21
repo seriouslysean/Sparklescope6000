@@ -6,13 +6,12 @@
 --    chairs sparkled.
 -- 3. A quest crate (Flintfire's Shipment), whose loot is only quest items, was learned as a chest, so
 --    quest objects sparkled.
--- 4. Options were saved for the account, so turning Chests off on one character turned it off on all of them
---    (toolkit decision 0090).
+-- 4. Retired.
 -- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest.
 -- 6. Retired.
 -- 7. A quest object that drops ordinary loot beside its quest item (Mathystra Relic) was learned and announced as a
 --    chest, so it sparkled for players not on its quest, who cannot open it.
--- 8. Opening an object left no line in a tester build's log that said what it dropped and what that meant.
+-- 8. Opening an object left no line in a beta's log that said what it dropped and what that meant.
 -- 9. A kind sparkles with its checkbox off (guarded for herbs and chests, each its own branch in Sparkles.lua Kind).
 -- 10. The Interact Key line was said once ever, so a player who missed it saw no sparkle on keyboard and no reason
 --     (Mac, 2026-12-08).
@@ -38,7 +37,7 @@
 -- 24. Each SKILL_LINES_CHANGED (three at login) read the pick at once.
 -- 25. Retired.
 -- 26. With Chests off, opening a new chest still said the line that promises its sparkle.
--- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
+-- 27. A beta's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
 --     chest list.
 -- 28. While a pick waited for its plate, each other unit's plate added read the pick again.
 -- 29. With Herbs and Ore and Chests both off, or no gathering profession and an object on no chest list, each pick
@@ -46,14 +45,13 @@
 -- 30. Retired.
 -- 31. Where a plate's comparison with the pick returned nothing or was secret, a pick waiting for its plate was
 --     never read again.
--- 32. A working build's loot ready line read the pick's cursor, though loot opened's line reads it again: one redundant
---     cursor read per loot.
+-- 32. Retired.
 -- 33. Where a plate's comparison with the pick was unreadable, each plate added read a waiting pick's cursor again,
 --     though the pick still had no plate.
 -- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
 -- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
 -- 36. A quest crate taken for a chest kept sparkling after the player's own loot showed what it was.
--- 37. A tester's log could not say why an object did not sparkle.
+-- 37. A beta's log could not say why an object did not sparkle.
 -- 38. Putting a fishing pole away let go of the Interact Key value Tackletron shared with this addon, so sparkles stopped
 --     on keyboard with Auto Enable Interact Key still checked.
 -- 39. Only the size-64 cursor names were known, so with another Cursor Size nothing sparkled.
@@ -62,6 +60,7 @@
 -- 41. Loot that arrived after the pick had moved on was judged by the new pick, so a wrong chest stayed known and
 --     sparkled again, and the log named the wrong object as holding the loot (Deck, 2026-12-19).
 -- 42. Books and quest crates learned before those fixes stayed saved, and kept sparkling.
+-- 43. Moving the options to the account reset them, or let each later character's old ones replace them.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -80,7 +79,11 @@ local FILES = { "Libs/LibStub/LibStub.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lu
 
 -- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
 local function Load(state)
-	-- A fresh save per case, unless the case brings the account's or the character's.
+	-- A fresh save per case, unless the case brings the account's, its options or the character's.
+	if state.options then
+		state.account = state.account or { schema = 9 }
+		for key, value in pairs(state.options) do state.account[key] = value end
+	end
 	rawset(_G, ADDON .. "DB", state.account)
 	rawset(_G, ADDON .. "CharDB", state.character)
 	-- The libraries stay loaded through their first copy, whose frames belong to an earlier case's client.
@@ -108,8 +111,7 @@ local function Load(state)
 	rawset(Enum, "ItemClass", { Reagent = 5 }) -- Blizzard_APIDocumentationGenerated/ItemConstantsDocumentation.lua
 	local metadata = C_AddOns.GetAddOnMetadata
 	C_AddOns.GetAddOnMetadata = function(addon, field)
-		if field == "X-Toolkit-Build" then return state.build end
-		if field == "Version" and state.version then return state.version end
+		if field == "Version" then return state.version end
 		return metadata(addon, field)
 	end
 	-- What the addon listens to in Blizzard's own settings, by variable.
@@ -162,7 +164,6 @@ local function Load(state)
 	end
 	local ns = {}
 	for _, file in ipairs(FILES) do assert(loadfile(file))(ADDON, ns) end
-	if state.build then assert(loadfile("Troubleshooting.lua"))(ADDON, ns) end
 	for _, waiting in ipairs(client.loaded or {}) do
 		if waiting.name == ADDON then waiting.callback() end
 	end
@@ -173,7 +174,7 @@ describe("chest learning", function()
 	local cases = {
 		{ name = "loot from the picked chest teaches it", fromItem = false, source = CHEST_GUID, learned = true },
 		{ name = "loot from the picked chest teaches it without a word with Chests off", fromItem = false,
-			source = CHEST_GUID, learned = true, said = false, character = { schema = 7, chests = false } },
+			source = CHEST_GUID, learned = true, said = false, options = { chests = false } },
 		{ name = "loot from a bag item teaches nothing", fromItem = true, source = CHEST_GUID, learned = false },
 		{ name = "loot whose source is not the pick teaches nothing", fromItem = false, source = BAG_ITEM_GUID,
 			learned = false },
@@ -189,12 +190,12 @@ describe("chest learning", function()
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = case.source, loot = case.loot,
-				classes = case.classes, account = { schema = 8, found = { chests = {} } }, character = case.character })
+				classes = case.classes, account = { schema = 9, found = { chests = {} } }, options = case.options })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
-			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
+			assert.are.equal(case.learned, ns.db.found.chests[2852] ~= nil)
 			local said = case.said
 			if said == nil then said = case.learned end
 			assert.are.equal(said, table.concat(client.chat, "\n"):find("Container of unknown origin", 1, true) ~= nil)
@@ -209,57 +210,55 @@ describe("chest learning", function()
 	for _, case in ipairs(windows) do
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
-				account = { schema = 8, found = { chests = {} } } })
+				account = { schema = 9, found = { chests = {} } } })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 			for _, event in ipairs(case.events) do client.Fire(event, false, false) end
 			assert.are.same({}, client.errors)
-			assert.is_truthy(ns.account.found.chests[2852])
+			assert.is_truthy(ns.db.found.chests[2852])
 			local _, said = table.concat(client.chat, "\n"):gsub("Container of unknown origin", "")
 			assert.are.equal(case.said, said)
 		end)
 	end
 
-	-- A tester build keeps the debug blocks; the release build run of these specs has none, so it keeps no log.
-	local source = assert(io.open("Troubleshooting.lua"))
-	local testerBuild = source:read("*a"):find("--@debug@", 1, true) ~= nil
-	source:close()
+	-- What the player's file holds after a logout.
+	local function SavedLog(client, ns)
+		client.Fire("PLAYER_LOGOUT")
+		return table.concat(ns.db.log or {}, "\n")
+	end
 	local logged = {
-		{ name = "logs what a looted object dropped and what it meant in a tester build, and nothing in a release",
+		{ name = "logs what a looted object dropped and what it meant in a beta",
 			picked = CHEST_GUID, cursor = INTERACT_CURSOR, loot = { true, false },
 			kept = { "object looted", "outcome=quest_object", "loot=2589q,2590" } },
 		{ name = "logs the looted object, not the one picked since", picked = MAILBOX_GUID, source = CHEST_GUID,
 			cursor = INTERACT_CURSOR, kept = { "id=2852", "object_name=?", "outcome=source_mismatch" } },
-		{ name = "keeps no line for a gathered herb in a tester build", picked = HERB_GUID, cursor = HERB_CURSOR },
+		{ name = "keeps no line for a gathered herb in a beta", picked = HERB_GUID, cursor = HERB_CURSOR },
 		{ name = "keeps no line for a herb gathered where the game hides the pick's ID", picked = HIDDEN_GUID,
 			source = HERB_GUID, cursor = HERB_CURSOR },
 	}
 	for _, case in ipairs(logged) do
 		it(case.name, function()
 			local client, ns = Load({ picked = case.picked, cursor = case.cursor, source = case.source or case.picked, loot = case.loot,
-				build = "tester", version = "v0.1.0-beta.1", account = { watch = true } })
+				version = "v0.1.0-beta.1" })
 			issecretvalue = function(value) return value == HIDDEN_GUID end
 			client.Fire("LOOT_OPENED", false, false)
 			assert.are.same({}, client.errors)
-			if not testerBuild then return assert.is_nil(ns.account.devLog) end
-			local line = table.concat(ns.account.devLog or {}, "\n"):match("%a+ looted[^\n]*")
+			local line = SavedLog(client, ns):match("%a+ looted[^\n]*")
 			if not case.kept then return assert.is_nil(line) end
 			for _, part in ipairs(case.kept) do assert.is_truthy(line and line:find(part, 1, true), part) end
 		end)
 	end
 
-	local versions = { { name = "once in a beta", version = "v0.1.0-beta.1", lines = testerBuild and 1 or 0 },
+	local versions = { { name = "once in a beta", version = "v0.1.0-beta.1", lines = 1 },
 		{ name = "never in a release", version = "v0.1.0", lines = 0 } }
 	for _, case in ipairs(versions) do
 		it("logs why a picked object does not sparkle " .. case.name, function()
-			local client, ns = Load({ picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, build = "tester",
-				version = case.version, account = { watch = true } })
+			local client, ns = Load({ picked = MAILBOX_GUID, cursor = INTERACT_CURSOR, version = case.version })
 			for _ = 1, 2 do
 				client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 				client.NextFrame()
 			end
 			assert.are.same({}, client.errors)
-			local log = table.concat(ns.account.devLog or {}, "\n")
-			local _, lines = log:gsub("sparkle withheld[^\n]*142075[^\n]*reason=other_cursor", "")
+			local _, lines = SavedLog(client, ns):gsub("sparkle withheld[^\n]*142075[^\n]*reason=other_cursor", "")
 			assert.are.equal(case.lines, lines)
 		end)
 	end
@@ -279,23 +278,23 @@ describe("chest forgetting", function()
 		return ns
 	end
 	it("keeps a learned chest when quest loot comes from another source", function()
-		assert.is_truthy(Opened(BAG_ITEM_GUID).account.found.chests[2852])
+		assert.is_truthy(Opened(BAG_ITEM_GUID).db.found.chests[2852])
 	end)
 	it("forgets a chest whose own loot is only a book", function()
-		assert.is_nil(Opened(CHEST_GUID, { [2589] = 5 }).account.found.chests[2852])
+		assert.is_nil(Opened(CHEST_GUID, { [2589] = 5 }).db.found.chests[2852])
 	end)
 	-- The game can pick another object, or nothing, before the loot arrives.
 	for _, moved in ipairs({ { name = "another object", picked = MAILBOX_GUID }, { name = "nothing" } }) do
 		it("forgets a book's chest though the pick has moved to " .. moved.name, function()
 			local client, ns = Load({ picked = moved.picked, cursor = INTERACT_CURSOR, source = CHEST_GUID,
-				classes = { [2589] = 5 }, account = { schema = 8, found = { chests = { [2852] = true } } } })
+				classes = { [2589] = 5 }, account = { schema = 9, found = { chests = { [2852] = true } } } })
 			client.Fire("LOOT_READY", false)
 			assert.are.same({}, client.errors)
-			assert.is_nil(ns.account.found.chests[2852])
+			assert.is_nil(ns.db.found.chests[2852])
 		end)
 	end
 	it("forgets a chest whose own loot is only quest items", function()
-		assert.is_nil(Opened(CHEST_GUID).account.found.chests[2852])
+		assert.is_nil(Opened(CHEST_GUID).db.found.chests[2852])
 	end)
 
 	it("stops the sparkle on a found chest whose loot is a quest item", function()
@@ -317,7 +316,7 @@ describe("a chest on the shipped list", function()
 		assert.is_true(ns.chestList[2852])
 		client.Fire("LOOT_OPENED", false, false)
 		assert.are.same({}, client.errors)
-		assert.is_nil(ns.account.found.chests[2852])
+		assert.is_nil(ns.db.found.chests[2852])
 	end)
 end)
 
@@ -338,8 +337,7 @@ describe("the sparkle", function()
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local character = case.off and { schema = 6, [case.off] = false } or nil
-			local client = Load({ picked = case.picked, cursor = case.cursor, character = character })
+			local client = Load({ picked = case.picked, cursor = case.cursor, options = case.off and { [case.off] = false } })
 			issecretvalue = function(value) return value == HIDDEN_GUID end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
@@ -369,25 +367,30 @@ describe("saved finds from before layout 8", function()
 	it("are cleared with what sharing kept, and the once-only flags stay", function()
 		local _, ns = Load({ account = { schema = 7, found = { chests = { [463214] = { rev = 1 } } },
 			shared = { chests = { [2853] = true } }, exchange = { rev = 1 }, platesTold = true } })
-		assert.are.same({ chests = {} }, ns.account.found)
-		assert.is_nil(ns.account.shared)
-		assert.is_nil(ns.account.exchange)
-		assert.is_true(ns.account.platesTold)
+		assert.are.same({ chests = {} }, ns.db.found)
+		assert.is_nil(ns.db.shared)
+		assert.is_nil(ns.db.exchange)
+		assert.is_true(ns.db.platesTold)
 	end)
 end)
 
 describe("saved options", function()
-	local function oldAccount()
-		return { schema = 7, newCharacter = { chests = false } }
+	local cases = {
+		{ name = "move from the first character to the account", character = { schema = 7, chests = false }, chests = false },
+		{ name = "that a character had none of come from the account's old ones", newCharacter = { chests = false },
+			chests = false },
+		{ name = "a character changed win over the account's old ones", character = { schema = 7, chests = true },
+			newCharacter = { chests = false }, chests = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local _, ns = Load({ account = { schema = 7, newCharacter = case.newCharacter }, character = case.character })
+			assert.are.equal(case.chests, ns.db.chests)
+		end)
 	end
 
-	it("start a new character from the account's old options", function()
-		local _, ns = Load({ account = oldAccount() })
-		assert.is_false(ns.db.chests)
-	end)
-
-	it("keep a character's own options apart from the account's", function()
-		local _, ns = Load({ account = oldAccount(), character = { schema = 4, chests = true } })
+	it("of a later character leave the account's alone", function()
+		local _, ns = Load({ account = { schema = 9, chests = true }, character = { schema = 7, chests = false } })
 		assert.is_true(ns.db.chests)
 	end)
 end)
@@ -412,15 +415,16 @@ describe("the Interact Key line", function()
 		{ name = "is not said at a reload", interact = "0", login = false, said = false },
 		{ name = "is not said with the key on for keyboard", interact = "3", login = true, said = false },
 		{ name = "is not said with every kind off", interact = "0", login = true, said = false,
-			character = { schema = 6, nodes = false, chests = false, bobber = false } },
+			options = { nodes = false, chests = false, bobber = false } },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ character = case.character })
+			local client = Load({ options = case.options })
 			Keyboard({ SoftTargetInteract = case.interact })
 			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.said, table.concat(client.chat, "\n"):find(OFF, 1, true) ~= nil)
+			assert.are.equal(case.said, table.concat(client.chat, "\n"):find("must be enabled to see sparkles", 1, true) ~= nil)
 		end)
 	end
 end)
@@ -429,16 +433,16 @@ describe("the line that chests do not sparkle in a dungeon", function()
 	local cases = {
 		{ name = "is said once, at the first dungeon", place = "party", said = 1 },
 		{ name = "is not said in the open world", place = "none", said = 0 },
-		{ name = "is not said with Chests off", place = "party", said = 0, character = { schema = 7, chests = false } },
+		{ name = "is not said with Chests off", place = "party", said = 0, options = { chests = false } },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ character = case.character })
+			local client = Load({ options = case.options })
 			Keyboard({ SoftTargetInteract = "3" })
 			IsInInstance = function() return case.place ~= "none", case.place end
 			for _ = 1, 2 do client.Fire("PLAYER_ENTERING_WORLD", false, false) end
 			assert.are.same({}, client.errors)
-			local _, said = table.concat(client.chat, "\n"):gsub("unable to attune containers", "")
+			local _, said = table.concat(client.chat, "\n"):gsub("Dungeon interference detected", "")
 			assert.are.equal(case.said, said)
 		end)
 	end
@@ -497,7 +501,7 @@ describe("the Interact Key and range in combat", function()
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ character = { schema = 7, holdInteract = case.option } })
+			local client, ns = Load({ options = { holdInteract = case.option } })
 			local cvars = { SoftTargetInteract = case.start, SoftTargetInteractRange = case.startRange }
 			Keyboard(cvars, { SoftTargetInteract = "1", SoftTargetInteractRange = "10" })
 			local combat = not case.entered
@@ -533,7 +537,7 @@ end)
 
 describe("the Interact Key value another of the toolkit's addons holds too", function()
 	it("stays when the other addon lets go, and goes when the option does", function()
-		local client, ns = Load({ character = { schema = 7, holdInteract = true } })
+		local client, ns = Load({ options = { holdInteract = true } })
 		local cvars = { SoftTargetInteract = "1" }
 		Keyboard(cvars, { SoftTargetInteract = "1" })
 		InCombatLockdown = function() return false end
@@ -556,7 +560,7 @@ describe("unchecking Blizzard's Enable Interact Key", function()
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ character = { schema = 7, holdInteract = true } })
+			local client, ns = Load({ options = { holdInteract = true } })
 			local cvars, own = { SoftTargetInteract = case.own }, { SoftTargetInteract = case.own }
 			Keyboard(cvars, own)
 			InCombatLockdown = function() return false end
@@ -599,16 +603,16 @@ end)
 
 describe("a pick", function()
 	local cases = {
-		{ name = "reads no cursor with Herbs and Ore and Chests off", character = { schema = 7, nodes = false, chests = false },
+		{ name = "reads no cursor with Herbs and Ore and Chests off", options = { nodes = false, chests = false },
 			reads = 0 },
-		{ name = "reads the cursor with Chests still on", character = { schema = 7, nodes = false }, reads = 1 },
+		{ name = "reads the cursor with Chests still on", options = { nodes = false }, reads = 1 },
 		{ name = "reads no cursor for an object no known chest is, with no gathering profession", picked = MAILBOX_GUID,
 			noProfession = true, reads = 0 },
 		{ name = "reads the cursor of a known chest with no gathering profession", noProfession = true, reads = 1 },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client = Load({ picked = case.picked or CHEST_GUID, cursor = INTERACT_CURSOR, character = case.character })
+			local client = Load({ picked = case.picked or CHEST_GUID, cursor = INTERACT_CURSOR, options = case.options })
 			if case.noProfession then GetProfessions = function() end end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()

@@ -26,4 +26,3 @@ Data\Chests.lua
 Finds.lua
 Sparkles.lua
 Settings.lua
-Troubleshooting.lua
