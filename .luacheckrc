@@ -7,14 +7,14 @@ max_line_length = false
 ignore = { "21./self", "212" }
 read_globals = {
 	"Settings",
-	"ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "C_Timer", "GetPhysicalScreenSize", "GetCameraZoom", "GetPlayerFacing", "hooksecurefunc", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
-	"C_CVar", "C_Item", "C_NamePlate", "CreateFrame",
+	"ENABLE_INTERACT_TEXT", "HERBALISM", "MINING", "GetCameraZoom", "hooksecurefunc", "GetLootSourceInfo", "GetNumLootItems", "GetLootSlotInfo", "GetLootSlotLink", "GetCVar", "UIParent",
+	"C_Item", "C_NamePlate", "CreateFrame",
 	"debugprofilestop", "Enum", "EventUtil", "GetProfessionInfo", "GetProfessions", "InCombatLockdown", "LibStub",
-	"SetUnitCursorTexture", "UnitCanAttack", "UnitExists", "UnitGUID", "UnitIsDead",
-	"UnitIsGameObject", "UnitIsPlayer", "UnitIsUnit", "UnitName", "UnitIsInteractable", "UnitHasMouseoverHighlight", "UnitNameplateShowsWidgetsOnly", "UnitWidgetSet", "IsInInstance", "IsMounted", "IsFlying", "UnitOnTaxi",
+	"SetUnitCursorTexture", "UnitGUID",
+	"UnitIsGameObject", "UnitIsUnit", "UnitName", "IsInInstance",
 }
 files["tests"] = { std = "+busted", ignore = { "111", "112", "113", "121", "122", "142", "143", "211" } }
 
 -- Natives the client's documentation and Blizzard's own code do not name (toolkit rules, "Tests").
--- undocumented: GetCameraZoom, the camera zoom is read from it in play (Sparkles.lua; the "camera zoomed" log lines)
--- undocumented: GetLootSourceInfo, an opened loot window's source is read from it in play (Sparkles.lua, which learns a chest only from its own loot; Troubleshooting.lua, the "loot opened" log lines)
+-- undocumented: GetCameraZoom, the camera zoom is read from it in play (Sparkles.lua)
+-- undocumented: GetLootSourceInfo, an opened loot window's source is read from it in play (Sparkles.lua, which learns a chest only from its own loot)

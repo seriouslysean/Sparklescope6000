@@ -1,10 +1,9 @@
 local _, ns = ...
-local toolkit = ns.toolkit
+local toolkit, log = ns.toolkit, ns.module.log
 
 -- One sparkle on the object the Interact Key has picked, when its kind is on (docs/design.md).
 
 local PICK = "softinteract"
-ns.PICK = PICK
 local BOBBER_ID = 35591 -- the Fishing Bobber's game object ID
 local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 -- Herbs and ore share one checkbox: each shows only with its profession.
@@ -84,7 +83,7 @@ end
 -- at world entry, behind the loading screen.
 local function Build()
 	if sparkle then return end
-	local started = ns.Perf and debugprofilestop()
+	local started = debugprofilestop()
 	-- No parent: with the gamepad interface on, Blizzard's CreateFrame hook refreshes the navigation of the
 	-- parent passed and leaves a parentless frame alone (Blizzard_GamepadSmartNavigation/SmartNavigation.lua).
 	sparkle = CreateFrame("ModelScene")
@@ -106,22 +105,18 @@ local function Build()
 		actor:SetModelByFileID(EFFECT)
 		actor:SetAnimation(STAND, nil, BASE_SPEED * (1 - swarm * SWARM_SPEED_STEP), swarm * SWARM_OFFSET_SECONDS)
 	end
-	toolkit:Trace(ns.module, "effect set", "id", EFFECT)
-	if ns.Perf then ns.Perf("effect load", started) end
+	toolkit:Time(ns.module, "effect load", started)
 	cursorTexture = CreateFrame("Frame"):CreateTexture()
 end
 
 local function Cursor(unit)
 	Build()
-	local started = ns.Perf and debugprofilestop()
 	-- The kind's own cursor, not the gamepad button the game would show in its place (preferGamepadIcon).
 	local ok, hasCursor = pcall(SetUnitCursorTexture, cursorTexture, unit, nil, true, false)
-	if ns.Perf then ns.Perf("cursor read", started) end
 	if not (ok and Read(hasCursor)) then return nil end
 	return Read(cursorTexture:GetTexture()) or nil
 end
--- For the working build's measurements: the same read a release makes.
-ns.Cursor = Cursor
+Cursor = toolkit:Timed(ns.module, "cursor read", Cursor)
 
 -- The picked object's cursor kind, or nil. The art's case differs from sheet to sheet.
 local function CursorKind(unit)
@@ -175,23 +170,21 @@ end
 -- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). The kit never lowers the player's own value, and leaves a change
 -- the client refuses in combat for its end (docs/design.md, "Game settings").
 local function UpdateHolds()
-	local started = ns.Perf and debugprofilestop()
 	local keyboard = AnyKindOn() and not toolkit.IsGamepadUI()
 	for _, hold in ipairs(HOLDS) do
 		local want = keyboard and (hold.option and ns.db[hold.option] == true or not hold.option and InteractOn())
 		if want then
 			local own = toolkit:HoldCVar(ns.module, hold.cvar, hold.value)
 			if own then
-				toolkit:Trace(ns.module, "setting held", "setting", hold.name, "own", own)
+				log.working("setting held", "setting", hold.name, "own", own)
 				if hold.cvar == PLATES and own == 0 then
-					toolkit:SayOnce(ns.module, ns.account, "platesTold", ns.voice.platesOn)
+					toolkit:SayOnce(ns.module, ns.db, "platesTold", ns.voice.platesOn)
 				end
 			end
 		else
 			toolkit:ReleaseCVar(ns.module, hold.cvar)
 		end
 	end
-	if ns.Perf then ns.Perf("holds", started) end
 end
 
 local function ZoomScale(zoom)
@@ -217,9 +210,7 @@ local follower = CreateFrame("Frame")
 follower:Hide()
 local stillFor = 0
 follower:SetScript("OnUpdate", function(self, elapsed)
-	local started = ns.Perf and debugprofilestop()
 	stillFor = FollowZoom() and 0 or stillFor + elapsed
-	if ns.Perf then ns.Perf("zoom follow", started) end
 	if stillFor >= SETTLE_SECONDS then self:Hide() end
 end)
 
@@ -235,6 +226,8 @@ hooksecurefunc("CameraZoomOut", ZoomStepped)
 hooksecurefunc("MoveViewInStart", ZoomStepped)
 hooksecurefunc("MoveViewOutStart", ZoomStepped)
 
+local refused = false -- logged once a session
+
 local function Show(plate, kind)
 	Build()
 	-- A plate can be reused for another kind.
@@ -243,11 +236,13 @@ local function Show(plate, kind)
 	shownPlate, shownLook = plate, look
 	-- The game may refuse the parent (CheckAllowChangeParent; docs/design.md, "Drawing"): draw from UIParent then.
 	local parented = pcall(sparkle.SetParent, sparkle, plate)
-	if not parented then sparkle:SetParent(UIParent) end
-	toolkit:Trace(ns.module, "sparkle parented", "to_plate", parented, "combat", (InCombatLockdown()))
+	if not parented then
+		sparkle:SetParent(UIParent)
+		if not refused then log.beta("parent refused", "combat", (InCombatLockdown())) end
+		refused = true
+	end
 	sparkle:ClearAllPoints()
 	sparkle:SetPoint("CENTER", plate, "BOTTOM", 0, look.drop)
-	if ns.MarkDrop then ns.MarkDrop(look.drop) end
 	zoomScale = nil
 	FollowZoom()
 	sparkle:Show()
@@ -262,72 +257,38 @@ local function Hide()
 	sparkle:Hide()
 	sparkle:ClearAllPoints()
 	if not pcall(sparkle.SetParent, sparkle, nil) then sparkle:SetParent(UIParent) end
-	toolkit:Trace(ns.module, "sparkle unparented", "combat", (InCombatLockdown()))
 	follower:Hide()
 end
 
---@debug@
--- Set the shown look's drop live, to find the right one by eye at each camera angle (docs/dev.md, "Positioning").
--- A cross at the swarm's centre, and a dot at the plate's bottom it hangs from, to line the swarm up on the object.
-local function Mark(parent, r, g, b, size, thickness)
-	for _, wide in ipairs({ true, false }) do
-		local line = parent:CreateTexture(nil, "OVERLAY")
-		line:SetColorTexture(r, g, b)
-		line:SetSize(wide and size or thickness, wide and thickness or size)
-		line:SetPoint("CENTER")
-	end
+-- Why an object does not sparkle, once a session for each object and reason: the same mailbox or chair is picked again and
+-- again.
+local withheld = {}
+local function LogWithheld(id, why)
+	-- No pick, or a creature, never sparkles.
+	if why == "not_object" then return end
+	local key = (id or "hidden") .. why
+	if withheld[key] then return end
+	withheld[key] = true
+	log.beta("sparkle withheld", "id", id or "hidden", "reason", why)
 end
-
-local marks
--- The marks start with the first drop command, then follow every shown sparkle until /reload.
-function ns.MarkDrop(drop, start)
-	if not marks and not start then return end
-	if not marks then
-		marks = CreateFrame("Frame", nil, sparkle)
-		marks:SetAllPoints()
-		Mark(marks, 1, 0.2, 0.2, 24, 2)
-		local hook = CreateFrame("Frame", nil, marks)
-		hook:SetSize(1, 1)
-		hook:SetPoint("CENTER", marks, "CENTER")
-		marks.hook = hook
-		Mark(hook, 0.2, 0.6, 1, 6, 6)
-	end
-	-- The sparkle's offset is in its own scale, as the marks are, so the plate's bottom sits the drop above.
-	marks.hook:SetPoint("CENTER", marks, "CENTER", 0, -drop)
-end
-
-function ns.SetDrop(drop)
-	if not shownPlate then return end
-	ns.MarkDrop(drop, true)
-	shownLook.drop = drop
-	sparkle:ClearAllPoints()
-	sparkle:SetPoint("CENTER", shownPlate, "BOTTOM", 0, drop)
-end
-
-function ns.ShownDrop()
-	return shownPlate and shownLook.drop
-end
---@end-debug@
 
 local function Update()
-	local started = ns.Perf and debugprofilestop()
 	local id = ObjectID(UnitGUID(PICK))
 	local kind, why = Kind(PICK, id)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(PICK)
 	awaitingPlate = kind ~= nil and not plate
 	if kind and plate then
 		local new = plate ~= shownPlate
-		if new then toolkit:Trace(ns.module, "sparkle shown", "kind", kind, "id", id) end
+		if new then log.working("sparkle shown", "kind", kind, "id", id) end
 		Show(plate, kind)
-		if new then toolkit:SayOnce(ns.module, ns.account, "firstSparkleTold", ns.voice.firstSparkle) end
+		if new then toolkit:SayOnce(ns.module, ns.db, "firstSparkleTold", ns.voice.firstSparkle) end
 	else
-		if shownPlate then toolkit:Trace(ns.module, "sparkle hidden", "reason", kind and "no_plate_yet" or why) end
+		if shownPlate then log.working("sparkle hidden", "reason", kind and "no_plate_yet" or why) end
 		Hide()
-		if why and ns.Withheld then ns.Withheld(id, why) end
+		if why and log.BETA then LogWithheld(id, why) end
 		-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the values.
 		if kind then UpdateHolds() end
 	end
-	if ns.Perf then ns.Perf("sparkle update", started) end
 end
 
 local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
@@ -393,11 +354,11 @@ local function Learn(_, isFromItem)
 	local kind = (picked or not toolkit.Readable(pick)) and CursorKind(PICK) or nil
 	-- A herb or ore can drop a quest item too, and cannot grow the chest list.
 	if NEEDS[kind] then return end
-	local words = toolkit:Keeps(ns.module, "object looted") and {} or nil
+	local words = log.BETA and {} or nil
 	local questItem, book = Loot(words)
 	local outcome = Settle(id, picked, kind, questItem, book)
 	if words then
-		toolkit:Trace(ns.module, "object looted", "id", id, "object_name", picked and toolkit.Describe(UnitName(PICK)) or "?",
+		log.beta("object looted", "id", id, "object_name", picked and toolkit.Describe(UnitName(PICK)) or "?",
 			"outcome", outcome, "loot", #words > 0 and table.concat(words, ",") or "-", toolkit:Place(ns.module))
 	end
 	-- The line promises a sparkle, so it waits for Chests; learning does not.
@@ -405,11 +366,6 @@ local function Learn(_, isFromItem)
 		toolkit:Say(ns.module, ns.voice.chestLearned)
 	end
 	if outcome == "learned" or outcome == "forgotten" then Update() end
-end
-
--- For the working build's measurements.
-function ns.SparkleFrame()
-	return sparkle
 end
 
 function ns.Refresh()
@@ -462,7 +418,6 @@ local events = {
 	-- Fires three times at each login (kit docs/game.md, "Professions and trainers").
 	SKILL_LINES_CHANGED = function()
 		known = nil
-		toolkit:Trace(ns.module, "skills read")
 		updateLater()
 	end,
 	-- The name arrives as its caller spelled it (Blizzard writes "softTargetInteract"), so ignore case.
@@ -475,15 +430,15 @@ local events = {
 	PLAYER_ENTERING_WORLD = function(isLogin)
 		Build()
 		ns.Refresh()
-		if not InteractOn() then
-			toolkit:Trace(ns.module, "interact key off", "device", "keyboard")
-			-- With the option on, the key is only waiting for combat to end.
-			if isLogin and AnyKindOn() and ns.db.holdInteract ~= true then toolkit:Say(ns.module, ns.voice.interactOff) end
+		-- With the option on, the key is only waiting for combat to end.
+		if isLogin and AnyKindOn() and ns.db.holdInteract ~= true and not InteractOn() then
+			toolkit:Say(ns.module, ns.voice.interactOff)
+			toolkit:Print(ns.voice.interactOff.notice)
 		end
 		-- A dungeon hides the ID a chest is known by (docs/design.md, "Known limits").
 		local _, instanceType = IsInInstance()
 		if instanceType == "party" and ns.db.chests ~= false then
-			toolkit:SayOnce(ns.module, ns.account, "chestsHiddenTold", ns.voice.chestsHidden)
+			toolkit:SayOnce(ns.module, ns.db, "chestsHiddenTold", ns.voice.chestsHidden)
 		end
 	end,
 	-- Next frame, after the game's own handler sets or removes its gamepad temporaries.
@@ -495,7 +450,7 @@ local events = {
 -- when the player's own key is on, so ask the option: left on, it would turn the key straight back on.
 local function InteractBoxChanged(_, _, value)
 	if value or ns.db.holdInteract ~= true then return end
-	toolkit:Trace(ns.module, "interact unticked")
+	log.working("interact unticked")
 	ns.settings.holdInteract:SetValue(false)
 end
 

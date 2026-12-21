@@ -5,32 +5,38 @@ ns.L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 ns.module = ns.toolkit:NewModule(addonName, "PALADIN", "sparklescope")
 ns.module.short = "sc" -- the working build's version line
 
--- Saved data: docs/data.md. Every beta saved at layout 7 or later, so no older step is kept.
-local SCHEMA = 8
+-- Saved data: docs/data.md. Every beta saved at layout 7 or later.
+local SCHEMA, OLDEST = 9, 7
+local OPTIONS = { "nodes", "chests", "bobber", "holdInteract", "announceChests" }
 local MIGRATIONS = {
 	-- Finds and friends' finds saved so far hold books and quest objects nothing tells apart, and sharing is gone.
 	[8] = function(db)
 		db.found, db.shared, db.exchange, db.shareFinds = nil, nil, nil, nil
-		if db.newCharacter then db.newCharacter.shareFinds = nil end
+	end,
+	-- Options save on the account (toolkit decision 0139): the first character's answers, or for one with none, those the
+	-- account held before options moved to each character.
+	[9] = function(db, characterDb)
+		local older = db.newCharacter or {}
+		for _, key in ipairs(OPTIONS) do
+			db[key] = characterDb[key]
+			if db[key] == nil then db[key] = older[key] end
+		end
+		db.newCharacter = nil
 	end,
 }
 local CHARACTER_MIGRATIONS = {
-	[8] = function(db) db.shareFinds = nil end,
+	[9] = function(db)
+		for _, key in ipairs(OPTIONS) do db[key] = nil end
+		db.shareFinds = nil
+	end,
 }
 local DEFAULTS = { found = { chests = {} } }
 
 -- Read saved data here only, once the game has loaded it.
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
-	local firstLoad = _G[addonName .. "CharDB"] == nil
-	-- ns.account is the account's data; ns.db is this character's options.
-	ns.account, ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = SCHEMA, migrations = MIGRATIONS,
-		defaults = DEFAULTS, character = addonName .. "CharDB", characterDefaults = {},
-		characterMigrations = CHARACTER_MIGRATIONS })
-	if firstLoad then
-		for key, value in pairs(ns.account.newCharacter or {}) do ns.db[key] = value end
-	end
+	ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = SCHEMA, oldest = OLDEST, migrations = MIGRATIONS,
+		defaults = DEFAULTS, character = addonName .. "CharDB", characterMigrations = CHARACTER_MIGRATIONS })
 	ns.InitSettings()
-	-- Defined inside Troubleshooting.lua's debug markers, which a tagged build keeps (kit docs/rules.md, "Tester build").
-	if ns.StartWorkingLog then ns.StartWorkingLog() end
+	ns.toolkit:StartLog(ns.module, ns.db, {})
 	ns.StartSparkles()
 end)

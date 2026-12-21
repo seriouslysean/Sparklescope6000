@@ -12,7 +12,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 - The game picks one object at a time (`softinteract`, `PLAYER_SOFT_INTERACT_CHANGED`) within its interact range.
   - 20 yards in gamepad mode (`Blizzard_Gamepad/Core.lua`); the player's own `SoftTargetInteractRange` otherwise.
 - The kind comes from the cursor the game would show for it: `SetUnitCursorTexture` with `preferGamepadIcon` false, so it gives the kind's cursor, not the gamepad button. Measured in game, 2026-11-25 and 2026-11-26.
-- Settled from source (client 1.60.1.71346): the crosshair art exists at sizes other than 64. Blizzard's gamepad code sets `crosshair_inspect_32` (`Blizzard_GamepadActionBars/MainActionBarFrame.lua:611`) and `Crosshair_PVP_128` (`Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:728`), and Cursor Size offers 32 to 128 (`cursorSizePreferred`, `Blizzard_SettingsDefinitions_Frame/Accessibility.lua:119-133`). Whether `SetUnitCursorTexture` ever gives a size other than `_64` is not in the UI source ("Open questions"), so a kind is matched without the size and the case.
+- Settled from source (client 1.60.1.71346): the crosshair art exists at sizes other than 64. Blizzard's gamepad code sets `crosshair_inspect_32` (`Blizzard_GamepadActionBars/MainActionBarFrame.lua:611`) and `Crosshair_PVP_128` (`Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:728`), and Cursor Size offers 32 to 128 (`cursorSizePreferred`, `Blizzard_SettingsDefinitions_Frame/Accessibility.lua:119-133`). Whether `SetUnitCursorTexture` ever gives a size other than `_64` is not in the UI source, so a kind is matched without the size and the case.
 - Settled from source (client 1.60.1.71346), by inference: nothing matched is translated text. The cursor names are art names, which Blizzard's code, the same for every language, sets by literal (`MainActionBarFrame.lua:611`), and none is a global string. The GUID's first field and the CVar names are identifiers; Blizzard's own code reads GUID fields by position (`Blizzard_PTRFeedback/Blizzard_PTRFeedback_Tooltips.lua:124`). Untested on a client in another language.
 
 | Kind | Recognized by | Also needs |
@@ -31,7 +31,7 @@ Chests:
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
 - The looted object is the loot's own source (`GetLootSourceInfo`), not the pick, which can move on before the loot arrives. Deck, 2026-12-19: a library book's loot came with another object picked. So a quest object or a book is forgotten whatever is picked by then. Learning still needs the pick on the looted object, for its cursor.
-- Each object looted leaves one `object looted` line in the log, in tester builds too, so the chest list can grow from players' logs. Loot from a bag item, a creature or the bobber, and a picked herb's or ore's own loot, leave none. `other_cursor` is a looted object with neither a herb's, an ore's nor the plain interact cursor. `source_mismatch` is ordinary loot from an object that is no longer the pick, which can be a herb or ore. Each line holds:
+- Each object looted leaves one `object looted` line in the log, in a beta too, so the chest list can grow from players' logs. Loot from a bag item, a creature or the bobber, and a picked herb's or ore's own loot, leave none. `other_cursor` is a looted object with neither a herb's, an ore's nor the plain interact cursor. `source_mismatch` is ordinary loot from an object that is no longer the pick, which can be a herb or ore. Each line holds:
   - `id`, and `object_name`, `?` when the object is no longer the pick;
   - `loot`: each item's ID, `q` after a quest item, `x` and the count past one, `coin` for money;
   - `outcome`: `learned`, `known`, `quest_object`, `book`, `forgotten`, `other_cursor` or `source_mismatch`;
@@ -39,7 +39,7 @@ Chests:
 - The first chest of each kind does not sparkle, except the 241 on the shipped list (docs/data.md, "Chest list").
 - The list is on for everyone, an exception to kit rule 11 (public data opt-in). It lists fixed world objects, not what other players found, so there is nothing to opt into.
 - Found chests cover what the list lacks: chests Forever added. They stay on the account that found them and are never sent, an exception to toolkit decision 0126, for the least friction.
-- No in-game signal tells a chest before it is opened. Tested 2026-11-27 on a chest, a chair, a mailbox and a quest object, all alike: the cursor in both styles and with low-priority objects left out, tooltips (world and link), vignettes, the Opening spell's range, world-loot and loot checks (by GUID too), the active-quest check, interact range, selection type, classification, level, objects coming into range, and the object's model (it does not load by unit, actor or player model).
+- No in-game signal tells a chest before it is opened. Tested 2026-11-27 on a chest, a chair, a mailbox and a quest object, all alike: the cursor in both styles and with low-priority objects left out, tooltips (world and link), vignettes, the Opening spell's range, world-loot and loot checks (by GUID too), the active-quest check, interact range, selection type, classification, level, objects coming into range, and the object's model (it does not load by unit, actor or player model). The Deck's log agrees (2026-12-21): `UnitIsInteractable`, `UnitNameplateShowsWidgetsOnly` and `UnitWidgetSet` read alike for every object with a readable ID, and `UnitHasMouseoverHighlight` differs within one object.
 
 ## Game settings
 
@@ -59,11 +59,11 @@ Chests:
   - So it listens to Blizzard's checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not, which lets go and leaves the player's own value, unless another of the toolkit's addons still holds the key.
   - Known gap: the kit's letting go raises no event. When the last addon holding the key lets go and this addon's own option is off, the plates, range and arc stay held until a login, reload, the end of combat or an option change. Nothing is picked with the key off, so nothing shows. It matters if a held value is ever seen to do something then.
   - Untested in game: whether that callback taints the settings window.
-  - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and one line says so at each login, to a character with any kind on.
+  - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and a voiced line and a plain grey one say so at each login with any kind on.
   - The value is read at world entry: at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
   - Blizzard's checkbox is checked only at 3, and unchecking it writes 1 (client 1.60.1.71346, `Blizzard_SettingsDefinitions_Frame/Controls.lua:73-80`).
   - The saved value is account-wide ([BlizzardInterfaceResources, `forever`](https://github.com/Ketho/BlizzardInterfaceResources/blob/forever/Resources/CVars.lua)), and account settings sync through the server while `synchronizeConfig` is on, its default ([Console variables](https://warcraft.wiki.gg/wiki/Console_variables)).
-  - Not confirmed: that a 1 written on one machine is what unchecks the box on another ("Open questions").
+  - Not confirmed: that a 1 written on one machine is what unchecks the box on another.
   - The game can show its "no interact key" tip while 3 is held, for a player with no key bound to it. The tip needs a value above 1, no binding, and `interactKeyWarningTutorial` unset, and closing it sets that (`Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua:94-111`). Not seen in game.
 - In combat the game refuses an addon's change to two of the held values.
   - `SoftTargetInteract` and `SoftTargetInteractRange` are secure settings. `SoftTargetInteractArc` and `SoftTargetIconGameObject` are not (BlizzardInterfaceResources, `forever`).
@@ -110,11 +110,11 @@ Cost:
 - The first read of each cursor picture in a session is slow, and every later read of it is not. `SetUnitCursorTexture` gives the picture that tells a herb from ore.
   - Deck, 2026-12-09 to 2026-12-12: 73 first reads took up to 37.5 ms, three of them over 36 ms and the rest under 7 ms. 730 later reads took at most 0.7 ms.
   - Mac, same days: 27 first reads took up to 3.0 ms, and 168 later reads at most 0.02 ms.
-  - A release makes the same read, so it pays the same. The working build's `soft target` line only makes it first.
+  - A release makes the same read, so it pays the same.
   - Loading the pictures first does not work (Deck, 2026-12-12). After `SetAtlas` at world entry, with `SetBlockingLoadsRequested(true)` too, `IsObjectLoaded` was false, and after a full game restart the first reads still took 2.0 and 4.6 ms.
   - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates/Blizzard_NamePlates.lua:202`, `Blizzard_GamepadActionBars/MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
 - Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame: 6.9 and 9.9 ms on the Deck, 2026-12-11 and 12. It happens once for each change.
-- Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit makes at logout, and in a working build 10 seconds after login too, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). On the Deck it took 37.5 ms (build 35298f1, 2026-12-12), so a beta or release makes it only at logout.
+- Settled from source (client 1.60.1.71346): Blizzard calls `UpdateAddOnMemoryUsage`, the walk the kit makes at logout in a working build, an "Expensive call" and runs it at most once each 15 seconds (`Blizzard_AddOnList/AddonList.lua:775-786`). On the Deck it took 37.5 ms (build 35298f1, 2026-12-12), so a player's build never makes it.
 
 ## Sizes
 
@@ -169,7 +169,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - The sparkle is parented to Blizzard's object nameplate (`C_NamePlate.GetNamePlateForUnit`), against the kit's gamepad lesson that addon code reaching into Blizzard's frames taints their state (kit docs/game.md, "Gamepad").
   - Blizzard's way: its own soft-target icon is a child frame of the plate (`SoftTargetFrame`, `Blizzard_NamePlates/Blizzard_NamePlates.xml`), set by the plate's own secure code (`Blizzard_NamePlates.lua`).
   - Why: the plate is the only screen place the game keeps over an object ("Drawing"); parented, the engine carries the sparkle each frame, and it stays on the object as the camera turns, where an effect placed in the world slides off.
-  - Measurement: none yet. The working build's blocked-action log and `sparkle parented` `to_plate=false` are the lines that would show harm.
+  - Measurement: the game refused none of 691 on the Deck, none of them in a dungeon (2026-12-09 to 2026-12-21). The log's blocked actions and `parent refused` are the lines that would show harm.
   - What would let it go: a blocked action or taint traced to the parent in a working log, or an API that places an addon frame over a world object without the plate.
   - Approved 2026-12-09.
 - The `ModelScene` and its camera are built in Lua.
@@ -214,30 +214,18 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - A herb or ore needs only its cursor. Deck, instance 2998, 2026-12-13: a herb's `UnableGatherHerbs` cursor and its plate were readable. Its sparkle there is not yet seen ("Open questions").
   - A chest has the plain interact cursor, as a chair or a lever has, and only its ID tells it apart. Its ID is readable once it is opened (`GetLootSourceInfo`), which is too late. One line says so at the first dungeon (docs/voice.md).
   - Known gap: a chest opened there is not learned, since the hidden pick cannot be matched to the loot's source. It matters if a chest found first in a dungeon also stands in the open world.
-  - Settled from source (client 1.60.1.71346): that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`; "such as a dungeon or raid", `SecretPredicatesDocumentation.lua:72`). A readable pick whose plate is forbidden ("Drawing") waits only until the pick changes, read again when its own plate is added, or when any plate is added that cannot be compared with it and the pick now has a plate; no timer runs. The "now has a plate" part rests on an assumption (next).
-- Assumption: an unreadable comparison reads the pick again only if `C_NamePlate.GetNamePlateForUnit` already gives back the pick's plate while that plate's own `NAME_PLATE_UNIT_ADDED` runs. Blizzard looks a plate up by its own `nameplateN` token in that event (`Blizzard_NamePlates.lua`); nothing in the source shows the `softinteract` token resolves then. If it does not, such a pick waits until the pick changes ("Open questions").
-- Settled from source (client 1.60.1.71346): no UI code turns the Interact Key off while mounted, flying or on a taxi; the game's one change is in a fight (`TargetLogic.lua:99-105`). Whether the client picks objects then is for the game ("Open questions").
+  - Settled from source (client 1.60.1.71346): that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`; "such as a dungeon or raid", `SecretPredicatesDocumentation.lua:72`). A readable pick whose plate is forbidden ("Drawing") waits only until the pick changes, read again when its own plate is added, or when any plate is added that cannot be compared with it and the pick now has a plate; no timer runs. The next line says why the "now has a plate" part holds.
+- An unreadable comparison reads the pick again only if `C_NamePlate.GetNamePlateForUnit` already gives back the pick's plate while that plate's own `NAME_PLATE_UNIT_ADDED` runs. It does: 2,447 of 2,447 (Deck, 2026-12-09 to 2026-12-21).
+- Settled from source (client 1.60.1.71346): no UI code turns the Interact Key off while mounted, flying or on a taxi; the game's one change is in a fight (`TargetLogic.lua:99-105`). The game picked nothing on a taxi in 28 rides (Deck, 2026-12-09 to 2026-12-21).
 - The sparkle sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in: no call gives an addon the game camera's real distance, and the pick's plate keeps one size. Measured on the Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
 - An object anyone can open that also drops a quest item is learned only by a player not on that quest. Its loot looks like a quest object's, so a player on the quest also forgets it until they open it without the quest item.
 
 ## Open questions
 
-Each names the working-build line that will answer it (Troubleshooting.lua names the new ones).
-
-| Question | The line that answers it |
+| Question | What answers it |
 |---|---|
 | Does a herb or ore sparkle in a dungeon? | `sparkle shown` `kind=` with `id=-`, after a `zone` line with `instance_type` |
-| Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | `soft target` `guid=` and `plate=` after a `zone` line with `instance_type` |
-| Does `SetUnitCursorTexture` give another size than `_64` with Cursor Size changed? | `soft target` `cursor=` |
-| Does the sparkle's size follow UI scale, and does the plate's scale differ between the Deck and the Mac? | `soft target` `plate_scale=` at each pick; `screenshot` `plate_scale=` and `sparkle_scale=`; beside the kit's `device` `ui_scale=` |
-| Does the game pick objects while mounted, flying or on a taxi, and how often do plates come and go then? | `travel changed`, then `soft target`, `plate added` and `plate removed` and their event counts |
-| Are the cursor names the same in another language? | `soft target` `cursor=` on that client |
-| Does a refused parent, or the anchor after it, raise an error? | `sparkle parented` `to_plate=false`, and any error line with Sparkles.lua `Show` in its stack |
-| What cursor does a locked chest show, and should it count as a chest? | `object looted` `outcome=other_cursor` on a locked chest, beside `soft target` `cursor=` |
-| Does the Deck's stick zoom reach the zoom hooks? | `camera zoomed` while the HUD modifier is held |
-| While a plate's own `NAME_PLATE_UNIT_ADDED` runs, does the game already give back a plate for the pick? | `plate added` `pick_plate=` on the pick's own plate (`is_soft=true`) |
-| Does drawing the sparkle make the game's frames longer? | `sparkle frames` `shown_ms=` against `after_ms=` |
-| Does a 1 saved on one machine uncheck Enable Interact Key on another? | `state` `softtargetinteract=` and `synchronizeconfig=` at login on both machines, after a change on one |
-| When in a login does that 1 arrive? | `interact settings` `stage=` (`variables_loaded`, `world_entered`, `settled` ten seconds later) and `key=`, on keyboard with Auto Enable Interact Key off |
-| Do the game's two other reach settings change what is picked? | `interact settings` `only_in_range=` and `range_is_hard=` |
-| Does anything readable in a dungeon tell a chest from a chair or a door? | `soft target` `interactable=`, `highlight=`, `widgets_only=` and `widget_set=`, each on a chest and on a chair |
+| Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | The same line, or `sparkle withheld` `id=hidden`, after a `zone` line with `instance_type` |
+| Does a refused parent, or the anchor after it, raise an error? | `parent refused`, and any error line with Sparkles.lua `Show` in its stack |
+| What cursor does a locked chest show, and should it count as a chest? | `object looted` `outcome=other_cursor` on a locked chest |
+| Does the Deck's stick zoom reach the zoom hooks? | By eye: the sparkle resizes with the zoom while the HUD modifier is held |
