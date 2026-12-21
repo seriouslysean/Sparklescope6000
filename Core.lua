@@ -5,44 +5,19 @@ ns.L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 ns.module = ns.toolkit:NewModule(addonName, "PALADIN", "sparklescope")
 ns.module.short = "sc" -- the working build's version line
 
--- Saved data: docs/data.md. Each migration takes it one schema step forward.
-local SCHEMA = 7
--- The options page's settings; everything else saved is the account's.
-local OPTIONS = { "nodes", "chests", "bobber", "announceChests" }
+-- Saved data: docs/data.md. Every beta saved at layout 7 or later, so no older step is kept.
+local SCHEMA = 8
 local MIGRATIONS = {
-	-- Found chests become entries the share can number.
-	[2] = function(db)
-		for id, entry in pairs(db.found and db.found.chests or {}) do
-			if entry == true then db.found.chests[id] = { t = 0 } end
-		end
-	end,
-	-- Herbs and ore become one checkbox, on if either was.
-	[3] = function(db)
-		if db.herbs == false and db.ore == false then db.nodes = false end
-		db.herbs, db.ore = nil, nil
-	end,
-	-- Options move to each character (toolkit decision 0090); the account's become each character's start.
-	[4] = function(db)
-		db.newCharacter = db.newCharacter or {}
-		for _, key in ipairs(OPTIONS) do
-			db.newCharacter[key], db[key] = db[key], nil
-		end
-	end,
-	-- Every known chest sparkles, so drop the source level, here and from each character.
-	[5] = function(db)
-		db.sourceLevel = nil
-		if db.newCharacter then db.newCharacter.sourceLevel = nil end
-	end,
-	-- The Interact Key line is said at each login, so drop its once-only flag.
-	[7] = function(db)
-		db.interactOffTold = nil
-		if db.onceKeys then db.onceKeys.interactOffTold = nil end
+	-- Finds and friends' finds saved so far hold books and quest objects nothing tells apart, and sharing is gone.
+	[8] = function(db)
+		db.found, db.shared, db.exchange, db.shareFinds = nil, nil, nil, nil
+		if db.newCharacter then db.newCharacter.shareFinds = nil end
 	end,
 }
 local CHARACTER_MIGRATIONS = {
-	[5] = function(db) db.sourceLevel = nil end,
+	[8] = function(db) db.shareFinds = nil end,
 }
-local DEFAULTS = { found = { chests = {} }, shared = { chests = {} } }
+local DEFAULTS = { found = { chests = {} } }
 
 -- Read saved data here only, once the game has loaded it.
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
@@ -54,7 +29,6 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	if firstLoad then
 		for key, value in pairs(ns.account.newCharacter or {}) do ns.db[key] = value end
 	end
-	ns.InitFinds()
 	ns.InitSettings()
 	-- Defined inside Troubleshooting.lua's debug markers, which a tagged build keeps (kit docs/rules.md, "Tester build").
 	if ns.StartWorkingLog then ns.StartWorkingLog() end

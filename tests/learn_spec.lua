@@ -8,8 +8,7 @@
 --    quest objects sparkled.
 -- 4. Options were saved for the account, so turning Chests off on one character turned it off on all of them
 --    (toolkit decision 0090).
--- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest, and a chest
---    forgotten for holding only quest items was still sent to peers until the next login.
+-- 5. Quest loot from another source, opened while a learned chest was the pick, erased that chest.
 -- 6. Retired.
 -- 7. A quest object that drops ordinary loot beside its quest item (Mathystra Relic) was learned and announced as a
 --    chest, so it sparkled for players not on its quest, who cannot open it.
@@ -25,8 +24,7 @@
 --     nothing sparkled until the next login or setting change.
 -- 15. After a reload, plates held before it stayed on with every kind turned off: the value outlived the
 --     addon's note that it held it.
--- 16. A chest on the shipped list was saved as found and sent to peers, and a peer's row for one was stored,
---     though every copy ships the list.
+-- 16. A chest on the shipped list was saved as found, though every copy ships the list.
 -- 17. Each event of a burst (the soft target's two for one change, a plate added for each player streaming in)
 --     read the picked object's cursor again.
 -- 18. In a city, with a mailbox or chair picked, every plate added read the pick's cursor again, though only a pick
@@ -37,9 +35,8 @@
 -- 22. A held zoom key steps the zoom only on key up, so the sparkle kept its old size while the key was held.
 -- 23. A sparkle shown, or put back on a re-added plate, while the camera still eased kept the size of the zoom
 --     it read once.
--- 24. Each SKILL_LINES_CHANGED (three at login) and each batch a share merged read the pick at once, and the
---     share's also set the plates again.
--- 25. A learned chest saved the server time, which nothing reads, in the account's file.
+-- 24. Each SKILL_LINES_CHANGED (three at login) read the pick at once.
+-- 25. Retired.
 -- 26. With Chests off, opening a new chest still said the line that promises its sparkle.
 -- 27. A tester build's log kept a line, with the spot, for every herb and ore gathered, which cannot grow the
 --     chest list.
@@ -55,7 +52,7 @@
 --     though the pick still had no plate.
 -- 34. In a dungeon the game hides the pick's GUID, so no herb or ore sparkled there (Deck, 2026-12-13).
 -- 35. In a dungeon no chest sparkled, and nothing told the player why (Deck, 2026-12-13).
--- 36. A quest crate a friend had shared as a chest kept sparkling after the player's own loot showed what it was.
+-- 36. A quest crate taken for a chest kept sparkling after the player's own loot showed what it was.
 -- 37. A tester's log could not say why an object did not sparkle.
 -- 38. Putting a fishing pole away let go of the Interact Key value Tackletron shared with this addon, so sparkles stopped
 --     on keyboard with Auto Enable Interact Key still checked.
@@ -64,6 +61,7 @@
 --     2026-12-18).
 -- 41. Loot that arrived after the pick had moved on was judged by the new pick, so a wrong chest stayed known and
 --     sparkled again, and the log named the wrong object as holding the loot (Deck, 2026-12-19).
+-- 42. Books and quest crates learned before those fixes stayed saved, and kept sparkling.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -76,9 +74,8 @@ local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
 local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 local HERBALISM_LINE = 182
 local HIDDEN_GUID = "hidden" -- stands in for a secret value
-local FILES = { "Libs/LibStub/LibStub.lua", "Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
-	"Libs/AceComm-3.0/ChatThrottleLib.lua", "Libs/AceComm-3.0/AceComm-3.0.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
-	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua", "Libs/JigBoltgripToolkit/Share.lua",
+local FILES = { "Libs/LibStub/LibStub.lua", "Libs/AceLocale-3.0/AceLocale-3.0.lua",
+	"Libs/JigBoltgripToolkit/JigBoltgripToolkit.lua", "Libs/JigBoltgripToolkit/Work.lua",
 	"Locales/enUS.lua", "Core.lua", "Voice.lua", "Data/Chests.lua", "Finds.lua", "Sparkles.lua", "Settings.lua" }
 
 -- One fresh client and addon per case, with the picked object, its cursor and the loot's source.
@@ -90,7 +87,6 @@ local function Load(state)
 	rawset(_G, "LibStub", nil)
 	local client = dofile("Libs/JigBoltgripToolkit/tests/stubs.lua")
 	client.unset[ADDON .. "DB"], client.unset[ADDON .. "CharDB"] = state.account == nil, state.character == nil
-	client.unset.ChatThrottleLib = true
 	UnitGUID = function(unit) return unit == "softinteract" and state.picked or nil end
 	UnitIsGameObject = function(unit)
 		local guid = UnitGUID(unit)
@@ -193,13 +189,12 @@ describe("chest learning", function()
 	for _, case in ipairs(cases) do
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = case.source, loot = case.loot,
-				classes = case.classes, account = { found = { chests = {} } }, character = case.character })
+				classes = case.classes, account = { schema = 8, found = { chests = {} } }, character = case.character })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 
 			client.Fire("LOOT_OPENED", false, case.fromItem)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.learned, ns.account.found.chests[2852] ~= nil)
-			assert.is_nil((ns.account.found.chests[2852] or {}).t)
 			local said = case.said
 			if said == nil then said = case.learned end
 			assert.are.equal(said, table.concat(client.chat, "\n"):find("Container of unknown origin", 1, true) ~= nil)
@@ -214,7 +209,7 @@ describe("chest learning", function()
 	for _, case in ipairs(windows) do
 		it(case.name, function()
 			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
-				account = { found = { chests = {} } } })
+				account = { schema = 8, found = { chests = {} } } })
 			ns.chestList[2852] = nil -- on no list, so learning it is news
 			for _, event in ipairs(case.events) do client.Fire(event, false, false) end
 			assert.are.same({}, client.errors)
@@ -293,55 +288,37 @@ describe("chest forgetting", function()
 	for _, moved in ipairs({ { name = "another object", picked = MAILBOX_GUID }, { name = "nothing" } }) do
 		it("forgets a book's chest though the pick has moved to " .. moved.name, function()
 			local client, ns = Load({ picked = moved.picked, cursor = INTERACT_CURSOR, source = CHEST_GUID,
-				classes = { [2589] = 5 }, account = { schema = 7, found = { chests = { [2852] = {} } } } })
+				classes = { [2589] = 5 }, account = { schema = 8, found = { chests = { [2852] = true } } } })
 			client.Fire("LOOT_READY", false)
 			assert.are.same({}, client.errors)
 			assert.is_nil(ns.account.found.chests[2852])
 		end)
 	end
-	it("forgets a chest whose own loot is only quest items, and stops sending it", function()
-		local ns = Opened(CHEST_GUID)
-		assert.is_nil(ns.account.found.chests[2852])
-		assert.are.same({}, (ns.share:Since(0, 64)))
+	it("forgets a chest whose own loot is only quest items", function()
+		assert.is_nil(Opened(CHEST_GUID).account.found.chests[2852])
 	end)
 
-	-- The player may have opened it before too, so a case keeps it as their own find as well.
-	for _, own in ipairs({ false, true }) do
-		it("stops the sparkle on a friend's shared chest whose loot is a quest item" .. (own and ", found here too" or ""),
-			function()
-				local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID, loot = { true } })
-				ns.chestList[2852] = nil -- on no list, so only finds make it known
-				if own then ns.FoundChest(2852) end
-				ns.share:Merge({ { k = "chest", o = 2852 } })
-				client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
-				client.NextFrame()
-				assert.is_true(client.sparkle.shown)
-				client.Fire("LOOT_OPENED", false, false)
-				assert.are.same({}, client.errors)
-				assert.is_false(client.sparkle.shown)
-				assert.are.same({}, ns.account.shared.chests)
-				assert.are.same({}, ns.account.found.chests)
-			end)
-	end
+	it("stops the sparkle on a found chest whose loot is a quest item", function()
+		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID, loot = { true } })
+		ns.chestList[2852] = nil -- on no list, so only the find makes it known
+		ns.FoundChest(2852)
+		client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+		client.NextFrame()
+		assert.is_true(client.sparkle.shown)
+		client.Fire("LOOT_OPENED", false, false)
+		assert.are.same({}, client.errors)
+		assert.is_false(client.sparkle.shown)
+	end)
 end)
 
 describe("a chest on the shipped list", function()
-	local cases = {
-		{ name = "is not saved or sent when opened", open = true },
-		{ name = "is not stored from a peer", peer = true },
-	}
-	for _, case in ipairs(cases) do
-		it(case.name, function()
-			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID })
-			assert.is_true(ns.chestList[2852])
-			if case.open then client.Fire("LOOT_OPENED", false, false) end
-			if case.peer then ns.share:Merge({ { k = "chest", o = 2852 } }) end
-			assert.are.same({}, client.errors)
-			assert.is_nil(ns.account.found.chests[2852])
-			assert.is_nil(ns.account.shared.chests[2852])
-			assert.are.same({}, (ns.share:Since(0, 64)))
-		end)
-	end
+	it("is not saved when opened", function()
+		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID })
+		assert.is_true(ns.chestList[2852])
+		client.Fire("LOOT_OPENED", false, false)
+		assert.are.same({}, client.errors)
+		assert.is_nil(ns.account.found.chests[2852])
+	end)
 end)
 
 describe("the sparkle", function()
@@ -388,19 +365,25 @@ describe("the sparkle shown", function()
 	end)
 end)
 
+describe("saved finds from before layout 8", function()
+	it("are cleared with what sharing kept, and the once-only flags stay", function()
+		local _, ns = Load({ account = { schema = 7, found = { chests = { [463214] = { rev = 1 } } },
+			shared = { chests = { [2853] = true } }, exchange = { rev = 1 }, platesTold = true } })
+		assert.are.same({ chests = {} }, ns.account.found)
+		assert.is_nil(ns.account.shared)
+		assert.is_nil(ns.account.exchange)
+		assert.is_true(ns.account.platesTold)
+	end)
+end)
+
 describe("saved options", function()
 	local function oldAccount()
-		return { schema = 3, chests = false, found = { chests = { [2852] = { t = 1 } } },
-			platesTold = true }
+		return { schema = 7, newCharacter = { chests = false } }
 	end
 
-	it("start a new character from the account's options and leave the data on the account", function()
-		local account = oldAccount()
-		local _, ns = Load({ account = account })
+	it("start a new character from the account's old options", function()
+		local _, ns = Load({ account = oldAccount() })
 		assert.is_false(ns.db.chests)
-		assert.is_nil(account.chests)
-		assert.is_not_nil(ns.account.found.chests[2852])
-		assert.is_true(ns.account.platesTold)
 	end)
 
 	it("keep a character's own options apart from the account's", function()
@@ -426,8 +409,6 @@ describe("the Interact Key line", function()
 	local OFF = "Lens array offline"
 	local cases = {
 		{ name = "is said at login with the key off", interact = "0", login = true, said = true },
-		{ name = "is said again at a later login, though said before", interact = "0", login = true, said = true,
-			account = { schema = 6, interactOffTold = true, onceKeys = { interactOffTold = true } } },
 		{ name = "is not said at a reload", interact = "0", login = false, said = false },
 		{ name = "is not said with the key on for keyboard", interact = "3", login = true, said = false },
 		{ name = "is not said with every kind off", interact = "0", login = true, said = false,
@@ -435,12 +416,11 @@ describe("the Interact Key line", function()
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ account = case.account, character = case.character })
+			local client = Load({ character = case.character })
 			Keyboard({ SoftTargetInteract = case.interact })
 			client.Fire("PLAYER_ENTERING_WORLD", case.login, not case.login)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.said, table.concat(client.chat, "\n"):find(OFF, 1, true) ~= nil)
-			assert.is_nil(ns.account.interactOffTold)
 		end)
 	end
 end)
@@ -615,23 +595,6 @@ describe("a burst of events", function()
 			assert.are.equal(case.shown, client.sparkle ~= nil and client.sparkle.shown == true)
 		end)
 	end
-
-	-- The kit merges each batch and calls changed after it (Share.lua, Share:TakePassive and Share:FinishRequest).
-	it("sparkles a shared chest on the next frame, read once for two batches, plates left alone", function()
-		local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR })
-		local cvars = { SoftTargetInteract = "3", SoftTargetIconGameObject = "0" }
-		Keyboard(cvars)
-		ns.chestList[2852] = nil -- on no list, so only the share makes it known
-		for _, id in ipairs({ 2852, 2853 }) do
-			if ns.share:Merge({ { k = "chest", o = id } }) then ns.share.spec.changed() end
-		end
-		assert.is_false(client.sparkle ~= nil and client.sparkle.shown == true)
-		client.NextFrame()
-		assert.are.same({}, client.errors)
-		assert.is_true(client.sparkle.shown)
-		assert.are.equal(1, client.cursorReads)
-		assert.are.equal("0", cvars.SoftTargetIconGameObject)
-	end)
 end)
 
 describe("a pick", function()

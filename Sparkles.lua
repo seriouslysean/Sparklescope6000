@@ -331,8 +331,6 @@ local function Update()
 end
 
 local updateLater = toolkit:Coalesce(ns.module, Update, nil, "pick read")
--- A share's merge calls back once per batch received (Finds.lua).
-ns.UpdateLater = updateLater
 
 -- Loot that holds a quest item is treated as a quest object's (isQuestItem, Blizzard_UIPanels_Game/Mainline/LootFrame.lua).
 -- Loot of only Reagent class items is a book's: 40 of the 46 such items are the library's books (Forever
@@ -371,11 +369,9 @@ local function Settle(id, picked, kind, questItem, book)
 	if book then return ns.ForgetChest(id) and "forgotten" or "book" end
 	if not picked then return "source_mismatch" end
 	if kind ~= "interact" then return "other_cursor" end
-	-- Every peer ships the list, so a listed chest is neither saved nor sent.
-	if ns.account.found.chests[id] or ns.chestList[id] then return "known" end
-	local new = not ns.KnownChest(id)
+	if ns.KnownChest(id) then return "known" end
 	ns.FoundChest(id)
-	return new and "learned" or "known"
+	return "learned"
 end
 
 -- Auto loot can raise LOOT_READY and no LOOT_OPENED, and a window that raises both is one loot
@@ -404,7 +400,7 @@ local function Learn(_, isFromItem)
 		toolkit:Trace(ns.module, "object looted", "id", id, "object_name", picked and toolkit.Describe(UnitName(PICK)) or "?",
 			"outcome", outcome, "loot", #words > 0 and table.concat(words, ",") or "-", toolkit:Place(ns.module))
 	end
-	-- The line promises a sparkle, so it waits for Chests; learning and sharing do not.
+	-- The line promises a sparkle, so it waits for Chests; learning does not.
 	if outcome == "learned" and ns.db.chests ~= false and ns.db.announceChests ~= false then
 		toolkit:Say(ns.module, ns.voice.chestLearned)
 	end

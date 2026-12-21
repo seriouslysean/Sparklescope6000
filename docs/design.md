@@ -26,7 +26,7 @@ Chests:
 
 - Chests show the same cursor as chairs and benches. The client has no list of them: they are server objects, and its `GameObjects` table holds none. Object tooltips return no lines, and no vignette marks them.
 - So a chest is learned the first time it is opened: the object the Interact Key picked when `LOOT_READY` or `LOOT_OPENED` fired, once per loot window: auto loot can raise `LOOT_READY` alone (kit docs/game.md, "Names, loot and places"), with the plain interact cursor.
-- Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before, or shared by a friend, is forgotten when opened.
+- Loot that holds a quest item is a quest object's, so it teaches nothing, and one learned before is forgotten when opened.
 - Loot of only Reagent class items is a book's, so it teaches nothing, and one learned before is forgotten when opened. 40 of the 46 Reagent class items are the library's books, each found once (Forever ItemSparse, 1.60.1.71542). Mac, 2026-12-18: a Book (463214) and a Manual (423896) had been learned.
   - A quest crate drops only quest items (Flintfire's Shipment). Some quest objects drop ordinary loot beside the quest item (Mathystra Relic).
   - Either opens only for a player on its quest, and the game sparkles it for that player (docs/data.md, "Chest list").
@@ -38,7 +38,7 @@ Chests:
   - the map and the spot where the player stood.
 - The first chest of each kind does not sparkle, except the 241 on the shipped list (docs/data.md, "Chest list").
 - The list is on for everyone, an exception to kit rule 11 (public data opt-in). It lists fixed world objects, not what other players found, so there is nothing to opt into.
-- Found and shared chests cover what the list lacks: chests Forever added. Every known chest sparkles, whoever found it; there is no source level to choose.
+- Found chests cover what the list lacks: chests Forever added. They stay on the account that found them and are never sent, an exception to toolkit decision 0126, for the least friction.
 - No in-game signal tells a chest before it is opened. Tested 2026-11-27 on a chest, a chair, a mailbox and a quest object, all alike: the cursor in both styles and with low-priority objects left out, tooltips (world and link), vignettes, the Opening spell's range, world-loot and loot checks (by GUID too), the active-quest check, interact range, selection type, classification, level, objects coming into range, and the object's model (it does not load by unit, actor or player model).
 
 ## Game settings
@@ -97,7 +97,7 @@ Chests:
 - Settled from source (client 1.60.1.71346): `SetParent` and `SetPoint` are each checked against the frame given (`CheckAllowChangeParent`, `Blizzard_APIDocumentationGenerated/SimpleScriptRegionAPIDocumentation.lua:653-657`; `CheckAllowInheritForbiddenLayoutAspects`, `SimpleScriptRegionResizingAPIDocumentation.lua:135-139`). So a plate that refuses the parent may refuse the anchor too, and only the parent is guarded. Whether either refusal raises an error is not in the source. `IsProtectedFunction` on both blocks a call on a protected frame, and the sparkle is an addon's plain frame (the game's general rule, not shown in this source).
 - It hides whenever a plate is removed, and the pick is read again: plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
 - A soft-target change to a creature or to nothing is not read while no sparkle is shown or waiting for its plate. That was 78% of them (Deck, 2026-12-09 to 2026-12-21, 28,489 events).
-- The pick is read on the frame after any other soft-target change, a skill change, a shared chest received, or a plate added while a pick of a kind that is on has none yet, once for a burst: the soft-target event fires twice for one change, skills change three times at login, and a share merges in batches. That plate must be the pick's; where the game will not compare it with the pick (`UnitIsUnit` returns nothing or a secret), the pick is read only once the game gives back a plate for it.
+- The pick is read on the frame after any other soft-target change, a skill change, or a plate added while a pick of a kind that is on has none yet, once for a burst: the soft-target event fires twice for one change, and skills change three times at login. That plate must be the pick's; where the game will not compare it with the pick (`UnitIsUnit` returns nothing or a secret), the pick is read only once the game gives back a plate for it.
 - Blizzard's frames are never written to.
 - No outline marks the pick. Outline mode covers quest objectives, mouseover and target only (`Blizzard_SettingsDefinitions_Frame/Mainline/InterfaceOverrides.lua:346-357`; the `Camelot` copy this client loads offers no Outline setting). Tested on the Deck, 2026-11-27: every `Outline` value (0 to 3) and engine outline modes 1 and 2 left the pick unchanged.
 
@@ -218,7 +218,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - Assumption: an unreadable comparison reads the pick again only if `C_NamePlate.GetNamePlateForUnit` already gives back the pick's plate while that plate's own `NAME_PLATE_UNIT_ADDED` runs. Blizzard looks a plate up by its own `nameplateN` token in that event (`Blizzard_NamePlates.lua`); nothing in the source shows the `softinteract` token resolves then. If it does not, such a pick waits until the pick changes ("Open questions").
 - Settled from source (client 1.60.1.71346): no UI code turns the Interact Key off while mounted, flying or on a taxi; the game's one change is in a fight (`TargetLogic.lua:99-105`). Whether the client picks objects then is for the game ("Open questions").
 - The sparkle sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in: no call gives an addon the game camera's real distance, and the pick's plate keeps one size. Measured on the Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
-- An object anyone can open that also drops a quest item is learned only by a player not on that quest. Its loot looks like a quest object's, so a player on the quest also forgets it, found or shared, until they open it without the quest item.
+- An object anyone can open that also drops a quest item is learned only by a player not on that quest. Its loot looks like a quest object's, so a player on the quest also forgets it until they open it without the quest item.
 
 ## Open questions
 
