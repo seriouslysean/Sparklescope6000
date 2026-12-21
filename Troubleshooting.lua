@@ -189,7 +189,7 @@ function handlers.PLAYER_REGEN_ENABLED()
 	toolkit:Trace(ns.module, "combat ended")
 end
 
--- The object that would be learned: the Interact Key's target when loot opened.
+-- The loot's source, beside the Interact Key's target when it opened.
 function handlers.LOOT_OPENED(autoLoot, isFromItem)
 	toolkit:Trace(ns.module, "loot opened", "auto", toolkit.Describe(autoLoot), "from_item", toolkit.Describe(isFromItem),
 		"source", toolkit.Describe(GetLootSourceInfo(1)), UnitFacts(PICK))
