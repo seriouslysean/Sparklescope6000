@@ -13,7 +13,7 @@ function ns.ForgetChest(id)
 	return true
 end
 
--- Every known chest sparkles. The list is on for everyone, an exception to kit rule 11 (docs/design.md, "How each kind is
+-- Every known chest sparkles. The list is on for everyone, an exception to kit rule 13 (docs/design.md, "How each kind is
 -- recognized").
 function ns.KnownChest(id)
 	return ns.chestList[id] ~= nil or ns.db.found.chests[id] ~= nil
