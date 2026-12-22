@@ -22,17 +22,18 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 - A cursor is matched without its size and case.
   - From source, the crosshair art exists at sizes other than 64 (`crosshair_inspect_32`, `Blizzard_GamepadActionBars/MainActionBarFrame.lua:611`, and `Crosshair_PVP_128`, `Blizzard_Gamepad/UI/Radials/GamepadRadial.lua:728`). Cursor Size offers 32 to 128 (`Blizzard_SettingsDefinitions_Frame/Accessibility.lua:119-133`).
   - The source does not say whether `SetUnitCursorTexture` ever gives a size other than `_64`.
-- Nothing matched is translated text, by inference from source. Cursor names are art names set by literal, and Blizzard reads GUID fields by position too (`Blizzard_PTRFeedback/Blizzard_PTRFeedback_Tooltips.lua:124`). Untested on a client in another language.
+- Nothing matched is translated text, by inference from source. Cursor names are art names set by literal, and none is a global string. The GUID's first field and the CVar names are identifiers, and Blizzard's own code reads GUID fields by position (`Blizzard_PTRFeedback/Blizzard_PTRFeedback_Tooltips.lua:124`). Untested on a client in another language.
 
 ### Chests
 
 - A chest shows the same cursor as a chair or a bench, and no signal tells them apart before one is opened.
   - The client has no list of chests. They are server objects, and its `GameObjects` table holds none.
+  - Object tooltips return no lines, and no vignette marks one.
   - Tested 2026-11-27 on a chest, a chair, a mailbox and a quest object, all alike: the cursor in both styles and with low-priority objects left out, tooltips (world and link), vignettes, the Opening spell's range, world-loot and loot checks (by GUID too), the active-quest check, interact range, selection type, classification, level, objects coming into range, and the object's model (it does not load by unit, actor or player model).
   - The Deck's log agrees (2026-12-21). `UnitIsInteractable`, `UnitNameplateShowsWidgetsOnly` and `UnitWidgetSet` read alike for every object with a readable ID, and `UnitHasMouseoverHighlight` differs within one object.
 - So a chest is known from the shipped list of 241 (docs/data.md, "Chest list"), or learned the first time one of its kind is opened.
 - The list is on for everyone, an exception to kit rule 13 (public data is opt-in). It lists fixed world objects, not what other players found, so there is nothing to opt into.
-- Learned chests cover what Forever added. They stay on the account that found them and are never sent (toolkit decision 0140).
+- Learned chests cover what Forever added. They stay on the account that found them and are never sent, for the least friction (toolkit decision 0140).
 - The looted object is the loot's own source (`GetLootSourceInfo`), since the pick can move on before the loot arrives. Deck, 2026-12-19: a library book's loot came with another object picked.
 - Learning still needs the pick on the looted object, for its cursor.
 - Each loot window counts once. Auto loot can raise `LOOT_READY` alone (kit docs/game.md, "Names, loot and places").
@@ -51,7 +52,7 @@ Each object looted leaves one `object looted` line in the log, in a beta too, so
 
 ## Game settings
 
-On keyboard, it holds temporary values while any kind is on, each only when the player's own value is lower.
+On keyboard, it holds temporary values while any kind is on, each only when the player's own value is lower. The first three are held only while the Interact Key is on, by the player's own value or by the last one, which is set first.
 
 | Setting | Held at | Why |
 |---|---|---|
@@ -116,7 +117,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 
 ### When the pick is read
 
-- It is read on the next frame, once for a burst. The soft-target event fires twice for one change, and skills change three times at login.
+- After a soft-target change, a skill change or an added plate, it is read on the next frame, once for a burst. The soft-target event fires twice for one change, and skills change three times at login.
 - A soft-target change to a creature or to nothing is not read while no sparkle is shown or waiting for its plate. That was 78% of them (Deck, 2026-12-09 to 2026-12-21, 28,489 events).
 - A sparkle hides whenever its plate is removed, and the pick is read again, since plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
 - An added plate counts only while a pick waits for one, and only when it is the pick's.
@@ -133,7 +134,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
   - Loading the pictures first does not work (Deck, 2026-12-12). After `SetAtlas` at world entry, with `SetBlockingLoadsRequested(true)` too, `IsObjectLoaded` was false, and after a full game restart the first reads still took 2.0 and 4.6 ms.
   - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates.lua:202`, `MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
 - Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame, once for each change. It took 6.9 and 9.9 ms (Deck, 2026-12-11 and 12).
-- A player's build never calls `UpdateAddOnMemoryUsage`. It took 37.5 ms (Deck, build 35298f1, 2026-12-12), and Blizzard calls it an "Expensive call" and runs it at most once each 15 seconds (from source, `Blizzard_AddOnList/AddonList.lua:775-786`).
+- The kit calls `UpdateAddOnMemoryUsage` at logout in a working build only. It took 37.5 ms (Deck, build 35298f1, 2026-12-12), so a player's build never calls it. Blizzard calls it an "Expensive call" and runs it at most once each 15 seconds (from source, `Blizzard_AddOnList/AddonList.lua:775-786`).
 
 ## Sizes
 
@@ -168,16 +169,17 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 | Earthroot (1619), standing close | 40 | 58 | 90 | 147 (zoom 2) | 1 / (zoom + 3) |
 | Copper Vein (1731), at the edge of the pick | 59 | 70 | 88 | 112 (zoom 1) | 1 / (zoom + 15) |
 
-- The yards added are the object's distance ahead of the camera's pivot. That distance cannot be read, so the sparkle uses 6 yards, whose error is the same factor (about 1.7 from zoom 0 to 15) at both ends.
+- One over the width rises in a straight line with the zoom in both runs. The yards added in the fit are the object's distance ahead of the camera's pivot. That distance cannot be read, so the sparkle uses 6 yards, whose error is the same factor (about 1.7 from zoom 0 to 15) at both ends.
 - These are two objects and two characters. A character of another height moves the numbers a little.
 - The size is 2.0 x 11.55 / (zoom + 6), which is 2.0 at zoom 5.55, and holds at its zoom-5 size closer in.
   - Why 2.0: on the Deck, 2026-12-08, the same effect placed in the world (Dustwallow Marsh) drew at about 7 to 9 pixels with a soft halo, and ours at 1.6 about 5 pixels with none. 2.0 is a quarter larger.
   - Why the hold: on the Mac, 2026-12-08 (a screen recording at 60 frames a second, a Khadgar's Whisker about 3 yards ahead), zooming from 5 to 0 grew the herb about 2.7 times and the sparkle 1.8 times. The fireflies spread and climbed over the herb's top within half a second of the closest zoom.
 - Below zoom 6 or so, the game removes the picked object's plate and adds it again (Mac, 2026-12-08, Khadgar's Whisker and Goldthorn, within a second, three times). The pick is read on the next frame, since inside the removal the game still gives back the plate being removed.
-- The zoom has no event, so each call that starts a zoom is hooked, and the size follows every frame until the camera holds still 0.3 seconds. Each sparkle shown starts the same follow.
+- The zoom has no event, so each call that starts a zoom is hooked, and the size follows every frame until the camera holds still 0.3 seconds. Each sparkle shown starts the same follow, so a zoom still easing when it shows, or when its plate is added again, is followed. Any other zoom change is picked up the next time a sparkle shows.
   - The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`.
   - A held zoom key calls `MoveViewInStart` or `MoveViewOutStart` on key down, and the first two only on key up (`Blizzard_FrameXML/Bindings_Standard.xml`, `CAMERAZOOMIN` and `CAMERAZOOMOUT`).
-  - The gamepad stick calls the first two each frame it is held (from source, `Blizzard_GamepadTargeting/TargetLogic.lua:78-84`). It zooms only with the gamepad action bar shown and the HUD modifier held, or toggled on with `GamepadHudModifierUsesToggle` (`:187-199`, `:216`). Unverified in game.
+  - From source, the gamepad stick calls the first two each frame it is held. They are the global functions, so the hooks see it (`Blizzard_GamepadTargeting/TargetLogic.lua:78-84`). That addon loads for this client's game type (`AllowLoadGameType: camelot`, its TOC). Unverified in game.
+  - The stick zooms only with the gamepad action bar shown and the HUD modifier held (both shoulders), or toggled on with `GamepadHudModifierUsesToggle` (`:187-199`, `:216`). What the right stick does without the modifier is not in the UI source.
 - It sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in, since no call gives the camera's real distance. Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
 
 ## Departs from Blizzard
@@ -225,7 +227,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - One object at a time, within the game's interact range.
 - A chest does not sparkle where the game hides unit identity (`UnitGUID` and `PLAYER_SOFT_INTERACT_CHANGED` are marked `SecretWhenUnitIdentityRestricted`, `UnitDocumentation.lua`). A chest is told from a chair only by its ID, which is readable once it is opened, too late. One line says so at the first dungeon (docs/voice.md).
   - A dungeon is such a place. Deck, instances 48 and 2998, 2026-12-09 and 13: `guid=?:?` on every pick there.
-  - From source, a value is secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`), "such as a dungeon or raid" (`SecretPredicatesDocumentation.lua:72`).
+  - From source, that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`), "such as a dungeon or raid" (`SecretPredicatesDocumentation.lua:72`).
   - The fishing bobber is also known only by its ID. Whether it is hidden there is not seen.
   - A herb or ore needs only its cursor. Deck, instance 2998, 2026-12-13: a herb's `UnableGatherHerbs` cursor and its plate were readable. Its sparkle there is not yet seen ("Open questions").
   - Known gap: a chest opened there is not learned, since the hidden pick cannot be matched to the loot's source. It matters if a chest found first in a dungeon also stands in the open world.
