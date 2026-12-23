@@ -17,6 +17,8 @@
 | `log`, `logLevel` | The log the kit keeps, one text a session (toolkit `docs/rules.md`, "Working build"). A beta's adds, from this addon, each setting changed, why a picked object did not sparkle (once a session for each object and reason), and each world object looted, picked or not, with its spot, except a picked herb or ore and the bobber, which leave no line (docs/design.md, "How each kind is recognized"). The `state` line holds the options and the game settings sparkles depend on. Outside a working build characters are numbered, not named |
 | `characters` | How many characters have been numbered, for the log |
 
+A save from a working build of 2026-11-26 or 27 can also hold `devLootSparkles`, `devOutline`, `devOutlineMode`, `devLook`, `devEffect` and `enabled`. Nothing reads them and no released build wrote them, so nothing clears them.
+
 `Sparklescope6000CharDB`, per character.
 
 | Key | Holds |
