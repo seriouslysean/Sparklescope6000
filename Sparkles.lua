@@ -435,7 +435,6 @@ local events = {
 		-- With the option on, the key is only waiting for combat to end.
 		if isLogin and AnyKindOn() and ns.options.holdInteract ~= true and not InteractOn() then
 			toolkit:Say(ns.module, ns.voice.interactOff)
-			toolkit:Print(ns.voice.interactOff.notice)
 		end
 		-- A dungeon hides the ID a chest is known by (docs/design.md, "Known limits").
 		local _, instanceType = IsInInstance()

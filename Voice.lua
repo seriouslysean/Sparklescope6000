@@ -9,7 +9,7 @@ ns.voice = {
 	-- Once per account: the first sparkle ever shown.
 	firstSparkle = { noise = L["flickers"], report = L["Sparkle activated! Initializing F.I.R.E.F.L.Y.!"] },
 	-- Each login on keyboard with both the Interact Key and Auto Enable Interact Key off: nothing is picked.
-	-- The notice follows it as a plain grey line (toolkit decision 0141).
+	-- The notice ends it in light gray parentheses (toolkit decision 0146).
 	interactOff = { noise = L["sputters"], report = L["Lens array offline! Sparkle resonance lost!"],
 		notice = L["\"%s\" must be enabled to see sparkles."]:format(ENABLE_INTERACT_TEXT) },
 	-- Once per account: the first dungeon entered with Chests and Containers on, where no chest sparkles.
