@@ -144,12 +144,12 @@ local function Kind(unit, id)
 	-- In a dungeon the game hides the object's ID (docs/design.md, "Known limits"). A herb or ore needs only its cursor.
 	if not id and not Read(UnitIsGameObject(unit)) then return nil, "not_object" end
 	if id == BOBBER_ID then
-		if ns.db.bobber == false then return nil, "bobber_off" end
+		if ns.options.bobber == false then return nil, "bobber_off" end
 		return "bobber"
 	end
 	-- The cursor is the costliest read here, so read it only for an object that could sparkle.
-	local gathers = ns.db.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
-	local chest = id and ns.db.chests ~= false and ns.KnownChest(id)
+	local gathers = ns.options.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
+	local chest = id and ns.options.chests ~= false and ns.KnownChest(id)
 	if not gathers and not chest then return nil, "not_wanted" end
 	local kind = CursorKind(unit)
 	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind end
@@ -165,7 +165,7 @@ local function InteractOn()
 end
 
 local function AnyKindOn()
-	return ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false
+	return ns.options.nodes ~= false or ns.options.chests ~= false or ns.options.bobber ~= false
 end
 
 -- Hold only on keyboard: with the gamepad interface on, the game holds its own values
@@ -174,7 +174,7 @@ end
 local function UpdateHolds()
 	local keyboard = AnyKindOn() and not toolkit.IsGamepadUI()
 	for _, hold in ipairs(HOLDS) do
-		local want = keyboard and (hold.option and ns.db[hold.option] == true or not hold.option and InteractOn())
+		local want = keyboard and (hold.option and ns.options[hold.option] == true or not hold.option and InteractOn())
 		if want then
 			local own = toolkit:HoldCVar(ns.module, hold.cvar, hold.value)
 			if own then
@@ -364,7 +364,7 @@ local function Learn(_, isFromItem)
 			"outcome", outcome, "loot", #words > 0 and table.concat(words, ",") or "-", toolkit:Place(ns.module))
 	end
 	-- The line promises a sparkle, so it waits for Chests; learning does not.
-	if outcome == "learned" and ns.db.chests ~= false and ns.db.announceChests ~= false then
+	if outcome == "learned" and ns.options.chests ~= false and ns.options.announceChests ~= false then
 		toolkit:Say(ns.module, ns.voice.chestLearned)
 	end
 	if outcome == "learned" or outcome == "forgotten" then Update() end
@@ -433,13 +433,13 @@ local events = {
 		Build()
 		ns.Refresh()
 		-- With the option on, the key is only waiting for combat to end.
-		if isLogin and AnyKindOn() and ns.db.holdInteract ~= true and not InteractOn() then
+		if isLogin and AnyKindOn() and ns.options.holdInteract ~= true and not InteractOn() then
 			toolkit:Say(ns.module, ns.voice.interactOff)
 			toolkit:Print(ns.voice.interactOff.notice)
 		end
 		-- A dungeon hides the ID a chest is known by (docs/design.md, "Known limits").
 		local _, instanceType = IsInInstance()
-		if instanceType == "party" and ns.db.chests ~= false then
+		if instanceType == "party" and ns.options.chests ~= false then
 			toolkit:SayOnce(ns.module, ns.db, "chestsHiddenTold", ns.voice.chestsHidden)
 		end
 	end,
@@ -451,7 +451,7 @@ local events = {
 -- Take an untick as the player's: the option goes off, which lets go and leaves their own value. Nothing is held
 -- when the player's own key is on, so ask the option: left on, it would turn the key straight back on.
 local function InteractBoxChanged(_, _, value)
-	if value or ns.db.holdInteract ~= true then return end
+	if value or ns.options.holdInteract ~= true then return end
 	log.working("interact unticked")
 	ns.settings.holdInteract:SetValue(false)
 end

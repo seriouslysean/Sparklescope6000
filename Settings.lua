@@ -5,9 +5,9 @@ local L = ns.L
 ns.module.stateCVars = { "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc",
 	"SoftTargetIconGameObject", "SoftTargetIconInteract", "synchronizeConfig" }
 function ns.module.state()
-	local db = ns.db
-	return "gamepad_ui", ns.toolkit.IsGamepadUI(), "nodes", db.nodes ~= false, "chests", db.chests ~= false,
-		"bobber", db.bobber ~= false, "hold_interact", db.holdInteract == true, "announce", db.announceChests ~= false
+	local options = ns.options
+	return "gamepad_ui", ns.toolkit.IsGamepadUI(), "nodes", options.nodes ~= false, "chests", options.chests ~= false,
+		"bobber", options.bobber ~= false, "hold_interact", options.holdInteract == true, "announce", options.announceChests ~= false
 end
 
 function ns.InitSettings()
@@ -47,7 +47,7 @@ function ns.InitSettings()
 			end
 		end
 	end
-	ns.settings = toolkit:BuildOptions(module, ns.db, sections)
+	ns.settings = toolkit:BuildOptions(module, ns.options, sections)
 	-- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
 	toolkit:RegisterCommands(module, {})
 	toolkit:FinishModule(module)
