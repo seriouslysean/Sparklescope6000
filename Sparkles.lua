@@ -21,13 +21,15 @@ local INTERACT = "SoftTargetInteract"
 local INTERACT_LOWER = INTERACT:lower()
 -- What the keyboard holds while any kind is on, shared with the toolkit's other addons, which can want the same ones.
 -- The Interact Key is held only with its option on, and comes first, so the others see it held.
--- The range and arc are the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach,
--- a pick only greys the interact button, and the nearest object still wins (docs/design.md).
+-- The range is the gamepad interface's own (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). Out of reach, a pick only
+-- greys the interact button, and the nearest object still wins (docs/design.md).
+-- The arc is wider than the gamepad's 1, so an object beside the player sparkles too. Another addon that needs a narrow one
+-- holds it "at most", which wins.
 local HOLDS = {
 	{ cvar = INTERACT, value = Enum.SoftTargetEnableFlags.Any, name = "interact", option = "holdInteract" },
 	{ cvar = PLATES, value = 1, name = "plates" },
 	{ cvar = "SoftTargetInteractRange", value = 20, name = "range" },
-	{ cvar = "SoftTargetInteractArc", value = 1, name = "arc" },
+	{ cvar = "SoftTargetInteractArc", value = 2, name = "arc" },
 }
 
 -- The world's own fireflies: small points of light look right at any distance, and the distance cannot be read.
@@ -166,9 +168,9 @@ local function AnyKindOn()
 	return ns.db.nodes ~= false or ns.db.chests ~= false or ns.db.bobber ~= false
 end
 
--- Hold only on keyboard: with the gamepad interface on, the game holds the same values itself
--- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). The kit never lowers the player's own value, and leaves a change
--- the client refuses in combat for its end (docs/design.md, "Game settings").
+-- Hold only on keyboard: with the gamepad interface on, the game holds its own values
+-- (Blizzard_Gamepad/Core.lua, SetupCVarsForInputMode). These holds never lower the player's own value, and the kit leaves a
+-- change the client refuses in combat for its end (docs/design.md, "Game settings").
 local function UpdateHolds()
 	local keyboard = AnyKindOn() and not toolkit.IsGamepadUI()
 	for _, hold in ipairs(HOLDS) do
