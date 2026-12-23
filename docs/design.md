@@ -58,11 +58,12 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 |---|---|---|
 | `SoftTargetIconGameObject` | 1 | The picked object gets a plate to draw on |
 | `SoftTargetInteractRange` | 20, the gamepad's | Objects sparkle from as far as on gamepad |
-| `SoftTargetInteractArc` | 1, the gamepad's | Objects a little to the side sparkle as on gamepad |
+| `SoftTargetInteractArc` | 2, wider than the gamepad's 1 | Objects beside the player sparkle without facing them |
 | `SoftTargetInteract` | 3 (Any) | Only with Auto Enable Interact Key checked, which is off by default |
 
 - With the gamepad interface on, it holds nothing. The game holds the plates, range and arc itself (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`), and every Deck log shows arc 1.
 - It holds them through the kit (`HoldCVar`, toolkit decision 0127), as another of the toolkit's addons can want the same value. A value goes when nobody wants it, and is set again if another addon lowers it.
+- Each is held "at least". Another of the toolkit's addons can hold one "at most", which wins and can lower the player's own value until it is let go. Tackletron needs that for the arc, since a wide one picks a person beside the player in place of the bobber.
 - A removal raises no event (kit docs/game.md, "Temporary CVars"), so it is noticed when a kind that is on is picked and has no plate.
 - A reload keeps a temporary value, so the kit lets go at `PLAYER_LOGOUT`, which a reload fires too, and holds it again at world entry. Untested in game: whether a removal inside `PLAYER_LOGOUT` takes effect.
 - The first time it turns plates on for a player whose own value is off, one line says so.
@@ -209,12 +210,13 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - It goes no higher than the gamepad's 20, and never lowers a player's own higher value.
   - What would let it go: a keyboard case where the farther pick makes the Interact Key act on the wrong object.
   - Approved 2026-12-11 (`cairn:4bpdf`).
-- On keyboard, the interact arc is held at 1, the gamepad interface's value, above the keyboard's 0.
+- On keyboard, the interact arc is held at 2, above the keyboard's 0 and the gamepad interface's 1.
   - Blizzard's way: 0 on keyboard, straight ahead only, and 1 with the gamepad interface on (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
-  - Why: Mac, 2026-12-11, arc 0: an ore vein off to the side was not picked, so did not sparkle, until faced.
-  - It goes no wider than the gamepad's 1, and never narrows a player's own wider value.
+  - Why: Mac, 2026-12-11, arc 0: an ore vein off to the side was not picked, so did not sparkle, until faced. Mac, 2026-12-18: 2 was judged by eye way better than 1.
+  - It is the widest value the game's help lists. It gives way to another toolkit addon's "at most" (toolkit decision 0127).
+  - Not seen in game: the arc going to 1 for Tackletron's line and back to 2.
   - What would let it go: a keyboard case where the wider arc makes the Interact Key act on the wrong object.
-  - Approved 2026-12-11 (`cairn:4bpdf`).
+  - Approved at 1 on 2026-12-11 (`cairn:4bpdf`), and at 2 on 2026-12-23 (`cairn:x5fhj`).
 - With Auto Enable Interact Key checked, it turns the Interact Key on as a temporary value on keyboard (toolkit decision 0114).
   - Blizzard's way: the keyboard part is the player's own checkbox, off by default (`Blizzard_SettingsDefinitions_Frame/Controls.lua`). Blizzard's own temporary values set only 0 or 1 (`Blizzard_Gamepad/Core.lua`, `Blizzard_GamepadTargeting/TargetLogic.lua`).
   - Why: Enable Interact Key kept ending up off on the Mac, and nothing sparkles on keyboard with it off. The temporary value is never saved, so it never syncs to another machine.
