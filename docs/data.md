@@ -1,6 +1,6 @@
 # Data
 
-`Sparklescope6000DB`, account-wide: the options, what the account found and learned, and what is said once.
+`Sparklescope6000DB`, account-wide: the options every character shares unless it keeps its own, what the account found and learned, and what is said once.
 
 | Key | Holds |
 |---|---|
@@ -25,6 +25,8 @@ A save from a working build of 2026-11-26 or 27 can also hold `devLootSparkles`,
 |---|---|
 | `schema` | The same layout number, kept per character |
 | `character` | This character's number on the account, for the log |
+| `characterSettings` | Character Specific Settings: this character uses its own options in place of the account's. Off until the player turns it on |
+| `settings` | This character's own options, under the account's keys. Starts from the account's the first time, and is kept while Character Specific Settings is off |
 
 ## Known gaps
 

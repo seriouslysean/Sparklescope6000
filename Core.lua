@@ -36,6 +36,8 @@ local DEFAULTS = { found = { chests = {} } }
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	ns.db = ns.toolkit:LoadSaved(ns.module, addonName .. "DB", { schema = SCHEMA, oldest = OLDEST, migrations = MIGRATIONS,
 		defaults = DEFAULTS, character = addonName .. "CharDB", characterMigrations = CHARACTER_MIGRATIONS })
+	-- The set of options in use, the account's or this character's own (toolkit decision 0144). The rest stays in ns.db.
+	ns.options = ns.toolkit:CharacterSettings(ns.module, ns.db)
 	ns.InitSettings()
 	ns.toolkit:StartLog(ns.module, ns.db, {})
 	ns.StartSparkles()

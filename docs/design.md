@@ -5,6 +5,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 - Three checkboxes: Herbs and Ore, Chests and Containers, Fishing Bobber.
 - Herbs show only with Herbalism and ore only with Mining, so one box serves herbalists and miners alike.
 - Quest items and corpses keep the game's own sparkle.
+- Options save on the account, and Character Specific Settings lets one character keep its own (toolkit decision 0144). What was found and what is said once stay the account's.
 - Decisions are in the toolkit's docs/decisions.
 - "From source" means read in Blizzard's UI source for client 1.60.1.71346.
 

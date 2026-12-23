@@ -63,6 +63,7 @@
 -- 43. Moving the options to the account reset them, or let each later character's old ones replace them.
 -- 44. A herb or ore beside the player did not sparkle on keyboard until faced (Mac, 2026-12-11), and a wide arc that stayed
 --     wide with a line out would pick a person in place of the bobber.
+-- 45. A character with its own options still followed the account's, or changed them.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -409,6 +410,79 @@ local function Keyboard(cvars, own)
 		GetCVar = function(name) return cvars[name] end,
 		GetCVarInfo = function(name) return cvars[name], nil, nil, nil, nil, SECURE[name] == true end }
 end
+
+describe("a character's own options", function()
+	-- Each option the other way round from the account's, so one read from the wrong set shows.
+	local ACCOUNT = { nodes = true, chests = true, bobber = true, holdInteract = false, announceChests = true }
+	local OWN = { nodes = false, chests = false, bobber = false, holdInteract = true, announceChests = false }
+	local function Saved(on)
+		local account, settings = { schema = 9 }, {}
+		for key, value in pairs(ACCOUNT) do account[key], settings[key] = value, OWN[key] end
+		return { account = account, character = { schema = 9, characterSettings = on, settings = settings } }
+	end
+
+	for _, case in ipairs({ { name = "decide in place of the account's", on = true, uses = OWN },
+		{ name = "wait while the account's are in use", on = false, uses = ACCOUNT } }) do
+		it(case.name, function()
+			local state = Saved(case.on)
+			state.picked, state.cursor = HERB_GUID, HERB_CURSOR
+			local client, ns = Load(state)
+			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
+			client.NextFrame()
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.uses.nodes, client.sparkle ~= nil and client.sparkle.shown == true)
+			local report = {}
+			local words = { ns.module.state() }
+			for i = 1, #words, 2 do report[words[i]] = words[i + 1] end
+			assert.are.same({ case.uses.nodes, case.uses.chests, case.uses.bobber, case.uses.holdInteract, case.uses.announceChests },
+				{ report.nodes, report.chests, report.bobber, report.hold_interact, report.announce })
+		end)
+	end
+
+	it("take over at once when Character Specific Settings is checked, and give way when it is unchecked", function()
+		-- Herbs and Ore is the one kind on and the one difference, so nothing else can start the change.
+		local state = Saved(false)
+		state.account.chests, state.account.bobber = false, false
+		state.character.settings = { nodes = false, chests = false, bobber = false, holdInteract = false, announceChests = true }
+		state.picked, state.cursor = HERB_GUID, HERB_CURSOR
+		local client, ns = Load(state)
+		local own = { SoftTargetInteract = "3", SoftTargetIconGameObject = "0", SoftTargetInteractRange = "10",
+			SoftTargetInteractArc = "0" }
+		local held = { SoftTargetInteract = "3", SoftTargetIconGameObject = "1", SoftTargetInteractRange = "20",
+			SoftTargetInteractArc = "2" }
+		local cvars = {}
+		for name, value in pairs(own) do cvars[name] = value end
+		Keyboard(cvars, own)
+		InCombatLockdown = function() return false end
+		client.Fire("PLAYER_ENTERING_WORLD", true, false)
+		for _, step in ipairs({ { shown = true, cvars = held }, { check = true, shown = false, cvars = own },
+			{ check = false, shown = true, cvars = held } }) do
+			if step.check ~= nil then ns.settings.characterSettings:SetValue(step.check) end
+			assert.are.same({}, client.errors)
+			assert.are.equal(step.shown, client.sparkle.shown)
+			assert.are.same(step.cvars, cvars)
+		end
+	end)
+
+	for _, case in ipairs({ { name = "off", account = false }, { name = "on", account = true } }) do
+		it("lose the held Interact Key to an untick of Blizzard's box, with the account's left " .. case.name, function()
+			local state = Saved(true)
+			state.character.settings.nodes = true
+			state.account.holdInteract = case.account
+			local client = Load(state)
+			local cvars = { SoftTargetInteract = "1" }
+			Keyboard(cvars, { SoftTargetInteract = "1" })
+			InCombatLockdown = function() return false end
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			assert.are.equal("3", cvars.SoftTargetInteract)
+			client.settingChanged.PROXY_ENABLE_INTERACT(nil, nil, false)
+			assert.are.same({}, client.errors)
+			assert.is_false(state.character.settings.holdInteract)
+			assert.are.equal(case.account, state.account.holdInteract)
+			assert.are.equal("1", cvars.SoftTargetInteract)
+		end)
+	end
+end)
 
 describe("the Interact Key line", function()
 	local OFF = "Lens array offline"
