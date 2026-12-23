@@ -43,11 +43,11 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 
 Each object looted leaves one `object looted` line in the log, in a beta too, so the chest list can grow from players' logs.
 
-- It holds `id`, `object_name` (`?` when the object is no longer the pick), the map and the spot where the player stood.
+- It holds `id`, `object_name` (`?` when the object is no longer the pick, or the client hides the pick's ID, as in a dungeon), the map and the spot where the player stood.
 - `loot` gives each item's ID, `q` after a quest item, `x` and the count past one, and `coin` for money.
 - `outcome` is `learned`, `known`, `quest_object`, `book`, `forgotten`, `other_cursor` or `source_mismatch`.
   - `other_cursor` is an object with neither a herb's, an ore's nor the plain interact cursor.
-  - `source_mismatch` is ordinary loot from an object that is no longer the pick, which can be a herb or ore.
+  - `source_mismatch` is ordinary loot from an object that is no longer the pick, which can be a herb or ore. In a dungeon it is also a chest that is still the pick, since the client hides the pick's ID ("Known limits").
 - Loot from a bag item, a creature or the bobber, and a picked herb's or ore's own loot, leave no line.
 
 ## Game settings
