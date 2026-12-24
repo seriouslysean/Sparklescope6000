@@ -24,9 +24,7 @@ Tired of searching around in the dark for the things you gather? The Sparklescop
 
 ## Features
 
-- Sparkles on the herb or ore you're about to gather
-- Sparkles on chests and containers
-- Sparkles on your fishing bobber
+- Sparkles on herbs, ore, containers and your fishing bobber
 - Learns new containers as you open them
 - Works with a controller
 
