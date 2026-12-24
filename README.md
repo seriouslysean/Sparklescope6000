@@ -18,7 +18,7 @@ Tired of searching around in the dark for the things you gather? The Sparklescop
 
 </details>
 
-> The name's Jig Boltgrip! I make gadgets to make my life easier. Why, you ask? It's simple. I may be smart, but I'm a warrior at heart. Every second saved is another for smashing!
+> The name's Jig Boltgrip! When something bugs me, I make a gadget for it. Why, you ask? It's simple. I may be smart, but I'm a warrior at heart. Every second saved is another for smashing!
 >
 > The other day I was looking for ore in an extremely dark cave. Huge mistake, I found no ore and it was a monumental waste of time. Then I found a miner's helmet. Did I put it on? No! I took it apart and finagled together a Sparklescope that uses finely integrated resonance emitters for locating yields, or F.I.R.E.F.L.Y. for short! Easy to see, nice to look at and it gets me back to what I love, smashing!
 
