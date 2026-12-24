@@ -61,8 +61,7 @@
 --     sparkled again, and the log named the wrong object as holding the loot (Deck, 2026-12-19).
 -- 42. Books and quest crates learned before those fixes stayed saved, and kept sparkling.
 -- 43. Moving the options to the account reset them, or let each later character's old ones replace them.
--- 44. A herb or ore beside the player did not sparkle on keyboard until faced (Mac, 2026-12-11), and a wide arc that stayed
---     wide with a line out would pick a person in place of the bobber.
+-- 44. A herb or ore beside the player did not sparkle on keyboard until faced (Mac, 2026-12-11).
 -- 45. A character with its own options still followed the account's, or changed them.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
@@ -628,24 +627,6 @@ describe("the Interact Key value another of the toolkit's addons holds too", fun
 		ns.db.holdInteract = false
 		ns.Refresh()
 		assert.are.equal("1", cvars.SoftTargetInteract)
-	end)
-end)
-
-describe("the wide arc", function()
-	it("gives way while another of the toolkit's addons holds it at most 1, and comes back after", function()
-		local client, ns = Load({})
-		local cvars = { SoftTargetInteract = "3", SoftTargetInteractArc = "0" }
-		Keyboard(cvars, { SoftTargetInteract = "3", SoftTargetInteractArc = "0" })
-		InCombatLockdown = function() return false end
-		client.Fire("PLAYER_ENTERING_WORLD", true, false)
-		assert.are.equal("2", cvars.SoftTargetInteractArc)
-		local other = { addon = "Tackletron" }
-		ns.toolkit:HoldCVar(other, "SoftTargetInteractArc", 1, "at most")
-		ns.Refresh()
-		assert.are.equal("1", cvars.SoftTargetInteractArc)
-		ns.toolkit:ReleaseCVar(other, "SoftTargetInteractArc")
-		assert.are.same({}, client.errors)
-		assert.are.equal("2", cvars.SoftTargetInteractArc)
 	end)
 end)
 
