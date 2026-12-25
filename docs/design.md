@@ -7,7 +7,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
 - Quest items and corpses keep the game's own sparkle.
 - Options save on the account, and Character Specific Settings lets one character keep its own (toolkit decision 0144). What was found and what is said once stay the account's.
 - Decisions are in the toolkit's docs/decisions.
-- "From source" means read in Blizzard's UI source for client 1.60.1.71346.
+- "From source" means read in Blizzard's UI source for client 1.60.1.71346. No file cited here changed through 71619.
 
 ## How each kind is recognized
 
@@ -31,7 +31,9 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
   - The client has no list of chests. They are server objects, and its `GameObjects` table holds none.
   - Object tooltips return no lines, and no vignette marks one.
   - Tested 2026-11-27 on a chest, a chair, a mailbox and a quest object, all alike: the cursor in both styles and with low-priority objects left out, tooltips (world and link), vignettes, the Opening spell's range, world-loot and loot checks (by GUID too), the active-quest check, interact range, selection type, classification, level, objects coming into range, and the object's model (it does not load by unit, actor or player model).
+  - `UnitHasLootInteraction`, which Blizzard's interact button asks of the pick (`Blizzard_GamepadActionBars/MainActionBarFrame.lua:325`), answers no for a closed Solid Chest and for a bench, both in reach (2026-11-25). It answers yes for a corpse.
   - The Deck's log agrees (2026-12-21). `UnitIsInteractable`, `UnitNameplateShowsWidgetsOnly` and `UnitWidgetSet` read alike for every object with a readable ID, and `UnitHasMouseoverHighlight` differs within one object.
+- A chest that needs lockpicking likely shows another cursor, so it would not sparkle even though it is listed. The client's `LockType` table gives that lock the cursor `PickLock`, as it gives herbs `GatherHerbs` and ore `Mine` (1.60.1.71619). 25 of the 241 have such a lock ("Open questions").
 - So a chest is known from the shipped list of 241 (docs/data.md, "Chest list"), or learned the first time one of its kind is opened.
 - The list is on for everyone, an exception to kit rule 13 (public data is opt-in). It lists fixed world objects, not what other players found, so there is nothing to opt into.
 - Learned chests cover what Forever added. They stay on the account that found them and are never sent, for the least friction (toolkit decision 0140).
@@ -81,7 +83,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 - Blizzard's checkbox is checked only at 3, and unchecking it writes 1 (from source, `Blizzard_SettingsDefinitions_Frame/Controls.lua:73-80`).
 - That checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
 - So it listens to the checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not. That leaves the player's own value, unless another of the toolkit's addons still holds the key.
-  - Untested in game: whether that callback taints the settings window.
+  - Seen on the Mac, 2026-12-23: unchecking it turned the option off. Not checked: whether that callback taints the settings window.
 - Known gap: the kit's letting go raises no event. When the last addon holding the key lets go and this addon's own option is off, the plates, range and arc stay held until a login, reload, the end of combat or an option change. Nothing is picked with the key off, so nothing shows. It matters if a held value is ever seen to do something then.
 - The saved value is account-wide (BlizzardInterfaceResources, `forever`), and account settings sync through the server while `synchronizeConfig` is on, its default ([Console variables](https://warcraft.wiki.gg/wiki/Console_variables)). Not confirmed: that a 1 written on one machine is what unchecks the box on another.
 - The game can show its "no interact key" tip while 3 is held, for a player with no key bound to it. The tip needs a value above 1, no binding, and `interactKeyWarningTutorial` unset, and closing it sets that (`Blizzard_Tutorials/Blizzard_Tutorials_Frame_Tutorials.lua:94-111`). Not seen in game.
@@ -180,7 +182,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - The zoom has no event, so each call that starts a zoom is hooked, and the size follows every frame until the camera holds still 0.3 seconds. Each sparkle shown starts the same follow, so a zoom still easing when it shows, or when its plate is added again, is followed. Any other zoom change is picked up the next time a sparkle shows.
   - The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`.
   - A held zoom key calls `MoveViewInStart` or `MoveViewOutStart` on key down, and the first two only on key up (`Blizzard_FrameXML/Bindings_Standard.xml`, `CAMERAZOOMIN` and `CAMERAZOOMOUT`).
-  - From source, the gamepad stick calls the first two each frame it is held. They are the global functions, so the hooks see it (`Blizzard_GamepadTargeting/TargetLogic.lua:78-84`). That addon loads for this client's game type (`AllowLoadGameType: camelot`, its TOC). Unverified in game.
+  - From source, the gamepad stick calls the first two each frame it is held. They are the global functions, so the hooks see it (`Blizzard_GamepadTargeting/TargetLogic.lua:78-84`). Deck, 2026-12-09, controller in hand: 18 zooms logged from hooks on those two functions, from 0 to 15, and the sparkle's size changed with them.
   - The stick zooms only with the gamepad action bar shown and the HUD modifier held (both shoulders), or toggled on with `GamepadHudModifierUsesToggle` (`:187-199`, `:216`). What the right stick does without the modifier is not in the UI source.
 - It sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in, since no call gives the camera's real distance. Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
 
@@ -189,7 +191,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 - The sparkle is parented to Blizzard's object nameplate (`C_NamePlate.GetNamePlateForUnit`), against the kit's gamepad lesson that addon code reaching into Blizzard's frames taints their state (kit docs/game.md, "Gamepad").
   - Blizzard's way: its own soft-target icon is a child frame of the plate (`SoftTargetFrame`, `Blizzard_NamePlates/Blizzard_NamePlates.xml`), set by the plate's own secure code (`Blizzard_NamePlates.lua`).
   - Why: the plate is the only screen place the game keeps over an object ("Drawing").
-  - Measurement: the game refused none of 691 on the Deck, none of them in a dungeon (2026-12-09 to 2026-12-21). The log's blocked actions and `parent refused` are the lines that would show harm.
+  - Measurement: the game refused none of 691 on the Deck, 20 of them in a fight and none in a dungeon (2026-12-09 to 2026-12-21). The log's blocked actions and `parent refused` are the lines that would show harm.
   - What would let it go: a blocked action or taint traced to the parent in a working log, or an API that places an addon frame over a world object without the plate.
   - Approved 2026-12-09.
 - The `ModelScene` and its camera are built in Lua.
@@ -210,20 +212,20 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - The game still ends a herb's pick short of 20. Mac, 2026-12-11, Mageroyal: picked with a plate out to 16.1 yards, none from 17.4 (distance from `UnitPosition`).
   - It goes no higher than the gamepad's 20, and never lowers a player's own higher value.
   - What would let it go: a keyboard case where the farther pick makes the Interact Key act on the wrong object.
-  - Approved 2026-12-11 (`cairn:4bpdf`).
+  - Approved 2026-12-11.
 - On keyboard, the interact arc is held at 2, above the keyboard's 0 and the gamepad interface's 1.
   - Blizzard's way: 0 on keyboard, straight ahead only, and 1 with the gamepad interface on (`Blizzard_Gamepad/Core.lua`, `SetupCVarsForInputMode`).
   - Why: Mac, 2026-12-11, arc 0: an ore vein off to the side was not picked, so did not sparkle, until faced. Mac, 2026-12-18: 2 was judged by eye way better than 1.
   - It is the widest value the game's help lists. It gives way to another toolkit addon's "at most" (toolkit decision 0127).
   - Not seen in game: the arc going to 1 for Tackletron's line and back to 2.
   - What would let it go: a keyboard case where the wider arc makes the Interact Key act on the wrong object.
-  - Approved at 1 on 2026-12-11 (`cairn:4bpdf`), and at 2 on 2026-12-23 (`cairn:x5fhj`).
+  - Approved at 1 on 2026-12-11, and at 2 on 2026-12-23.
 - With Auto Enable Interact Key checked, it turns the Interact Key on as a temporary value on keyboard (toolkit decision 0114).
   - Blizzard's way: the keyboard part is the player's own checkbox, off by default (`Blizzard_SettingsDefinitions_Frame/Controls.lua`). Blizzard's own temporary values set only 0 or 1 (`Blizzard_Gamepad/Core.lua`, `Blizzard_GamepadTargeting/TargetLogic.lua`).
   - Why: Enable Interact Key kept ending up off on the Mac, and nothing sparkles on keyboard with it off. The temporary value is never saved, so it never syncs to another machine.
   - It is off by default, and unchecking Blizzard's box turns it off.
   - What would let it go: Enable Interact Key staying on across machines, or the callback tainting the settings window.
-  - Approved 2026-12-11 (`cairn:4bpdf`).
+  - Approved 2026-12-11.
 
 ## Known limits
 
@@ -240,10 +242,9 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 
 ## Open questions
 
-| Question | What answers it |
-|---|---|
-| Does a herb or ore sparkle in a dungeon? | `sparkle shown` `kind=` with `id=-`, after a `zone` line with `instance_type` |
-| Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | The same line, or `sparkle withheld` `id=hidden`, after a `zone` line with `instance_type` |
-| Does a refused parent, or the anchor after it, raise an error? | `parent refused`, and any error line with Sparkles.lua `Show` in its stack |
-| What cursor does a locked chest show, and should it count as a chest? | `object looted` `outcome=other_cursor` on a locked chest |
-| Does the Deck's stick zoom reach the zoom hooks? | By eye: the sparkle resizes with the zoom while the HUD modifier is held |
+| Question | What is known | What answers it |
+|---|---|---|
+| Does a herb or ore sparkle in a dungeon? | Its cursor and plate are readable there ("Known limits") | `sparkle shown` `kind=` with `id=-`, after a `zone` line with `instance_type` |
+| Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | From source, a raid's map is restricted as a dungeon's is. A battleground is not settled there. Neither is in a log | The same line, or `sparkle withheld` `id=hidden`, after a `zone` line with `instance_type` |
+| Does a refused parent, or the anchor after it, raise an error? | Never refused, fights included ("Departs from Blizzard") | `parent refused`, and any error line with Sparkles.lua `Show` in its stack |
+| Does a chest that needs lockpicking show the lock's cursor, and should it sparkle for someone who cannot open it? | "Chests" | Beside a closed Buccaneer's Strongbox (123330), on the shore south of Ratchet: `sparkle withheld` `id=123330` `reason=other_cursor`, or `sparkle shown` `kind=chest` |
