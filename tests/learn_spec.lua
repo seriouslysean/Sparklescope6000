@@ -888,3 +888,24 @@ describe("the sparkle's size while zooming", function()
 		assert.is_true(scale ~= nil and math.abs(scale - 2.0 * 11.55 / 16) < 1e-6, ("scale %s"):format(tostring(scale)))
 	end)
 end)
+
+describe("settings the game loads after world entry", function()
+	-- Blizzard's keyboard setup then removes every temporary value, which raises no event (Blizzard_Gamepad/Core.lua).
+	it("leave the sparkle's settings held", function()
+		local client = Load({ options = { holdInteract = true } })
+		local mine = { SoftTargetInteract = "1", SoftTargetIconGameObject = "0", SoftTargetInteractRange = "10",
+			SoftTargetInteractArc = "0" }
+		local cvars = {}
+		for name, value in pairs(mine) do cvars[name] = value end
+		Keyboard(cvars, mine)
+		InCombatLockdown = function() return false end
+		client.Fire("PLAYER_ENTERING_WORLD", true, false)
+		client.NextFrame()
+		for name in pairs(mine) do C_CVar.RemoveTempCVar(name) end
+		client.Fire("VARIABLES_LOADED")
+		client.NextFrame()
+		assert.are.same({}, client.errors)
+		assert.are.same({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1", SoftTargetInteractRange = "20",
+			SoftTargetInteractArc = "2" }, cvars)
+	end)
+end)

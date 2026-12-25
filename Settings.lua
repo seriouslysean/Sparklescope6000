@@ -34,19 +34,6 @@ function ns.InitSettings()
 				tooltip = L["Display a message in chat when you find a new kind of container."] },
 		} },
 	}
-	-- The kit's state line has the options only at world load, so trace each change.
-	if module.log.BETA then
-		for _, section in ipairs(sections) do
-			for _, row in ipairs(section.rows) do
-				local own = row.onChange
-				row.onChange = function(value)
-					if own then own(value) end
-					-- Not "name": a beta reads that key as a player's name and numbers it.
-					module.log.beta("setting changed", "key", row.key, "value", value)
-				end
-			end
-		end
-	end
 	ns.settings = toolkit:BuildOptions(module, ns.options, sections)
 	-- Drives the chat help and the Commands rows; the kit adds "open the options" and help.
 	toolkit:RegisterCommands(module, {})

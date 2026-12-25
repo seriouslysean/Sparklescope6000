@@ -4,7 +4,6 @@ local toolkit, log = ns.toolkit, ns.module.log
 -- One sparkle on the object the Interact Key has picked, when its kind is on (docs/design.md).
 
 local PICK = "softinteract"
-local BOBBER_ID = 35591 -- the Fishing Bobber's game object ID
 local HERBALISM_LINE, MINING_LINE = 182, 186 -- SkillLine table IDs
 -- Herbs and ore share one checkbox: each shows only with its profession.
 local NEEDS = { herbs = HERBALISM_LINE, ore = MINING_LINE }
@@ -76,11 +75,6 @@ local function Read(value)
 	return toolkit.Readable(value) and value
 end
 
-local function ObjectID(guid)
-	local kind, id = toolkit.GUID(guid)
-	return kind == "GameObject" and id or nil
-end
-
 -- Loading the effect stalls its frame (1.4 to 7.1 ms on the Deck, build a375cf5; docs/design.md, "Cost"): load it
 -- at world entry, behind the loading screen.
 local function Build()
@@ -143,7 +137,7 @@ end
 local function Kind(unit, id)
 	-- In a dungeon the game hides the object's ID (docs/design.md, "Known limits"). A herb or ore needs only its cursor.
 	if not id and not Read(UnitIsGameObject(unit)) then return nil, "not_object" end
-	if id == BOBBER_ID then
+	if id == toolkit.BOBBER_ID then
 		if ns.options.bobber == false then return nil, "bobber_off" end
 		return "bobber"
 	end
@@ -275,7 +269,7 @@ local function LogWithheld(id, why)
 end
 
 local function Update()
-	local id = ObjectID(UnitGUID(PICK))
+	local id = toolkit.ObjectID(UnitGUID(PICK))
 	local kind, why = Kind(PICK, id)
 	local plate = kind and C_NamePlate.GetNamePlateForUnit(PICK)
 	awaitingPlate = kind ~= nil and not plate
@@ -348,8 +342,8 @@ local function Learn(_, isFromItem)
 	if not source or source == settledSource then return end
 	settledSource = source
 	-- A creature's or a bag item's loot is never a chest's, and LOOT_READY does not say it came from an item.
-	local id = ObjectID(source)
-	if not id or id == BOBBER_ID then return end
+	local id = toolkit.ObjectID(source)
+	if not id or id == toolkit.BOBBER_ID then return end
 	local pick = UnitGUID(PICK)
 	local picked = source == Read(pick)
 	-- A dungeon hides the pick's GUID, so its cursor stands for the looted object's there.
