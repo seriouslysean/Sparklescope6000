@@ -116,6 +116,10 @@ local function Load(state)
 		if field == "Version" then return state.version end
 		return metadata(addon, field)
 	end
+	-- Runs at once when the game's settings are loaded, else once they are (Blizzard_SharedXML/EventUtil.lua).
+	EventUtil.ContinueOnVariablesLoaded = function(callback)
+		if state.settingsLate then client.settingsLoaded = callback else callback() end
+	end
 	-- What the addon listens to in Blizzard's own settings, by variable.
 	client.settingChanged = {}
 	Settings.SetOnValueChangedCallback = function(variable, callback) client.settingChanged[variable] = callback end
@@ -502,6 +506,25 @@ describe("the Interact Key line", function()
 			assert.are.equal(case.said, chat:find(OFF, 1, true) ~= nil)
 			local _, reasons = chat:gsub("must be enabled to see sparkles", "")
 			assert.are.equal(case.said and 1 or 0, reasons)
+		end)
+	end
+end)
+
+describe("the Interact Key line when the game loads its settings after world entry", function()
+	local cases = {
+		{ name = "is not said with the player's own key on", before = "1", own = "3", said = false },
+		{ name = "is said with the player's own key off", before = "3", own = "1", said = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ settingsLate = true })
+			local cvars = { SoftTargetInteract = case.before }
+			Keyboard(cvars)
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			cvars.SoftTargetInteract = case.own
+			client.settingsLoaded()
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.said, table.concat(client.chat, "\n"):find("Lens array offline", 1, true) ~= nil)
 		end)
 	end
 end)

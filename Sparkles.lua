@@ -378,6 +378,13 @@ local function UpdateHoldsOnKeyboard()
 	if not toolkit.IsGamepadUI() then updateHoldsLater() end
 end
 
+local function SayInteractOff()
+	-- With the option on, the key is only waiting for combat to end.
+	if AnyKindOn() and ns.options.holdInteract ~= true and not InteractOn() then
+		toolkit:Say(ns.module, ns.voice.interactOff)
+	end
+end
+
 local events = {
 	-- Fires twice for one change: read the pick once, on the next frame.
 	-- Most picks are creatures or nothing, which matter only to a sparkle shown or waiting.
@@ -423,13 +430,11 @@ local events = {
 	-- Next frame, after the kit lets go of what combat kept: the other values follow the Interact Key.
 	PLAYER_REGEN_ENABLED = UpdateHoldsOnKeyboard,
 	-- Say the Interact Key line at each login: a once-only line is missed.
+	-- The game can load its settings after world entry (kit docs/game.md, "Temporary CVars"), so the key is read then.
 	PLAYER_ENTERING_WORLD = function(isLogin)
 		Build()
 		ns.Refresh()
-		-- With the option on, the key is only waiting for combat to end.
-		if isLogin and AnyKindOn() and ns.options.holdInteract ~= true and not InteractOn() then
-			toolkit:Say(ns.module, ns.voice.interactOff)
-		end
+		if isLogin then EventUtil.ContinueOnVariablesLoaded(SayInteractOff) end
 		-- A dungeon hides the ID a chest is known by (docs/design.md, "Known limits").
 		local _, instanceType = IsInInstance()
 		if instanceType == "party" and ns.options.chests ~= false then
