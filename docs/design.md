@@ -110,7 +110,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
   - A Scale and Alpha animation group on the `ModelScene` leaves it drawn but unseen. Deck, 2026-12-16, build 2c4b3b1: herbs logged as shown, about 400 frames each, and no fireflies on screen.
 - It is made with no parent and parented after. With the gamepad interface on, Blizzard's `CreateFrame` hook refreshes the navigation of the parent passed and leaves a parentless frame alone (`Blizzard_GamepadSmartNavigation/SmartNavigation.lua:260-264`, `:1799-1803`).
 - Blizzard's frames are never written to.
-- Other nameplate addons are not supported. The sparkle hangs on the base plate the client places (`C_NamePlate.GetNamePlateForUnit`, `Blizzard_NamePlates.lua:158-175`). An addon that hides or rescales it, or sets `SoftTargetIconGameObject` to 0, moves or removes the sparkle.
+- Other nameplate addons are not supported. The sparkle hangs on the base plate the client places (`C_NamePlate.GetNamePlateForUnit`, `Blizzard_NamePlates.lua:105-119`). An addon that hides or rescales it, or sets `SoftTargetIconGameObject` to 0, moves or removes the sparkle.
 - From source, an addon never gets a forbidden plate.
   - `GetNamePlateForUnit`'s `includeForbidden` defaults to false (`Blizzard_APIDocumentationGenerated/NamePlateDocumentation.lua:18`), and Blizzard's own driver passes `issecure()` (`Blizzard_NamePlates.lua:113`).
   - A forbidden plate arrives as `FORBIDDEN_NAME_PLATE_UNIT_ADDED` (`Blizzard_NamePlates.lua:54-56`), which the sparkle does not listen for. Where the client makes an object's plate forbidden is not in the source.
@@ -183,7 +183,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - The mouse wheel calls `CameraZoomIn` and `CameraZoomOut`.
   - A held zoom key calls `MoveViewInStart` or `MoveViewOutStart` on key down, and the first two only on key up (`Blizzard_FrameXML/Bindings_Standard.xml`, `CAMERAZOOMIN` and `CAMERAZOOMOUT`).
   - From source, the gamepad stick calls the first two each frame it is held. They are the global functions, so the hooks see it (`Blizzard_GamepadTargeting/TargetLogic.lua:78-84`). Deck, 2026-12-09, controller in hand: 18 zooms logged from hooks on those two functions, from 0 to 15, and the sparkle's size changed with them.
-  - The stick zooms only with the gamepad action bar shown and the HUD modifier held (both shoulders), or toggled on with `GamepadHudModifierUsesToggle` (`:187-199`, `:216`). What the right stick does without the modifier is not in the UI source.
+  - The stick zooms only with the gamepad action bar shown and the HUD modifier held (both shoulders), or toggled on with `GamepadHudModifierUsesToggle` (`:187-199`, `:216`, and `Blizzard_Gamepad/Utility/Bindings/HoldBindings.lua:87-92`). What the right stick does without the modifier is not in the UI source.
 - It sizes to the zoom set (`GetCameraZoom`), not to a camera a wall pulls in, since no call gives the camera's real distance. Deck, 2026-12-09: plate scale 1.152 at every zoom from 0 to 15, a wall pulling the camera in included (`nameplateMinScale` 0.8, `nameplateMaxScale` 1, both distances 10).
 
 ## Departs from Blizzard
