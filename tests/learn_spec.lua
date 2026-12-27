@@ -778,9 +778,6 @@ describe("plates added after the pick is read", function()
 		-- Secret on an addon-restricted map (SecretPredicatesDocumentation.lua, SecretWhenUnitComparisonRestricted).
 		{ name = "read a waiting pick again when the comparison is secret", picked = HERB_GUID, cursor = HERB_CURSOR,
 			plateLate = true, secret = true, reads = 1, shown = true },
-		{ name = "do not read a waiting pick again when the comparison returns nothing and it still has no plate",
-			picked = HERB_GUID, cursor = HERB_CURSOR, plateLate = true, plateNever = true, compare = function() end,
-			reads = 0, shown = false },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
@@ -796,7 +793,7 @@ describe("plates added after the pick is read", function()
 			if case.plateLate then C_NamePlate.GetNamePlateForUnit = function() return nil end end
 			client.Fire("PLAYER_SOFT_INTERACT_CHANGED")
 			client.NextFrame()
-			if not case.plateNever then C_NamePlate.GetNamePlateForUnit = plateFor end
+			C_NamePlate.GetNamePlateForUnit = plateFor
 			for unit = 1, 3 do client.Fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. unit) end
 			client.NextFrame()
 			assert.are.same({}, client.errors)

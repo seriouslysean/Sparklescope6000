@@ -126,7 +126,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 - A sparkle hides whenever its plate is removed, and the pick is read again, since plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
 - A pick that could sparkle waits for its plate before its cursor is read, since nothing can be drawn without one ("Cost").
 - An added plate counts only while a pick waits for one, and only when it is the pick's.
-- Where the game will not compare the two (`UnitIsUnit` returns nothing or a secret), the pick is read once `C_NamePlate.GetNamePlateForUnit` gives back a plate for it. It already does while that plate's own `NAME_PLATE_UNIT_ADDED` runs, 2,447 of 2,447 times (Deck, 2026-12-09 to 2026-12-21).
+- Where the game will not compare the two (`UnitIsUnit` returns nothing or a secret), every added plate has the waiting pick read again. While it has no plate, that reads no cursor.
 
 ## Cost
 
