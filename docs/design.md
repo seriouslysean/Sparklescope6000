@@ -124,6 +124,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 - After a soft-target change, a skill change or an added plate, it is read on the next frame, once for a burst. The soft-target event fires twice for one change, and skills change three times at login.
 - A soft-target change to a creature or to nothing is not read while no sparkle is shown or waiting for its plate. That was 78% of them (Deck, 2026-12-09 to 2026-12-21, 28,489 events).
 - A sparkle hides whenever its plate is removed, and the pick is read again, since plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
+- A pick that could sparkle waits for its plate before its cursor is read, since nothing can be drawn without one ("Cost").
 - An added plate counts only while a pick waits for one, and only when it is the pick's.
 - Where the game will not compare the two (`UnitIsUnit` returns nothing or a secret), the pick is read once `C_NamePlate.GetNamePlateForUnit` gives back a plate for it. It already does while that plate's own `NAME_PLATE_UNIT_ADDED` runs, 2,447 of 2,447 times (Deck, 2026-12-09 to 2026-12-21).
 
@@ -136,7 +137,10 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
   - Deck, 2026-12-09 to 2026-12-12: 73 first reads took up to 37.5 ms, three of them over 36 ms and the rest under 7 ms. 730 later reads took at most 0.7 ms.
   - Mac, same days: 27 first reads took up to 3.0 ms, and 168 later reads at most 0.02 ms.
   - Loading the pictures first does not work (Deck, 2026-12-12). After `SetAtlas` at world entry, with `SetBlockingLoadsRequested(true)` too, `IsObjectLoaded` was false, and after a full game restart the first reads still took 2.0 and 4.6 ms.
-  - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates.lua:202`, `MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
+  - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates.lua:202`, `MainActionBarFrame.lua:360`), so on an object with a plate the picture is mostly loaded already.
+  - The Deck's log agrees (2026-12-09 to 2026-12-20). With no plate yet, 158 of 431 first reads took 1 ms or more, 21 of them 35.7 to 38.7 ms. With the plate there, 11 of 180 did, 8.1 ms at most. Another took 40.4 ms on 2026-12-26.
+  - So the cursor is read only once the plate is there. A herb, ore or chest picked before its plate is then read once, not twice.
+  - Not measured: whether the game's own first load stalls the frame as long. If it does, the stall stays and is no longer this addon's.
 - Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame, once for each change. It took 6.9 and 9.9 ms (Deck, 2026-12-11 and 12).
 - The kit calls `UpdateAddOnMemoryUsage` at logout in a working build only. It took 37.5 ms (Deck, build 35298f1, 2026-12-12), so a player's build never calls it. Blizzard calls it an "Expensive call" and runs it at most once each 15 seconds (from source, `Blizzard_AddOnList/AddonList.lua:775-786`).
 

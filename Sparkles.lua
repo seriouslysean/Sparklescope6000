@@ -15,6 +15,7 @@ local CURSOR_KIND = {
 	["cursor crosshair_interact"] = "interact", ["cursor crosshair_unableinteract"] = "interact",
 }
 
+local NO_PLATE = "no_plate_yet" -- why a pick that could sparkle waits
 local PLATES = "SoftTargetIconGameObject" -- gives objects a nameplate to draw on
 local INTERACT = "SoftTargetInteract"
 local INTERACT_LOWER = INTERACT:lower()
@@ -133,21 +134,24 @@ local function Knows(skillLine)
 	return known[skillLine] or false
 end
 
--- The kind to sparkle, or nil and why.
+-- The kind to sparkle and its plate, or nil and why.
 local function Kind(unit, id)
 	-- In a dungeon the game hides the object's ID (docs/design.md, "Known limits"). A herb or ore needs only its cursor.
 	if not id and not Read(UnitIsGameObject(unit)) then return nil, "not_object" end
-	if id == toolkit.BOBBER_ID then
-		if ns.options.bobber == false then return nil, "bobber_off" end
-		return "bobber"
-	end
+	local bobber = id == toolkit.BOBBER_ID
+	if bobber and ns.options.bobber == false then return nil, "bobber_off" end
 	-- The cursor is the costliest read here, so read it only for an object that could sparkle.
 	local gathers = ns.options.nodes ~= false and (Knows(HERBALISM_LINE) or Knows(MINING_LINE))
 	local chest = id and ns.options.chests ~= false and ns.KnownChest(id)
-	if not gathers and not chest then return nil, "not_wanted" end
+	if not bobber and not gathers and not chest then return nil, "not_wanted" end
+	-- Nothing can be drawn without the plate, and by then the game has mostly loaded the cursor's picture for its own icon.
+	-- Read before it, a picture's first load took up to 40 ms here (docs/design.md, "Cost").
+	local plate = C_NamePlate.GetNamePlateForUnit(unit)
+	if not plate then return nil, NO_PLATE end
+	if bobber then return "bobber", plate end
 	local kind = CursorKind(unit)
-	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind end
-	if chest and kind == "interact" then return "chest" end
+	if gathers and NEEDS[kind] and Knows(NEEDS[kind]) then return kind, plate end
+	if chest and kind == "interact" then return "chest", plate end
 	return nil, "other_cursor"
 end
 
@@ -270,20 +274,22 @@ end
 
 local function Update()
 	local id = toolkit.ObjectID(UnitGUID(PICK))
-	local kind, why = Kind(PICK, id)
-	local plate = kind and C_NamePlate.GetNamePlateForUnit(PICK)
-	awaitingPlate = kind ~= nil and not plate
-	if kind and plate then
-		local new = plate ~= shownPlate
+	local kind, found = Kind(PICK, id) -- the plate, or why not
+	awaitingPlate = found == NO_PLATE
+	if kind then
+		local new = found ~= shownPlate
 		if new then log.working("sparkle shown", "kind", kind, "id", id) end
-		Show(plate, kind)
+		Show(found, kind)
 		if new then toolkit:SayOnce(ns.module, ns.db, "firstSparkleTold", ns.voice.firstSparkle) end
-	else
-		if shownPlate then log.working("sparkle hidden", "reason", kind and "no_plate_yet" or why) end
-		Hide()
-		if why and log.BETA then LogWithheld(id, why) end
-		-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the values.
-		if kind then UpdateHolds() end
+		return
+	end
+	if shownPlate then log.working("sparkle hidden", "reason", found) end
+	Hide()
+	-- Another addon's RemoveTempCVar raises no CVAR_UPDATE, so a pick with no plate checks the values.
+	if awaitingPlate then
+		UpdateHolds()
+	elseif log.BETA then
+		LogWithheld(id, found)
 	end
 end
 

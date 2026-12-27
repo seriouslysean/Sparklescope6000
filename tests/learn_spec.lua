@@ -766,21 +766,21 @@ end)
 describe("plates added after the pick is read", function()
 	local cases = {
 		{ name = "read a pick waiting for its plate again when its plate is added, and show it", picked = HERB_GUID,
-			cursor = HERB_CURSOR, plateLate = true, pickPlate = "nameplate2", reads = 2, shown = true },
+			cursor = HERB_CURSOR, plateLate = true, pickPlate = "nameplate2", reads = 1, shown = true },
 		{ name = "do not read a waiting pick again for other units' plates", picked = HERB_GUID, cursor = HERB_CURSOR,
-			plateLate = true, reads = 1, shown = false },
+			plateLate = true, reads = 0, shown = false },
 		{ name = "do not read a pick that does not sparkle again", picked = MAILBOX_GUID, cursor = INTERACT_CURSOR,
 			reads = 1, shown = false },
 		-- UnitIsUnit returns nothing for tokens it will not compare (SecretPredicatesDocumentation.lua,
 		-- RequiresComparableUnitTokens).
 		{ name = "read a waiting pick again when the comparison returns nothing", picked = HERB_GUID,
-			cursor = HERB_CURSOR, plateLate = true, compare = function() end, reads = 2, shown = true },
+			cursor = HERB_CURSOR, plateLate = true, compare = function() end, reads = 1, shown = true },
 		-- Secret on an addon-restricted map (SecretPredicatesDocumentation.lua, SecretWhenUnitComparisonRestricted).
 		{ name = "read a waiting pick again when the comparison is secret", picked = HERB_GUID, cursor = HERB_CURSOR,
-			plateLate = true, secret = true, reads = 2, shown = true },
+			plateLate = true, secret = true, reads = 1, shown = true },
 		{ name = "do not read a waiting pick again when the comparison returns nothing and it still has no plate",
 			picked = HERB_GUID, cursor = HERB_CURSOR, plateLate = true, plateNever = true, compare = function() end,
-			reads = 1, shown = false },
+			reads = 0, shown = false },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
