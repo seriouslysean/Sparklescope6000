@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/github/v/tag/seriouslysean/Sparklescope6000?label=version&sort=semver)](https://github.com/seriouslysean/Sparklescope6000/releases)
 [![GitHub stars](https://img.shields.io/github/stars/seriouslysean/Sparklescope6000?style=social)](https://github.com/seriouslysean/Sparklescope6000)
 
-Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
+Tired of searching around in the dark for herbs and ore? The Sparklescope 6000 makes them incredibly obvious with F.I.R.E.F.L.Y. technology!
 
 ![Sparkles on an ore vein, a herb, a chest and a fishing bobber](docs/media/main.png)
 
