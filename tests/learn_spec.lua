@@ -116,6 +116,10 @@ local function Load(state)
 		if field == "Version" then return state.version end
 		return metadata(addon, field)
 	end
+	-- Runs at once when the game's settings are loaded, else once they are (Blizzard_SharedXML/EventUtil.lua).
+	EventUtil.ContinueOnVariablesLoaded = function(callback)
+		if state.settingsLate then client.settingsLoaded = callback else callback() end
+	end
 	-- What the addon listens to in Blizzard's own settings, by variable.
 	client.settingChanged = {}
 	Settings.SetOnValueChangedCallback = function(variable, callback) client.settingChanged[variable] = callback end
@@ -506,6 +510,25 @@ describe("the Interact Key line", function()
 	end
 end)
 
+describe("the Interact Key line when the game loads its settings after world entry", function()
+	local cases = {
+		{ name = "is not said with the player's own key on", before = "1", own = "3", said = false },
+		{ name = "is said with the player's own key off", before = "3", own = "1", said = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client = Load({ settingsLate = true })
+			local cvars = { SoftTargetInteract = case.before }
+			Keyboard(cvars)
+			client.Fire("PLAYER_ENTERING_WORLD", true, false)
+			cvars.SoftTargetInteract = case.own
+			client.settingsLoaded()
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.said, table.concat(client.chat, "\n"):find("Lens array offline", 1, true) ~= nil)
+		end)
+	end
+end)
+
 describe("the line that chests do not sparkle in a dungeon", function()
 	local cases = {
 		{ name = "is said once, at the first dungeon", place = "party", said = 1 },
@@ -886,5 +909,26 @@ describe("the sparkle's size while zooming", function()
 		end
 		assert.are.same({}, client.errors)
 		assert.is_true(scale ~= nil and math.abs(scale - 2.0 * 11.55 / 16) < 1e-6, ("scale %s"):format(tostring(scale)))
+	end)
+end)
+
+describe("settings the game loads after world entry", function()
+	-- Blizzard's keyboard setup then removes every temporary value, which raises no event (Blizzard_Gamepad/Core.lua).
+	it("leave the sparkle's settings held", function()
+		local client = Load({ options = { holdInteract = true } })
+		local mine = { SoftTargetInteract = "1", SoftTargetIconGameObject = "0", SoftTargetInteractRange = "10",
+			SoftTargetInteractArc = "0" }
+		local cvars = {}
+		for name, value in pairs(mine) do cvars[name] = value end
+		Keyboard(cvars, mine)
+		InCombatLockdown = function() return false end
+		client.Fire("PLAYER_ENTERING_WORLD", true, false)
+		client.NextFrame()
+		for name in pairs(mine) do C_CVar.RemoveTempCVar(name) end
+		client.Fire("VARIABLES_LOADED")
+		client.NextFrame()
+		assert.are.same({}, client.errors)
+		assert.are.same({ SoftTargetInteract = "3", SoftTargetIconGameObject = "1", SoftTargetInteractRange = "20",
+			SoftTargetInteractArc = "2" }, cvars)
 	end)
 end)
