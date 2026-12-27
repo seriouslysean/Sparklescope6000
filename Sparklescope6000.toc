@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Sparklescope 6000
-## Notes: Tired of searching around in the dark for the things you gather? The Sparklescope 6000 makes it incredibly obvious with F.I.R.E.F.L.Y. technology!
+## Notes: Tired of searching around in the dark for herbs and ore? The Sparklescope 6000 makes them incredibly obvious with F.I.R.E.F.L.Y. technology!
 ## Category: Jig Boltgrip's Toolkit
 ## Author: Jig Boltgrip
 ## Version: @project-version@
