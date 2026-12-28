@@ -14,7 +14,7 @@
 ## Testing on the Steam Deck
 
 - `scripts/deploy-deck [ssh-host]` runs the checks, copies the working build to the Deck's AddOns folder over SSH, and stamps the copied TOC's version with the copy's time and commit.
-- Run it from a checkout folder named `Sparklescope6000`: the copy takes the folder's name.
+- Run it from a checkout folder of any name: the copy takes the TOC's name.
 - A new addon folder shows in the game after a restart; after that, `/reload` loads each copy.
 
 ## Log
