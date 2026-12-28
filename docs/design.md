@@ -238,7 +238,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - A dungeon is such a place. Deck, instances 48 and 2998, 2026-12-09 and 13: `guid=?:?` on every pick there.
   - From source, that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`), "such as a dungeon or raid" (`SecretPredicatesDocumentation.lua:72`).
   - The fishing bobber is also known only by its ID. Whether it is hidden there is not seen.
-  - A herb or ore needs only its cursor. Deck, instance 2998, 2026-12-13: a herb's `UnableGatherHerbs` cursor and its plate were readable. Its sparkle there is not yet seen ("Open questions").
+  - A herb or ore needs only its cursor, so it can sparkle there. Deck, instance 48, 2026-12-28: herbs sparkled four times (`sparkle shown` `kind=herbs` `id=-`). Ore there is not yet seen ("Open questions").
   - Known gap: a chest opened there is not learned, since the hidden pick cannot be matched to the loot's source. It matters if a chest found first in a dungeon also stands in the open world.
 - A readable pick whose plate is forbidden ("Drawing") gets no sparkle, and waits for a plate until the pick changes. No timer runs.
 - On a taxi the game picked nothing in 28 rides (Deck, 2026-12-09 to 2026-12-21). From source, no UI code turns the Interact Key off while mounted, flying or on a taxi, and the game's one change is in a fight (`TargetLogic.lua:99-105`).
@@ -248,7 +248,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 
 | Question | What is known | What answers it |
 |---|---|---|
-| Does a herb or ore sparkle in a dungeon? | Its cursor and plate are readable there ("Known limits") | `sparkle shown` `kind=` with `id=-`, after a `zone` line with `instance_type` |
+| Does ore sparkle in a dungeon? | Herbs do, by the same cursor check ("Known limits") | `sparkle shown` `kind=ore` `id=-`, after a `zone` line with `instance_type` |
 | Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | From source, a raid's map is restricted as a dungeon's is. A battleground is not settled there. Neither is in a log | The same line, or `sparkle withheld` `id=hidden`, after a `zone` line with `instance_type` |
 | Does a refused parent, or the anchor after it, raise an error? | Never refused, fights included ("Departs from Blizzard") | `parent refused`, and any error line with Sparkles.lua `Show` in its stack |
 | Does a chest that needs lockpicking show the lock's cursor, and should it sparkle for someone who cannot open it? | "Chests" | Beside a closed Buccaneer's Strongbox (123330), on the shore south of Ratchet: `sparkle withheld` `id=123330` `reason=other_cursor`, or `sparkle shown` `kind=chest` |
