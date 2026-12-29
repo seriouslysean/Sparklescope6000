@@ -79,7 +79,7 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 ### The Interact Key
 
 - With its keyboard part off, nothing sparkles on keyboard. The options page says so, and a voiced line that ends with the reason says so at each login with any kind on.
-- The value is read at world entry, since at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
+- The value is read at world entry or later, since at addon load it is not the player's own yet (Deck, build a375cf5: off at load, 3 one second later).
 - Blizzard's checkbox is checked only at 3, and unchecking it writes 1 (from source, `Blizzard_SettingsDefinitions_Frame/Controls.lua:73-80`).
 - That checkbox writes only the saved value under a temporary one. Mac, 2026-12-11: with 3 held, unchecking Enable Interact Key left `GetCVar` at 3, the box reopened checked, and removing the hold gave 1.
 - So it listens to the checkbox (`Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT")`). Unchecking it turns Auto Enable Interact Key off, held or not. That leaves the player's own value, unless another of the toolkit's addons still holds the key.
