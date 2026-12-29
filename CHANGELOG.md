@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.1.0-beta.8 (2026-12-29)
+
+### Added
+
+- Keep one character's options its own, with Character Specific Settings in Options
+
+### Changed
+
+- The containers you've learned are cleared once, because some were books and quest crates. A real container sparkles again after you open one like it outside a dungeon
+- Your container finds are no longer shared with friends, and theirs no longer reach you
+- All your characters now share the same options. The first one you log in with after updating sets them for the rest
+- With a keyboard and mouse, herbs, ore and containers off to your side now sparkle too, so you don't have to turn to face them
+
+### Fixed
+
+- The sparkle could stay too big after you zoomed out from close in. It now shrinks as you zoom out
+- After some logins with a keyboard and mouse, sparkles could stay off until a fight ended. Now they work right away
+
 ## v0.1.0-beta.7 (2026-12-20)
 
 ### Added
