@@ -124,8 +124,9 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
 - After a soft-target change, a skill change or an added plate, it is read on the next frame, once for a burst. The soft-target event fires twice for one change, and skills change three times at login.
 - A soft-target change to a creature or to nothing is not read while no sparkle is shown or waiting for its plate. That was 78% of them (Deck, 2026-12-09 to 2026-12-21, 28,489 events).
 - A sparkle hides whenever its plate is removed, and the pick is read again, since plates are pooled (`Blizzard_NamePlates.lua`, `OnNamePlateRemoved`).
+- A pick that could sparkle waits for its plate before its cursor is read, since nothing can be drawn without one ("Cost").
 - An added plate counts only while a pick waits for one, and only when it is the pick's.
-- Where the game will not compare the two (`UnitIsUnit` returns nothing or a secret), the pick is read once `C_NamePlate.GetNamePlateForUnit` gives back a plate for it. It already does while that plate's own `NAME_PLATE_UNIT_ADDED` runs, 2,447 of 2,447 times (Deck, 2026-12-09 to 2026-12-21).
+- Where the game will not compare the two (`UnitIsUnit` returns nothing or a secret), every added plate has the waiting pick read again. While it has no plate, that reads no cursor.
 
 ## Cost
 
@@ -136,7 +137,10 @@ On keyboard, it holds temporary values while any kind is on, each only when the 
   - Deck, 2026-12-09 to 2026-12-12: 73 first reads took up to 37.5 ms, three of them over 36 ms and the rest under 7 ms. 730 later reads took at most 0.7 ms.
   - Mac, same days: 27 first reads took up to 3.0 ms, and 168 later reads at most 0.02 ms.
   - Loading the pictures first does not work (Deck, 2026-12-12). After `SetAtlas` at world entry, with `SetBlockingLoadsRequested(true)` too, `IsObjectLoaded` was false, and after a full game restart the first reads still took 2.0 and 4.6 ms.
-  - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates.lua:202`, `MainActionBarFrame.lua:360`). Not measured: whether the game would stall there without this addon.
+  - Blizzard makes the same call for the plate's icon and the gamepad's interact button (`Blizzard_NamePlates.lua:202`, `MainActionBarFrame.lua:360`), so on an object with a plate the picture is mostly loaded already.
+  - The Deck's log agrees (2026-12-09 to 2026-12-20). With no plate yet, 158 of 431 first reads took 1 ms or more, 21 of them 35.7 to 38.7 ms. With the plate there, 11 of 180 did, 8.1 ms at most. Another took 40.4 ms on 2026-12-26.
+  - So the cursor is read only once the plate is there. A herb, ore or chest picked before its plate is then read once, not twice.
+  - Not measured: whether the game's own first load stalls the frame as long. If it does, the stall stays and is no longer this addon's.
 - Turning sparkles or the Interact Key on mid-play sets up to four game settings in one frame, once for each change. It took 6.9 and 9.9 ms (Deck, 2026-12-11 and 12).
 - The kit calls `UpdateAddOnMemoryUsage` at logout in a working build only. It took 37.5 ms (Deck, build 35298f1, 2026-12-12), so a player's build never calls it. Blizzard calls it an "Expensive call" and runs it at most once each 15 seconds (from source, `Blizzard_AddOnList/AddonList.lua:775-786`).
 
@@ -234,7 +238,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
   - A dungeon is such a place. Deck, instances 48 and 2998, 2026-12-09 and 13: `guid=?:?` on every pick there.
   - From source, that marking makes a value secret for a unit that is not player-controlled or in the group (`Blizzard_APIDocumentationGenerated/SecretPredicatesDocumentation.lua:130-132`), and one restriction type is a map that applies addon restrictions (`RestrictedActionsConstantsDocumentation.lua:30`), "such as a dungeon or raid" (`SecretPredicatesDocumentation.lua:72`).
   - The fishing bobber is also known only by its ID. Whether it is hidden there is not seen.
-  - A herb or ore needs only its cursor. Deck, instance 2998, 2026-12-13: a herb's `UnableGatherHerbs` cursor and its plate were readable. Its sparkle there is not yet seen ("Open questions").
+  - A herb or ore needs only its cursor, so it can sparkle there. Deck, instance 48, 2026-12-28: herbs sparkled four times (`sparkle shown` `kind=herbs` `id=-`). Ore there is not yet seen ("Open questions").
   - Known gap: a chest opened there is not learned, since the hidden pick cannot be matched to the loot's source. It matters if a chest found first in a dungeon also stands in the open world.
 - A readable pick whose plate is forbidden ("Drawing") gets no sparkle, and waits for a plate until the pick changes. No timer runs.
 - On a taxi the game picked nothing in 28 rides (Deck, 2026-12-09 to 2026-12-21). From source, no UI code turns the Interact Key off while mounted, flying or on a taxi, and the game's one change is in a fight (`TargetLogic.lua:99-105`).
@@ -244,7 +248,7 @@ The sparkle grows and shrinks with the camera zoom as an object does. Measured o
 
 | Question | What is known | What answers it |
 |---|---|---|
-| Does a herb or ore sparkle in a dungeon? | Its cursor and plate are readable there ("Known limits") | `sparkle shown` `kind=` with `id=-`, after a `zone` line with `instance_type` |
+| Does ore sparkle in a dungeon? | Herbs do, by the same cursor check ("Known limits") | `sparkle shown` `kind=ore` `id=-`, after a `zone` line with `instance_type` |
 | Are raids and battlegrounds as dungeons are: the pick's GUID secret, its plate readable? | From source, a raid's map is restricted as a dungeon's is. A battleground is not settled there. Neither is in a log | The same line, or `sparkle withheld` `id=hidden`, after a `zone` line with `instance_type` |
 | Does a refused parent, or the anchor after it, raise an error? | Never refused, fights included ("Departs from Blizzard") | `parent refused`, and any error line with Sparkles.lua `Show` in its stack |
 | Does a chest that needs lockpicking show the lock's cursor, and should it sparkle for someone who cannot open it? | "Chests" | Beside a closed Buccaneer's Strongbox (123330), on the shore south of Ratchet: `sparkle withheld` `id=123330` `reason=other_cursor`, or `sparkle shown` `kind=chest` |
