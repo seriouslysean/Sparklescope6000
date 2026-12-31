@@ -35,6 +35,7 @@ One job: a sparkle on the herb, ore, chest or fishing bobber the Interact Key ha
   - The Deck's log agrees (2026-12-21). `UnitIsInteractable`, `UnitNameplateShowsWidgetsOnly` and `UnitWidgetSet` read alike for every object with a readable ID, and `UnitHasMouseoverHighlight` differs within one object.
 - A chest that needs lockpicking likely shows another cursor, so it would not sparkle even though it is listed. The client's `LockType` table gives that lock the cursor `PickLock`, as it gives herbs `GatherHerbs` and ore `Mine` (1.60.1.71619). 25 of the 241 have such a lock ("Open questions").
 - So a chest is known from the shipped list of 241 (docs/data.md, "Chest list"), or learned the first time one of its kind is opened.
+- Food and drink set out on tables never sparkles and is never learned (`SET_OUT`, `Finds.lua`). It opens like a chest, so 15 kinds were on the list. A table of Festive Mugs sparkled one mug after another (Deck, 2026-12-31).
 - The list is on for everyone, an exception to kit rule 13 (public data is opt-in). It lists fixed world objects, not what other players found, so there is nothing to opt into.
 - Learned chests cover what Forever added. They stay on the account that found them and are never sent, for the least friction (toolkit decision 0140).
 - The looted object is the loot's own source (`GetLootSourceInfo`), since the pick can move on before the loot arrives. Deck, 2026-12-19: a library book's loot came with another object picked.
@@ -48,7 +49,7 @@ Each object looted leaves one `object looted` line in the log, in a beta too, so
 
 - It holds `id`, `object_name` (`?` when the object is no longer the pick, or the client hides the pick's ID, as in a dungeon), the map and the spot where the player stood.
 - `loot` gives each item's ID, `q` after a quest item, `x` and the count past one, and `coin` for money.
-- `outcome` is `learned`, `known`, `quest_object`, `book`, `forgotten`, `other_cursor` or `source_mismatch`.
+- `outcome` is `learned`, `known`, `quest_object`, `book`, `forgotten`, `other_cursor`, `set_out` or `source_mismatch`.
   - `other_cursor` is an object with neither a herb's, an ore's nor the plain interact cursor.
   - `source_mismatch` is ordinary loot from an object that is no longer the pick, which can be a herb or ore. In a dungeon it is also a chest that is still the pick, since the client hides the pick's ID ("Known limits").
 - Loot from a bag item, a creature or the bobber, and a picked herb's or ore's own loot, leave no line.

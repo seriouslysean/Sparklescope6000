@@ -332,6 +332,7 @@ local function Settle(id, picked, kind, questItem, book)
 	if book then return ns.ForgetChest(id) and "forgotten" or "book" end
 	if not picked then return "source_mismatch" end
 	if kind ~= "interact" then return "other_cursor" end
+	if ns.IsSetOut(id) then return "set_out" end
 	if ns.KnownChest(id) then return "known" end
 	ns.FoundChest(id)
 	return "learned"

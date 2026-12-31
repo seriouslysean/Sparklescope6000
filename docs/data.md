@@ -44,6 +44,7 @@ A save from a working build of 2026-11-26 or 27 can also hold `devLootSparkles`,
   - loot that is only quest drops (a negative chance in `gameobject_loot_template`, no coins), such as Darkshire's Storage Chest (1560);
   - objects flagged to open only on a condition (`GO_FLAG_INTERACT_COND`, flags 0x4), such as Mathystra Relic (12654). They open only for a player on their quest, and the server then marks them to sparkle (cmangos mangos-classic `GameObject::ActivateToQuest`, `GO_DYNFLAG_LO_SPARKLE`). vmangos, the second emulator database, has 24 of these 82 and agrees on 23; it gives Hive'Ashi Pod (178553) only a quest drop.
 - Left out by ID (`NO_LOOT` in `tools/chests.py`): 24 with no loot in cmangos. vmangos (release db-917b123, checked 2026-11-29) gives 19 of them no loot and 5 only quest drops.
+- Listed but never shown (`SET_OUT` in `Finds.lua`): 15 kinds of food and drink set out on tables, such as Festive Mug (180905) and Harvest Boar (180372). Leaving them off the list would not be enough, because opening one would teach it. Found by the names and loot of 198 of the 241 (Wowhead Classic, 2026-12-31). The other 43 have no page there.
 - Kept, since nothing settles them: 6 that vmangos gives loot (123330, 153462, 178464, 178504, 178664, 178665) and 47 it does not have (snapshot db-f57cf82, checked 2026-12-07). None was opened in a Forever log.
 - No in-game check tells a chest from a chair before it is opened (docs/design.md, "How each kind is recognized"). So the list is the only way a chest sparkles before anyone has opened one of its kind.
 

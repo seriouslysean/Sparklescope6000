@@ -72,6 +72,7 @@ local BAG_ITEM_GUID = "Item-0-0-0-0-0-0000000002"
 local INTERACT_CURSOR = "Cursor Crosshair_Interact_64"
 local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
 local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
+local MUG_GUID = "GameObject-0-1-0-0-180905-0000000005" -- Festive Mug, on the shipped list
 local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 local HERBALISM_LINE = 182
 local HIDDEN_GUID = "hidden" -- stands in for a secret value
@@ -326,11 +327,23 @@ describe("a chest on the shipped list", function()
 	end)
 end)
 
+-- A mug off the list would be learned by the first drink, and sparkle again.
+describe("a mug set out on a table", function()
+	it("is not learned when taken", function()
+		local client, ns = Load({ picked = MUG_GUID, cursor = INTERACT_CURSOR, source = MUG_GUID })
+		ns.chestList[180905] = nil
+		client.Fire("LOOT_OPENED", false, false)
+		assert.are.same({}, client.errors)
+		assert.are.same({}, ns.db.found.chests)
+	end)
+end)
+
 describe("the sparkle", function()
 	local cases = {
 		{ name = "shows on a picked herb for a herbalist", picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
 		{ name = "stays off a herb with Herbs and Ore off", picked = HERB_GUID, cursor = HERB_CURSOR, off = "nodes" },
 		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT_CURSOR, shown = true },
+		{ name = "stays off a mug set out on a table", picked = MUG_GUID, cursor = INTERACT_CURSOR },
 		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT_CURSOR, off = "chests" },
 		{ name = "shows on a herb whose ID the game hides, as in a dungeon", picked = HIDDEN_GUID, cursor = HERB_CURSOR,
 			shown = true },
