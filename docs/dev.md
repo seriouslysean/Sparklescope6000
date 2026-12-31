@@ -2,7 +2,7 @@
 
 ## Setup
 
-- Turn on the pre-push hook once per clone: `git config core.hooksPath .githooks`.
+- A pre-push hook in the machine's own git config runs `scripts/check` at each push. Run it by hand first where there is none.
 - `scripts/deploy-mac` copies the working build into the Mac's game and stamps its commit (kit decision 0133). It refuses a linked `AddOns/Sparklescope6000`.
 - `/reload` loads each copy.
 
