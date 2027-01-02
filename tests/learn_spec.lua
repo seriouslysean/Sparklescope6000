@@ -63,6 +63,7 @@
 -- 43. Moving the options to the account reset them, or let each later character's old ones replace them.
 -- 44. A herb or ore beside the player did not sparkle on keyboard until faced (Mac, 2026-12-11).
 -- 45. A character with its own options still followed the account's, or changed them.
+-- 46. A kind of food or drink on no list was learned when one was taken from a table, so the rest of them sparkled.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -72,6 +73,7 @@ local BAG_ITEM_GUID = "Item-0-0-0-0-0-0000000002"
 local INTERACT_CURSOR = "Cursor Crosshair_Interact_64"
 local HERB_GUID = "GameObject-0-1-0-0-1618-0000000003" -- Peacebloom
 local HERB_CURSOR = "Cursor Crosshair_GatherHerbs_64"
+local MUG_GUID = "GameObject-0-1-0-0-180905-0000000005" -- Festive Mug, on the shipped list
 local MAILBOX_GUID = "GameObject-0-1-0-0-142075-0000000004" -- the plain interact cursor, on no chest list
 local HERBALISM_LINE = 182
 local HIDDEN_GUID = "hidden" -- stands in for a secret value
@@ -326,11 +328,54 @@ describe("a chest on the shipped list", function()
 	end)
 end)
 
+-- A mug off the list would be learned by the first drink, and sparkle again.
+describe("a mug set out on a table", function()
+	it("is not learned when taken", function()
+		local client, ns = Load({ picked = MUG_GUID, cursor = INTERACT_CURSOR, source = MUG_GUID })
+		ns.chestList[180905] = nil
+		client.Fire("LOOT_OPENED", false, false)
+		assert.are.same({}, client.errors)
+		assert.are.same({}, ns.db.found.chests)
+	end)
+end)
+
+-- 6477 is the client's Opening spell for its "Open Tinkering" lock, and 3365 the one chests open with (Deck, 2026-12-31).
+describe("an object on no list", function()
+	local cases = {
+		{ name = "opened with Tinkering is not learned", casts = { { 6477, CHEST_GUID } }, kept = false },
+		{ name = "opened with Tinkering is forgotten if it was learned before", casts = { { 6477, CHEST_GUID } }, before = true, kept = false },
+		{ name = "opened with Tinkering is forgotten though the pick has moved", casts = { { 6477, CHEST_GUID } }, before = true,
+			moved = MAILBOX_GUID, kept = false },
+		{ name = "opened with Tinkering is not learned though another spell came before its loot",
+			casts = { { 6477, CHEST_GUID }, { 8907, CHEST_GUID } }, kept = false },
+		{ name = "opened as a chest right after something opened with Tinkering is learned",
+			casts = { { 6477, MUG_GUID }, { 3365, CHEST_GUID } }, kept = true },
+		{ name = "is not judged by another object's Tinkering", casts = { { 6477, MUG_GUID } }, before = true, kept = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local state = { cursor = INTERACT_CURSOR, source = CHEST_GUID,
+				account = { schema = 9, found = { chests = { [2852] = case.before } } } }
+			local client, ns = Load(state)
+			ns.chestList[2852] = nil
+			for _, cast in ipairs(case.casts) do
+				state.picked = cast[2]
+				client.Fire("UNIT_SPELLCAST_SENT", "player", "", "Cast-1", cast[1])
+			end
+			state.picked = case.moved or CHEST_GUID
+			client.Fire("LOOT_READY", false)
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.kept, ns.db.found.chests[2852] ~= nil)
+		end)
+	end
+end)
+
 describe("the sparkle", function()
 	local cases = {
 		{ name = "shows on a picked herb for a herbalist", picked = HERB_GUID, cursor = HERB_CURSOR, shown = true },
 		{ name = "stays off a herb with Herbs and Ore off", picked = HERB_GUID, cursor = HERB_CURSOR, off = "nodes" },
 		{ name = "shows on a known chest", picked = CHEST_GUID, cursor = INTERACT_CURSOR, shown = true },
+		{ name = "stays off a mug set out on a table", picked = MUG_GUID, cursor = INTERACT_CURSOR },
 		{ name = "stays off a known chest with Chests off", picked = CHEST_GUID, cursor = INTERACT_CURSOR, off = "chests" },
 		{ name = "shows on a herb whose ID the game hides, as in a dungeon", picked = HIDDEN_GUID, cursor = HERB_CURSOR,
 			shown = true },
