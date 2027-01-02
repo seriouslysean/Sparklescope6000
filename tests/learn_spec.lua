@@ -63,6 +63,7 @@
 -- 43. Moving the options to the account reset them, or let each later character's old ones replace them.
 -- 44. A herb or ore beside the player did not sparkle on keyboard until faced (Mac, 2026-12-11).
 -- 45. A character with its own options still followed the account's, or changed them.
+-- 46. A kind of food or drink on no list was learned when one was taken from a table, so the rest of them sparkled.
 local it, describe, assert = it, describe, assert
 setfenv(1, getfenv(0))
 
@@ -336,6 +337,26 @@ describe("a mug set out on a table", function()
 		assert.are.same({}, client.errors)
 		assert.are.same({}, ns.db.found.chests)
 	end)
+end)
+
+-- 6477 is the client's Opening spell for its "Open Tinkering" lock, and 3365 the one chests open with (Deck, 2026-12-31).
+describe("an object on no list", function()
+	local cases = {
+		{ name = "opened with Tinkering is not learned", spells = { 6477 }, kept = false },
+		{ name = "opened with Tinkering is forgotten if it was learned before", spells = { 6477 }, before = true, kept = false },
+		{ name = "opened as a chest right after something opened with Tinkering is learned", spells = { 6477, 3365 }, kept = true },
+	}
+	for _, case in ipairs(cases) do
+		it(case.name, function()
+			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
+				account = { schema = 9, found = { chests = { [2852] = case.before } } } })
+			ns.chestList[2852] = nil
+			for _, spell in ipairs(case.spells) do client.Fire("UNIT_SPELLCAST_SENT", "player", "", "Cast-1", spell) end
+			client.Fire("LOOT_READY", false)
+			assert.are.same({}, client.errors)
+			assert.are.equal(case.kept, ns.db.found.chests[2852] ~= nil)
+		end)
+	end
 end)
 
 describe("the sparkle", function()

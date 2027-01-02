@@ -325,6 +325,15 @@ local function Loot(words)
 	return questItem, book
 end
 
+-- The spells that open a lock of the client's "Open Tinkering" kind (LockType and SpellEffect, 1.60.1.71619). Food and drink
+-- set out on tables open with one, as do many quest objects. A chest opens with "Open" (docs/design.md, "Chests").
+local TINKERING = {
+	[6477] = true, [1236393] = true, [1308379] = true, [1309310] = true, [1309978] = true, [1310156] = true,
+	[1310491] = true, [1313969] = true,
+}
+-- The player's last cast begun. Each object opened has its own, sent before its loot.
+local lastCast
+
 -- A quest object opens only on its quest, and the game sparkles it then: never learn one. A book is found once.
 -- The loot's source says what the object is, so the first two hold after the pick has moved on.
 local function Settle(id, picked, kind, questItem, book)
@@ -333,6 +342,7 @@ local function Settle(id, picked, kind, questItem, book)
 	if not picked then return "source_mismatch" end
 	if kind ~= "interact" then return "other_cursor" end
 	if ns.IsSetOut(id) then return "set_out" end
+	if TINKERING[lastCast] then return ns.ForgetChest(id) and "forgotten" or "tinkering" end
 	if ns.KnownChest(id) then return "known" end
 	ns.FoundChest(id)
 	return "learned"
@@ -416,6 +426,7 @@ local events = {
 			updateLater()
 		end
 	end,
+	UNIT_SPELLCAST_SENT = function(_, _, _, spellID) lastCast = Read(spellID) end,
 	LOOT_READY = Learn,
 	LOOT_OPENED = Learn,
 	LOOT_CLOSED = function()
@@ -458,6 +469,6 @@ local function InteractBoxChanged(_, _, value)
 end
 
 function ns.StartSparkles()
-	toolkit:EventFrame(ns.module, events)
+	toolkit:EventFrame(ns.module, events, { unit = { UNIT_SPELLCAST_SENT = "player" } })
 	Settings.SetOnValueChangedCallback("PROXY_ENABLE_INTERACT", InteractBoxChanged)
 end
