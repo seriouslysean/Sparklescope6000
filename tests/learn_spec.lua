@@ -342,16 +342,27 @@ end)
 -- 6477 is the client's Opening spell for its "Open Tinkering" lock, and 3365 the one chests open with (Deck, 2026-12-31).
 describe("an object on no list", function()
 	local cases = {
-		{ name = "opened with Tinkering is not learned", spells = { 6477 }, kept = false },
-		{ name = "opened with Tinkering is forgotten if it was learned before", spells = { 6477 }, before = true, kept = false },
-		{ name = "opened as a chest right after something opened with Tinkering is learned", spells = { 6477, 3365 }, kept = true },
+		{ name = "opened with Tinkering is not learned", casts = { { 6477, CHEST_GUID } }, kept = false },
+		{ name = "opened with Tinkering is forgotten if it was learned before", casts = { { 6477, CHEST_GUID } }, before = true, kept = false },
+		{ name = "opened with Tinkering is forgotten though the pick has moved", casts = { { 6477, CHEST_GUID } }, before = true,
+			moved = MAILBOX_GUID, kept = false },
+		{ name = "opened with Tinkering is not learned though another spell came before its loot",
+			casts = { { 6477, CHEST_GUID }, { 8907, CHEST_GUID } }, kept = false },
+		{ name = "opened as a chest right after something opened with Tinkering is learned",
+			casts = { { 6477, MUG_GUID }, { 3365, CHEST_GUID } }, kept = true },
+		{ name = "is not judged by another object's Tinkering", casts = { { 6477, MUG_GUID } }, before = true, kept = true },
 	}
 	for _, case in ipairs(cases) do
 		it(case.name, function()
-			local client, ns = Load({ picked = CHEST_GUID, cursor = INTERACT_CURSOR, source = CHEST_GUID,
-				account = { schema = 9, found = { chests = { [2852] = case.before } } } })
+			local state = { cursor = INTERACT_CURSOR, source = CHEST_GUID,
+				account = { schema = 9, found = { chests = { [2852] = case.before } } } }
+			local client, ns = Load(state)
 			ns.chestList[2852] = nil
-			for _, spell in ipairs(case.spells) do client.Fire("UNIT_SPELLCAST_SENT", "player", "", "Cast-1", spell) end
+			for _, cast in ipairs(case.casts) do
+				state.picked = cast[2]
+				client.Fire("UNIT_SPELLCAST_SENT", "player", "", "Cast-1", cast[1])
+			end
+			state.picked = case.moved or CHEST_GUID
 			client.Fire("LOOT_READY", false)
 			assert.are.same({}, client.errors)
 			assert.are.equal(case.kept, ns.db.found.chests[2852] ~= nil)

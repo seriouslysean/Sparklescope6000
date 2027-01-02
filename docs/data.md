@@ -9,7 +9,7 @@
 | `nodes`, `chests`, `bobber` | The kinds that sparkle. `nodes` is herbs and ore, each shown only with its profession |
 | `holdInteract` | Auto Enable Interact Key: hold Enable Interact Key on with keyboard and mouse while any kind is on |
 | `announceChests` | Show Chat Alerts: say a line when a chest neither on the list nor found before is opened and learned, only while Chests and Containers is on |
-| `found.chests[objectID]` | Chests this account opened and learned (`true`), never shipped or sent. One a later chest list covers stays, and does no harm. Dropped when opened again and its loot holds a quest item or is a book |
+| `found.chests[objectID]` | Chests this account opened and learned (`true`), never shipped or sent. One a later chest list covers stays, and does no harm. Dropped when opened again with Tinkering, or when its loot holds a quest item or is a book |
 | `platesTold` | The one-time object plates line has been said |
 | `firstSparkleTold` | The one-time line at the first sparkle ever shown has been said |
 | `chestsHiddenTold` | The one-time line that chests do not sparkle in a dungeon has been said |

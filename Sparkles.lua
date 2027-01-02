@@ -331,18 +331,18 @@ local TINKERING = {
 	[6477] = true, [1236393] = true, [1308379] = true, [1309310] = true, [1309978] = true, [1310156] = true,
 	[1310491] = true, [1313969] = true,
 }
--- The player's last cast begun. Each object opened has its own, sent before its loot.
-local lastCast
+-- The object the player last began to open with one, by its GUID, so neither another cast nor another object's loot is judged by it.
+local tinkered
 
 -- A quest object opens only on its quest, and the game sparkles it then: never learn one. A book is found once.
--- The loot's source says what the object is, so the first two hold after the pick has moved on.
-local function Settle(id, picked, kind, questItem, book)
+-- The loot's source says what the object is, so the first three hold after the pick has moved on.
+local function Settle(id, picked, kind, questItem, book, tinkering)
 	if questItem then return ns.ForgetChest(id) and "forgotten" or "quest_object" end
 	if book then return ns.ForgetChest(id) and "forgotten" or "book" end
+	if tinkering then return ns.ForgetChest(id) and "forgotten" or "tinkering" end
 	if not picked then return "source_mismatch" end
 	if kind ~= "interact" then return "other_cursor" end
 	if ns.IsSetOut(id) then return "set_out" end
-	if TINKERING[lastCast] then return ns.ForgetChest(id) and "forgotten" or "tinkering" end
 	if ns.KnownChest(id) then return "known" end
 	ns.FoundChest(id)
 	return "learned"
@@ -369,7 +369,7 @@ local function Learn(_, isFromItem)
 	if NEEDS[kind] then return end
 	local words = log.BETA and {} or nil
 	local questItem, book = Loot(words)
-	local outcome = Settle(id, picked, kind, questItem, book)
+	local outcome = Settle(id, picked, kind, questItem, book, source == tinkered)
 	if words then
 		log.beta("object looted", "id", id, "object_name", picked and toolkit.Describe(UnitName(PICK)) or "?",
 			"outcome", outcome, "loot", #words > 0 and table.concat(words, ",") or "-", toolkit:Place(ns.module))
@@ -426,7 +426,9 @@ local events = {
 			updateLater()
 		end
 	end,
-	UNIT_SPELLCAST_SENT = function(_, _, _, spellID) lastCast = Read(spellID) end,
+	UNIT_SPELLCAST_SENT = function(_, _, _, spellID)
+		if TINKERING[Read(spellID)] then tinkered = Read(UnitGUID(PICK)) end
+	end,
 	LOOT_READY = Learn,
 	LOOT_OPENED = Learn,
 	LOOT_CLOSED = function()
